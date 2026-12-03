@@ -1,0 +1,84 @@
+# Music Rec — any audio → music notation → any scale
+
+Music Rec listens to a piece of music and writes it down. It takes an **MP3 / WAV / M4A / OGG upload**, a **live microphone recording**, or a **song found by search**, works out the **key, tempo, tuning, chords, melody, bass line and harmonics**, and then lets you read the same music in several notation systems:
+
+| System | What you get |
+| --- | --- |
+| Western | Staff notation (VexFlow) with key signature, ties, beams and chord symbols, or a letter grid |
+| Solfège (movable Do) | Do Re Mi… relative to the tonic, with chromatic syllables |
+| Hindustani sargam | S r R g G m M P d D n N (Bhatkhande): komal in lowercase, tivra Ma as M, octave dots |
+| Carnatic sargam | 16 swarasthanas (R1/R2/R3, G1/G2/G3 …) labelled by the best-matching melakarta |
+| Arabic / maqam | Quarter-tone note names (E𝄳 = E half-flat, Sikah; B𝄳 = Awj …) and maqam identification |
+| Jianpu 简谱 | Numbered notation 1–7 with octave dots |
+
+The pitches never change between systems; only the vocabulary and the frame of reference (Sa / Do / 1 / Rast) do. A song in C major is therefore shown at once as *Major (Ionian)*, *Bilawal thaat*, *Dheerasankarabharanam (Mela 29)*, *Maqam Ajam* and *Gong mode*, and a Hindi song is analysed the same way and can be read as Western staff.
+
+Everything runs in the browser. Nothing is uploaded anywhere.
+
+## Features
+
+- **Three inputs**: drag-and-drop upload, live recording with a real-time tuner readout, or search the iTunes catalog and analyse the 30-second preview.
+- **Key** (Krumhansl–Kessler profile correlation) with confidence and clickable alternatives; the chosen key sets the tonic for every relative notation.
+- **Tempo and tuning**: BPM from a spectral-flux onset envelope; tuning offset from A440 estimated from spectral peaks and used to correct all pitch bins.
+- **Original scale, named in every tradition**: a quarter-tone (24-bin) chroma histogram is fitted against ~170 scales — Western modes and pentatonics, the 10 Hindustani thaats plus common ragas, all 72 Carnatic melakartas (generated) plus janya ragas, 18 Arabic maqamat with neutral intervals, and Chinese/Japanese pentatonic modes.
+- **Musical-framework guess**: a heuristic that uses quarter-tone energy, drone, pitch glides and harmonic rhythm to say whether the audio behaves like Western, Indian classical, Arabic or East-Asian music.
+- **Key & best-fitting harmonics**: the overtone series of the tonic measured against the averaged spectrum (which partials the recording actually emphasises, and how far natural harmonics 7, 11, 13 sit from piano keys), the strongest spectral peaks, and the share of time spent on tonic / dominant / subdominant functions.
+- **Notation** for the melody (predominant pitch, usually the lead vocal), the bass line, or chords only; 4/4 grid with 16th-note quantization, paginated.
+- **Chord timeline** with roman numerals, synced to playback; click to seek.
+- **Transpose & visualise**: a −12…+12 semitone slider that re-notates everything live, shows original vs transposed scale tones on a keyboard, the move on the circle of fifths, the melody range against voice types, chords before/after, and lets you hear the transposed transcription with a built-in synth (or pitch-shift the original recording).
+
+## Getting started
+
+```bash
+bun install
+bun dev          # http://localhost:5173
+```
+
+Other scripts:
+
+```bash
+bun run build    # production build in dist/
+bun run preview  # serve the build
+bun run test     # unit tests (theory + DSP) with vitest
+bun run lint
+```
+
+`npm` works just as well as `bun`.
+
+## How the analysis works
+
+All DSP lives in `src/audio/` and runs in a Web Worker (`src/workers/analysis.worker.ts`), so the UI stays responsive. Audio is decoded with the Web Audio API and downmixed to mono at 22.05 kHz.
+
+1. **Spectral pass** — 4096-point STFT (hop 512). Each frame's spectral peaks are picked with parabolic interpolation and stored with compressed magnitudes; Hann-window sidelobes are masked. Spectral flux and an average log-spectrum are accumulated at the same time.
+2. **Tuning & chroma** — the circular mean of peak deviations gives the tuning offset; peaks are then binned into 24 quarter-tone chroma bins (global and per frame).
+3. **Key** — correlation of the 12-bin chroma with Krumhansl–Kessler major/minor profiles.
+4. **Chords** — the per-frame chromagram is smoothed (~0.4 s) and matched against major, minor, diminished, augmented, 7th and sus templates by cosine similarity, then segmented and cleaned.
+5. **Melody** — harmonic-summation salience over the stored peaks for each candidate fundamental, decoded with a Viterbi pass that includes an explicit unvoiced state (a compact take on the MELODIA idea). Frames become note events with a median pitch and a cents deviation, which is what makes quarter-tone labelling possible.
+6. **Bass** — YIN (FFT-accelerated) on a low-passed copy of the signal.
+7. **Tempo** — autocorrelation of the detrended onset envelope with a log-normal tempo prior; the beat phase is the grid that captures the most onset energy.
+8. **Scale fit** (`src/theory/scaleFit.ts`) — every scale × tonic is scored by in-scale minus out-of-scale chroma energy, with a tonic/fifth bonus and a penalty for scale degrees that never sound. The top matches per tradition are shown; the tonic is fixed to the detected (or chosen) key so all systems agree on Sa.
+
+The notation layer (`src/notation/quantize.ts`) snaps note events to a 16th-note grid, fills rests, splits notes across bar lines with ties, and feeds either VexFlow (staff) or a Bhatkhande-style text grid.
+
+## Limitations (honest version)
+
+- Vocals and instruments are **not separated**. The "melody" is the predominant pitch at each moment, which is usually the lead vocal or lead instrument but can jump to a loud guitar or synth line. Chords come from the overall harmony.
+- Transcription is **approximate**: expect wrong octaves on fast passages, missed grace notes, and the occasional neighbouring-semitone glitch on heavy vibrato or slides. Use it as a starting point.
+- The meter is assumed to be 4/4 and the tempo constant.
+- The "musical framework" is a heuristic, not a classifier trained on data.
+- Song search uses the public iTunes Search API (no key). Preview audio must be downloadable cross-origin; if a preview cannot be fetched for analysis, upload the file instead. The dev server proxies `/api/itunes` to avoid CORS; the production build falls back to direct fetch and JSONP.
+- Pitch-shifting the original recording uses the browser's playback rate, so the tempo changes with the pitch. The synth playback of the transcription is pitch-accurate.
+
+## Project layout
+
+```
+src/
+  audio/      decoding, FFT, filters, pitch (YIN), melody salience, chroma, tempo, harmonics, pipeline
+  theory/     pitch math, scale library (all traditions), notation systems, key, chords, scale fitting, transposition
+  notation/   quantization to measures
+  components/ React UI (input, waveform, overview cards, scale matches, harmonics, staff/text notation, chord timeline, transpose)
+  hooks/      audio player, analysis worker bridge
+  search/     iTunes search + preview fetch
+  workers/    analysis worker
+tests/        vitest unit tests for theory and DSP (synthetic signals)
+```
