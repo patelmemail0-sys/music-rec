@@ -10,12 +10,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint ."
-  },
-  "dependencies": {
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "vexflow": "^4.2.5"
+    "lint": "eslint .",
+    "app": "bun run build && electron .",
+    "mac": "bun run build && electron-builder --mac --dir && bash scripts/install-mac.sh",
+    "mac:dmg": "bun run build && electron-builder --mac dmg"
   },
   "devDependencies": {
     "@eslint/js": "^9.30.0",
@@ -23,13 +21,21 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.6.0",
+    "electron": "^33",
+    "electron-builder": "^25",
     "eslint": "^9.30.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.35.0",
+    "vexflow": "^4.2.5",
     "vite": "^7.0.0",
     "vitest": "^3.2.0"
-  }
+  },
+  "main": "electron/main.cjs",
+  "author": "Music Rec",
+  "homepage": "./"
 }

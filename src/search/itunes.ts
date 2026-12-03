@@ -74,6 +74,12 @@ export async function searchSongs(query: string, limit = 12): Promise<SongResult
 /** Download a preview clip for analysis. Throws a readable error on CORS failure. */
 export async function fetchPreview(url: string): Promise<Blob> {
   try {
+    // The desktop app and the dev server forward previews through /api/preview (no CORS);
+    // a static host answers 404 there, so the direct download is the fallback.
+    try {
+      const viaProxy = await fetchWithTimeout(`/api/preview?url=${encodeURIComponent(url)}`, 20000);
+      if (viaProxy.ok && (viaProxy.headers.get('content-type') ?? '').startsWith('audio')) return await viaProxy.blob();
+    } catch { /* fall through to the direct download */ }
     const r = await fetchWithTimeout(url, 20000);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.blob();

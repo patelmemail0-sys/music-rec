@@ -6,3 +6,5 @@ dist-ssr
 *.log
 .vite
 coverage
+release
+.taste-skill

@@ -173,7 +173,7 @@ export default function App() {
       )}
 
       <footer>
-        <p>All analysis happens locally in your browser (Web Audio + a worker). Key finding uses Krumhansl–Kessler profiles; chords use template matching on tuning-corrected chroma; the melody is the predominant pitch via harmonic salience; the bass line is tracked with YIN on a low-passed signal. Arabic maqam detection relies on quarter-tone (24-bin) chroma. Transcription of a full mix is approximate — vocals and instruments are not separated.</p>
+        <p>All analysis happens locally on your device (Web Audio + a worker). Key finding uses Krumhansl–Kessler profiles; chords use template matching on tuning-corrected chroma; the melody is the predominant pitch via harmonic salience; the bass line is tracked with YIN on a low-passed signal. Arabic maqam detection relies on quarter-tone (24-bin) chroma. Transcription of a full mix is approximate — vocals and instruments are not separated.</p>
       </footer>
     </div>
   );

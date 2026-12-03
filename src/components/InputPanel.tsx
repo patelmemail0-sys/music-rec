@@ -46,7 +46,7 @@ function UploadTab({ onSource, busy }: { onSource: (s: AudioSource) => void; bus
     >
       <input ref={inputRef} type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm" onChange={(e) => handle(e.target.files?.[0])} disabled={busy} />
       <div style={{ fontSize: '1.05rem', fontWeight: 600 }}>Drop an audio file here, or click to browse</div>
-      <div className="muted">Everything runs in your browser — nothing is uploaded to a server. Long files are analyzed up to 10 minutes.</div>
+      <div className="muted">Everything runs on your device — nothing is uploaded to a server. Long files are analyzed up to 10 minutes.</div>
     </div>
   );
 }

@@ -45,6 +45,30 @@ bun run lint
 
 `npm` works just as well as `bun`.
 
+## Run it as a Mac app (Launchpad)
+
+The desktop build wraps the same web app in an Electron window with a local server, so file
+drops, live recording and song search all work offline-first, and the app sits in Launchpad like
+any other.
+
+Once, on your Mac (needs [Bun](https://bun.sh); Xcode is not required):
+
+```bash
+bun install
+bun run mac
+```
+
+That builds the web app, packages `Music Rec.app` into `release/`, copies it to `/Applications`
+(or `~/Applications` if that is not writable) and opens it. From then on launch it from Launchpad,
+Spotlight or the Dock with one click. The first recording asks for microphone access through the
+usual macOS dialog.
+
+- `bun run mac:dmg` makes a shareable disk image in `release/` instead of installing.
+- `bun run app` opens the desktop window straight from a fresh build without packaging.
+- The build is unsigned (`identity: null` in `electron-builder.yml`). An app you build yourself
+  opens normally; a copy sent to someone else needs a right-click → Open the first time, or a
+  signing identity and notarisation.
+
 ## How the analysis works
 
 All DSP lives in `src/audio/` and runs in a Web Worker (`src/workers/analysis.worker.ts`), so the UI stays responsive. Audio is decoded with the Web Audio API and downmixed to mono at 22.05 kHz.

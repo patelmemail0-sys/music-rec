@@ -1,0 +1,33 @@
+# Desktop build (electron-builder). On a Mac: `bun run mac` builds the web app, wraps it and
+# installs "Music Rec.app" into /Applications, where Launchpad lists it. `bun run mac:dmg` makes a
+# disk image to share.
+appId: app.musicrec.desktop
+productName: Music Rec
+copyright: Copyright © 2026 Music Rec
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - electron/**/*
+  - "!**/*.map"
+asar: true
+mac:
+  category: public.app-category.music
+  icon: build/icon.png
+  identity: null            # no signing identity: a local build runs as is; set one to notarise
+  darkModeSupport: true
+  target:
+    - target: dir
+  extendInfo:
+    NSMicrophoneUsageDescription: Music Rec records audio so it can work out the notes you play or sing.
+    LSApplicationCategoryType: public.app-category.music
+dmg:
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  contents:
+    - x: 140
+      y: 180
+    - x: 420
+      y: 180
+      type: link
+      path: /Applications
