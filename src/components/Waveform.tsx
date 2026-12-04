@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { PitchCurve } from '../audio/types';
+import { T } from '../theme';
 
 interface Props {
   peaks: Float32Array;
@@ -25,14 +26,14 @@ export function Waveform({ peaks, duration, currentTime, onSeek, curve, beats }:
       ctx.clearRect(0, 0, w, h);
       // Beats
       if (beats) {
-        ctx.strokeStyle = 'rgba(138,180,255,0.12)';
+        ctx.strokeStyle = T.lineSoft;
         ctx.lineWidth = 1;
         for (const b of beats) { const x = (b / duration) * w; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
       }
       // Waveform
       const n = peaks.length / 2;
       const mid = h / 2;
-      ctx.fillStyle = 'rgba(138,180,255,0.55)';
+      ctx.fillStyle = 'rgba(78, 106, 138, 0.45)';
       for (let i = 0; i < n; i++) {
         const x = (i / n) * w;
         const mn = peaks[i * 2], mx = peaks[i * 2 + 1];
@@ -45,7 +46,7 @@ export function Waveform({ peaks, duration, currentTime, onSeek, curve, beats }:
         for (let i = 0; i < curve.midi.length; i++) { const v = curve.midi[i]; if (!Number.isNaN(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }
         if (lo < hi) {
           lo -= 2; hi += 2;
-          ctx.strokeStyle = '#7cf0c8';
+          ctx.strokeStyle = T.sage;
           ctx.lineWidth = 1.6;
           let pen = false;
           ctx.beginPath();
@@ -61,7 +62,7 @@ export function Waveform({ peaks, duration, currentTime, onSeek, curve, beats }:
       }
       // Playhead
       const px = (currentTime / duration) * w;
-      ctx.fillStyle = '#f5c26b';
+      ctx.fillStyle = T.ochre;
       ctx.fillRect(px - 1, 0, 2, h);
     };
     draw();
@@ -78,7 +79,7 @@ export function Waveform({ peaks, duration, currentTime, onSeek, curve, beats }:
         const rect = e.currentTarget.getBoundingClientRect();
         onSeek(((e.clientX - rect.left) / rect.width) * duration);
       }}
-      title="Click to seek. Green line: tracked melody pitch."
+      title="Click to seek. Green line: the tracked melody pitch."
     />
   );
 }

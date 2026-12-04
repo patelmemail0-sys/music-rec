@@ -104,14 +104,14 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">
-          <div className="logo"><svg width="22" height="22" viewBox="0 0 64 64"><path d="M24 44V18l20-4v26" stroke="#7cf0c8" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" /><circle cx="19" cy="45" r="6" fill="#7cf0c8" /><circle cx="39" cy="41" r="6" fill="#7cf0c8" /></svg></div>
+        <a className="brand" href="./" aria-label="Music Rec home">
+          <div className="logo"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 44V18l20-4v26" stroke="currentColor" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" /><circle cx="19" cy="45" r="6" fill="currentColor" /><circle cx="39" cy="41" r="6" fill="currentColor" /></svg></div>
           <div>
             <h1>Music Rec</h1>
-            <div className="muted" style={{ fontSize: '.85rem' }}>Any audio → notation → any scale</div>
+            <div className="muted" style={{ fontSize: '.82rem' }}>Analysis window</div>
           </div>
-        </div>
-        <div className="tagline">Upload a song, record live, or search a track. Get its key, chords, melody and harmonics, then read the same music as Western staff, Hindustani or Carnatic sargam, Arabic maqam names, solfège or jianpu — and transpose it visually.</div>
+        </a>
+        <div className="tagline">Upload, record or search a track. Music Rec finds its key, chords, melody and harmonics, writes the same music in six notation systems, and transposes it.</div>
       </header>
 
       <InputPanel onSource={onSource} busy={busy} />
@@ -173,7 +173,7 @@ export default function App() {
       )}
 
       <footer>
-        <p>All analysis happens locally on your device (Web Audio + a worker). Key finding uses Krumhansl–Kessler profiles; chords use template matching on tuning-corrected chroma; the melody is the predominant pitch via harmonic salience; the bass line is tracked with YIN on a low-passed signal. Arabic maqam detection relies on quarter-tone (24-bin) chroma. Transcription of a full mix is approximate — vocals and instruments are not separated.</p>
+        <p>Analysis runs on your device, in a worker. The key comes from Krumhansl–Kessler profiles, chords from template matching on tuning-corrected chroma, the melody from the predominant pitch by harmonic salience, and the bass line from YIN on a low-passed signal. Maqam detection reads quarter-tone (24-bin) chroma. A full mix is transcribed approximately: voices and instruments are not separated.</p>
       </footer>
     </div>
   );

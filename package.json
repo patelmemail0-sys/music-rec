@@ -6,7 +6,7 @@
   "description": "Audio → music notation → any scale. Analyze MP3s, live recordings or searched songs; detect key, chords, melody and harmonics; re-notate in Western, Hindustani, Carnatic, Arabic, Solfège or Jianpu systems; visualize transposition.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/landing/build-page.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

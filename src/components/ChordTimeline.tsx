@@ -4,6 +4,7 @@ import { chordSuffix, romanNumeral, NO_CHORD_ROOT } from '../theory/chords';
 import type { Mode } from '../theory/key';
 import { labelPitchClass, type NotationContext } from '../theory/notation';
 import { mod } from '../theory/pitch';
+import { T } from '../theme';
 
 interface Props {
   chords: ChordSegment[];
@@ -15,7 +16,7 @@ interface Props {
   transpose: number;
 }
 
-const PALETTE = ['#7cf0c8', '#8ab4ff', '#f5c26b', '#ff8aa1', '#c69cff', '#7fd8ff', '#b4f07c', '#ffb36b', '#ff9ad5', '#9cffd9', '#d6c3ff', '#ffe08a'];
+const PALETTE = T.chords;
 
 export function ChordTimeline({ chords, duration, currentTime, onSeek, keyEst, ctx, transpose }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -29,34 +30,35 @@ export function ChordTimeline({ chords, duration, currentTime, onSeek, keyEst, c
       const c = canvas.getContext('2d')!;
       c.scale(dpr, dpr);
       c.clearRect(0, 0, w, h);
-      c.font = '12px system-ui, sans-serif';
+      c.font = `12px ${T.font}`;
       c.textBaseline = 'middle';
       for (const seg of chords) {
         const x0 = (seg.start / duration) * w, x1 = (seg.end / duration) * w;
         const width = Math.max(1, x1 - x0 - 1);
         const active = currentTime >= seg.start && currentTime < seg.end;
         if (seg.rootPc === NO_CHORD_ROOT) {
-          c.fillStyle = 'rgba(255,255,255,0.04)';
+          c.fillStyle = T.lineSoft;
           c.fillRect(x0, 8, width, h - 16);
           continue;
         }
         const color = PALETTE[mod(seg.rootPc + transpose, 12)];
         c.fillStyle = color;
-        c.globalAlpha = active ? 0.95 : 0.35 + seg.confidence * 0.35;
+        c.globalAlpha = active ? 1 : 0.45 + seg.confidence * 0.4;
         c.fillRect(x0, 8, width, h - 16);
         c.globalAlpha = 1;
         if (width > 26) {
           const label = `${labelPitchClass(mod(seg.rootPc + transpose, 12), ctx)}${chordSuffix(seg.quality)}`;
           const rn = romanNumeral(seg, keyEst.tonicPc, keyEst.mode);
-          c.fillStyle = active ? '#0b0e14' : '#0b0e14';
-          c.font = 'bold 13px system-ui, sans-serif';
+          c.fillStyle = T.ink;
+          c.font = `500 13px ${T.font}`;
           c.fillText(label, x0 + 6, h / 2 - 8, width - 8);
-          c.font = '11px system-ui, sans-serif';
+          c.fillStyle = T.muted;
+          c.font = `11px ${T.font}`;
           c.fillText(rn, x0 + 6, h / 2 + 10, width - 8);
         }
       }
       const px = (currentTime / duration) * w;
-      c.fillStyle = '#ffffff';
+      c.fillStyle = T.ink;
       c.fillRect(px - 1, 0, 2, h);
     };
     draw();
@@ -69,7 +71,7 @@ export function ChordTimeline({ chords, duration, currentTime, onSeek, keyEst, c
     <section className="card">
       <div className="card-head">
         <h2>6 · Chord timeline</h2>
-        <span className="muted">Chord labels follow the selected notation system · roman numerals relative to the key · click to seek</span>
+        <span className="muted">Labels follow the notation system, numerals the key. Click to seek.</span>
       </div>
       <canvas ref={ref} className="timeline" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onSeek(((e.clientX - r.left) / r.width) * duration); }} />
     </section>

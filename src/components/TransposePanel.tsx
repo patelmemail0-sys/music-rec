@@ -113,9 +113,9 @@ export function TransposePanel({ result, transpose, onTranspose, keyEst, scalePc
                 <div className="range-row" key={name}>
                   <span className="muted">{name}</span>
                   <div className="track">
-                    <div className="band" style={{ left: pct(lo), width: `calc(${pct(hi)} - ${pct(lo)})`, background: 'rgba(138,180,255,0.18)' }} />
-                    <div className="band" style={{ left: pct(melodyRange.lo), width: `calc(${pct(melodyRange.hi)} - ${pct(melodyRange.lo)})`, background: 'rgba(124,240,200,0.55)', top: 3, height: 5 }} />
-                    <div className="band" style={{ left: pct(melodyRange.lo + transpose), width: `calc(${pct(melodyRange.hi + transpose)} - ${pct(melodyRange.lo + transpose)})`, background: 'rgba(245,194,107,0.8)', top: 10, height: 5 }} />
+                    <div className="band" style={{ left: pct(lo), width: `calc(${pct(hi)} - ${pct(lo)})`, background: 'rgba(78, 106, 138, 0.18)' }} />
+                    <div className="band" style={{ left: pct(melodyRange.lo), width: `calc(${pct(melodyRange.hi)} - ${pct(melodyRange.lo)})`, background: 'rgba(92, 107, 84, 0.7)', top: 3, height: 5 }} />
+                    <div className="band" style={{ left: pct(melodyRange.lo + transpose), width: `calc(${pct(melodyRange.hi + transpose)} - ${pct(melodyRange.lo + transpose)})`, background: 'rgba(168, 116, 44, 0.85)', top: 10, height: 5 }} />
                   </div>
                 </div>
               ))}

@@ -14,7 +14,7 @@ let mainWindow = null;
 async function appUrl() {
   if (process.env.MUSIC_REC_DEV_URL) return process.env.MUSIC_REC_DEV_URL;
   if (!serverHandle) serverHandle = await startServer(path.join(__dirname, '..', 'dist'));
-  return `http://127.0.0.1:${serverHandle.port}/`;
+  return `http://127.0.0.1:${serverHandle.port}/app.html`;
 }
 
 async function createWindow() {
@@ -40,7 +40,7 @@ async function createWindow() {
     return { action: 'deny' };
   });
   mainWindow.webContents.on('will-navigate', (e, target) => {
-    if (!target.startsWith(url)) { e.preventDefault(); shell.openExternal(target); }
+    if (new URL(target).origin !== new URL(url).origin) { e.preventDefault(); shell.openExternal(target); }
   });
   mainWindow.on('closed', () => { mainWindow = null; });
   await mainWindow.loadURL(url);
