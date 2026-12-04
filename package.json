@@ -11,9 +11,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "app": "bun run build && electron .",
-    "mac": "bun run build && electron-builder --mac --dir && bash scripts/install-mac.sh",
-    "mac:dmg": "bun run build && electron-builder --mac dmg"
+    "app": "electron .",
+    "pack:mac": "electron-builder --mac --dir --publish never",
+    "pack:dmg": "electron-builder --mac dmg --publish never",
+    "mac": "bash scripts/install-mac.sh",
+    "mac:dmg": "bash scripts/install-mac.sh --dmg"
   },
   "devDependencies": {
     "@eslint/js": "^9.30.0",
@@ -36,6 +38,9 @@
     "vitest": "^3.2.0"
   },
   "main": "electron/main.cjs",
+  "trustedDependencies": [
+    "electron"
+  ],
   "author": "Music Rec",
   "homepage": "./"
 }

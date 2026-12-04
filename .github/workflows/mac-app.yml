@@ -1,0 +1,30 @@
+# Builds "Music Rec" for macOS (Apple Silicon and Intel) and keeps the disk images as a workflow
+# artifact, so the app can be installed without any developer tools: Actions tab, the latest run,
+# "Music-Rec-mac". The build is signed ad hoc, not notarised: macOS asks once to allow it in
+# System Settings, Privacy & Security.
+name: Mac app
+on:
+  push:
+    branches: [claude/music-rec-app]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+jobs:
+  dmg:
+    runs-on: macos-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: bun run build
+      - run: bun run pack:mac -- --arm64 --x64
+      - name: Sign ad hoc
+        run: for app in release/mac*/Music\ Rec.app; do codesign --force --deep --sign - "$app"; done
+      - run: bun run pack:dmg -- --arm64 --prepackaged release/mac-arm64
+      - run: bun run pack:dmg -- --x64 --prepackaged release/mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Music-Rec-mac
+          path: release/*.dmg
+          if-no-files-found: error

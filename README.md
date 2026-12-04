@@ -45,29 +45,36 @@ bun run lint
 
 `npm` works just as well as `bun`.
 
-## Run it as a Mac app (Launchpad)
+## Install it as a Mac app
 
-The desktop build wraps the same web app in an Electron window with a local server, so file
-drops, live recording and song search all work offline-first, and the app sits in Launchpad like
-any other.
+The desktop build wraps the same web app in an Electron window with a local server, so file drops,
+live recording and song search work as in the browser, and the app sits in Launchpad, Spotlight
+and the Dock like any other.
 
-Once, on your Mac (needs [Bun](https://bun.sh); Xcode is not required):
+**One command, on the Mac it will run on** (needs git; everything else is fetched):
 
 ```bash
-bun install
-bun run mac
+curl -fsSL https://raw.githubusercontent.com/patelmemail0-sys/music-rec/claude/music-rec-app/scripts/install-mac.sh | bash
 ```
 
-That builds the web app, packages `Music Rec.app` into `release/`, copies it to `/Applications`
-(or `~/Applications` if that is not writable) and opens it. From then on launch it from Launchpad,
-Spotlight or the Dock with one click. The first recording asks for microphone access through the
-usual macOS dialog.
+It clones the source into `~/music-rec` (or updates it), builds with Bun or Node 20+ (installing Bun
+from bun.sh when neither is there), packages `Music Rec.app`, signs it ad hoc and copies it to
+`/Applications` (or `~/Applications`), then opens it. Run the same command again to update. The first
+recording asks for microphone access through the usual macOS dialog.
 
-- `bun run mac:dmg` makes a shareable disk image in `release/` instead of installing.
-- `bun run app` opens the desktop window straight from a fresh build without packaging.
-- The build is unsigned (`identity: null` in `electron-builder.yml`). An app you build yourself
-  opens normally; a copy sent to someone else needs a right-click → Open the first time, or a
-  signing identity and notarisation.
+From a checkout the same thing is:
+
+```bash
+bun run mac        # or: npm run mac
+```
+
+- `bun run mac:dmg` makes a disk image in `release/` to share instead of installing.
+- `bun run app` opens the desktop window from the last build without packaging.
+- Every push to this branch also builds disk images for Apple Silicon and Intel on GitHub
+  (Actions, the "Mac app" workflow, artifact "Music-Rec-mac"). Those are signed ad hoc but not
+  notarised, so the first launch of a downloaded copy is refused once; allow it under System
+  Settings, Privacy & Security, "Open Anyway", or build locally with the command above, which
+  needs no such step.
 
 ## How the analysis works
 
