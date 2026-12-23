@@ -1,8 +1,13 @@
-// Runs the app's own analyzer over landing/tracks/*.wav and writes compact JSON the landing page
+// Runs the app's own analyzer over the landing's tracks and writes compact JSON the landing page
 // bakes into its fragments. Every number on the page comes from here.
 //   bun scripts/landing/analyze.ts
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+// Each track is decoded with ffmpeg to mono at the app's analysis rate (22050 Hz), the same
+// downmix and resampling the browser does before analysing, so the page and the window agree.
+// A track shipped as public/tunes/<slug>.mp3 (the one the page plays) is read from that file.
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { ANALYSIS_RATE } from '../../src/audio/decode';
 import { analyze } from '../../src/audio/analyze';
 import { fitScales, bestPerTradition, scalePitchClasses } from '../../src/theory/scaleFit';
 import { melakarta, melakartaForSemitones, TRADITION_LABEL, type Tradition } from '../../src/theory/scales';
@@ -19,20 +24,13 @@ const TRACKS = join(ROOT, 'landing', 'tracks');
 const OUT = join(ROOT, 'landing', 'data');
 mkdirSync(OUT, { recursive: true });
 
-function readWav(path: string): { samples: Float32Array; sampleRate: number } {
-  const b = readFileSync(path);
-  if (b.toString('ascii', 0, 4) !== 'RIFF') throw new Error(`not a wav: ${path}`);
-  let off = 12; let sampleRate = 44100; let channels = 1; let bits = 16; let data: Buffer | null = null;
-  while (off + 8 <= b.length) {
-    const id = b.toString('ascii', off, off + 4); const size = b.readUInt32LE(off + 4);
-    if (id === 'fmt ') { channels = b.readUInt16LE(off + 10); sampleRate = b.readUInt32LE(off + 12); bits = b.readUInt16LE(off + 22); }
-    if (id === 'data') { data = b.subarray(off + 8, off + 8 + size); break; }
-    off += 8 + size + (size & 1);
-  }
-  if (!data || bits !== 16) throw new Error(`unsupported wav: ${path}`);
-  const frames = data.length / 2 / channels; const samples = new Float32Array(frames);
-  for (let i = 0; i < frames; i++) { let s = 0; for (let c = 0; c < channels; c++) s += data.readInt16LE((i * channels + c) * 2); samples[i] = s / channels / 32768; }
-  return { samples, sampleRate };
+/** Decode any audio file to mono float samples at the app's analysis rate, through ffmpeg. */
+function decode(path: string): { samples: Float32Array; sampleRate: number } {
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-i', path, '-f', 'f32le', '-acodec', 'pcm_f32le', '-ar', String(ANALYSIS_RATE), '-ac', '1', '-'], { maxBuffer: 1 << 30 });
+  if (r.status !== 0 || !r.stdout?.length) throw new Error(`ffmpeg could not decode ${path}: ${r.stderr?.toString()}`);
+  const b = r.stdout; const n = Math.floor(b.length / 4); const samples = new Float32Array(n);
+  for (let i = 0; i < n; i++) samples[i] = b.readFloatLE(i * 4);
+  return { samples, sampleRate: ANALYSIS_RATE };
 }
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
@@ -41,7 +39,9 @@ const index = JSON.parse(readFileSync(join(TRACKS, 'index.json'), 'utf8')) as Ar
 const summary: unknown[] = [];
 
 for (const t of index) {
-  const { samples, sampleRate } = readWav(join(TRACKS, t.file));
+  const shipped = join(ROOT, 'public', 'tunes', `${t.slug}.mp3`);
+  const sourcePath = existsSync(shipped) ? shipped : join(TRACKS, t.file);
+  const { samples, sampleRate } = decode(sourcePath);
   const res = analyze(samples, sampleRate);
   const key = res.keys[0];
   const matches = fitScales(res.chroma24).filter((m) => m.tonicPc === key.tonicPc);

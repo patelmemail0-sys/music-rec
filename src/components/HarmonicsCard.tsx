@@ -2,83 +2,61 @@ import { useMemo } from 'react';
 import type { AnalysisResult } from '../audio/types';
 import { harmonicSeries, tonicFundamental } from '../audio/harmonics';
 import type { Mode } from '../theory/key';
-import { chordFunction, chordName, NO_CHORD_ROOT } from '../theory/chords';
+import type { TraditionScores } from '../audio/features';
 import { formatCents, pcName } from '../theory/pitch';
+import { FrameworkCard } from './Overview';
 
-export function HarmonicsCard({ result, tonicPc, mode, preferFlats }: { result: AnalysisResult; tonicPc: number; mode: Mode; preferFlats: boolean }) {
+/** The details tab: the overtone series, the strongest peaks, the framework heuristic and how the analysis was made. */
+export function DetailsTab({ result, scores, tonicPc, mode, preferFlats }: { result: AnalysisResult; scores: TraditionScores; tonicPc: number; mode: Mode; preferFlats: boolean }) {
   const f0 = useMemo(() => tonicFundamental(result.spectrum, tonicPc, result.spectralPeaks), [result, tonicPc]);
   const partials = useMemo(() => harmonicSeries(result.spectrum, f0, 16, mode), [result, f0, mode]);
   const bestN = useMemo(() => new Set([...partials].sort((a, b) => b.energy - a.energy).slice(0, 5).map((p) => p.n)), [partials]);
-
-  const functions = useMemo(() => {
-    const total = result.chords.reduce((a, c) => a + (c.end - c.start), 0) || 1;
-    const acc = new Map<string, number>();
-    for (const c of result.chords) {
-      if (c.rootPc === NO_CHORD_ROOT) continue;
-      const f = chordFunction(c, tonicPc, mode);
-      acc.set(f, (acc.get(f) ?? 0) + (c.end - c.start) / total);
-    }
-    return [...acc.entries()].sort((a, b) => b[1] - a[1]);
-  }, [result, tonicPc, mode]);
+  const mm = Math.floor(result.duration / 60), ss = Math.round(result.duration % 60).toString().padStart(2, '0');
 
   return (
-    <section className="card">
-      <div className="card-head">
-        <h2>4 · Key & best-fitting harmonics</h2>
-        <span className="muted">Overtone series on the tonic {pcName(tonicPc, preferFlats)} (fundamental {f0.toFixed(1)} Hz) against the measured average spectrum</span>
-      </div>
-      <div className="grid cols-2">
+    <>
+      <div className="grid-2">
         <div>
-          <h3 style={{ marginBottom: 8 }}>Harmonic series · energy present in the audio</h3>
-          <div className="partials">
+          <h3>Harmonic series on {pcName(tonicPc, preferFlats)} ({f0.toFixed(1)} Hz)</h3>
+          <div className="partials" role="img" aria-label="Energy of the first sixteen partials in the recording">
             {partials.map((p) => (
-              <div className={`partial ${bestN.has(p.n) ? 'best' : ''}`} key={p.n} title={`${p.interval} · natural harmonic sits ${formatCents(p.justDeviation)} from 12-TET`}>
+              <div className={`partial ${bestN.has(p.n) ? 'best' : ''}`} key={p.n} title={`${p.interval} · the natural harmonic sits ${formatCents(p.justDeviation)} from equal temperament`}>
                 <div className="col" style={{ height: '100%' }}><div style={{ height: `${Math.max(3, Math.round(p.energy * 100))}%` }} /></div>
                 <span className="n">{p.n}</span>
                 <span>{p.name}</span>
               </div>
             ))}
           </div>
-          <div className="hint" style={{ marginTop: 8 }}>
-            Best-fitting harmonics: {partials.filter((p) => bestN.has(p.n)).map((p) => `${p.n} (${p.name}, ${p.interval})`).join(', ')}. Natural harmonics 7, 11 and 13 fall between piano keys ({partials.filter((p) => [7, 11, 13].includes(p.n)).map((p) => formatCents(p.justDeviation)).join(', ')}).
-          </div>
-        </div>
-        <div>
-          <h3 style={{ marginBottom: 8 }}>Strongest spectral peaks</h3>
+          <p className="note" style={{ marginTop: 10 }}>
+            Strongest partials: {partials.filter((p) => bestN.has(p.n)).map((p) => `${p.n} (${p.name}, ${p.interval})`).join(', ')}. Partials 7, 11 and 13 fall between piano keys ({partials.filter((p) => [7, 11, 13].includes(p.n)).map((p) => formatCents(p.justDeviation)).join(', ')}).
+          </p>
+          <h3 style={{ margin: '18px 0 10px' }}>Strongest spectral peaks</h3>
           <div className="peaks">
             {result.spectralPeaks.map((p) => (
-              <span className="chip" key={p.freq} style={{ opacity: 0.5 + p.energy * 0.5 }} title={`${p.freq.toFixed(1)} Hz`}>
+              <span className="chip plain" key={p.freq} style={{ opacity: 0.6 + p.energy * 0.4 }} title={`${p.freq.toFixed(1)} Hz`}>
                 {p.name} <small>{formatCents(p.centsOff)}</small>
               </span>
             ))}
           </div>
-          <h3 style={{ margin: '14px 0 8px' }}>Harmonic functions in {pcName(tonicPc, preferFlats)} {mode}</h3>
-          {functions.length === 0 ? <div className="muted">No chords detected</div> : (
-            <div className="bars">
-              {functions.slice(0, 6).map(([name, share]) => (
-                <div className="bar-row" key={name}>
-                  <span>{name}</span>
-                  <div className="track"><div style={{ width: `${Math.round(share * 100)}%` }} /></div>
-                  <span className="mono">{Math.round(share * 100)}%</span>
-                </div>
-              ))}
-            </div>
-          )}
-          <div className="hint" style={{ marginTop: 8 }}>
-            Most used chords: {topChords(result, preferFlats).join(' · ') || '—'}
-          </div>
+        </div>
+        <div>
+          <h3>Musical framework (heuristic)</h3>
+          <FrameworkCard scores={scores} features={result.features} />
+          <h3 style={{ margin: '18px 0 10px' }}>The reading</h3>
+          <table className="simple">
+            <tbody>
+              <tr><td className="muted">Tempo</td><td>{Math.round(result.tempo.bpm)} BPM, confidence {Math.round(result.tempo.confidence * 100)}%</td></tr>
+              <tr><td className="muted">Tuning</td><td>A4 = {result.a4Hz.toFixed(1)} Hz, {formatCents(result.tuningOffsetCents)} from A440</td></tr>
+              <tr><td className="muted">Length</td><td>{mm}:{ss} read</td></tr>
+              <tr><td className="muted">Level</td><td>{result.rmsDb.toFixed(0)} dB RMS</td></tr>
+              <tr><td className="muted">Key profile</td><td>{result.keys[0].name}, correlation {result.keys[0].correlation.toFixed(2)}</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-    </section>
+      <p className="note">
+        How it is read: the key from Krumhansl–Kessler profiles, chords by template matching on tuning-corrected chroma, the melody from the predominant pitch by harmonic salience, the bass line from YIN on a low-passed signal, maqamat from quarter-tone (24-bin) chroma. Voices and instruments are not separated, so a full mix is transcribed approximately.
+      </p>
+    </>
   );
-}
-
-function topChords(result: AnalysisResult, flats: boolean): string[] {
-  const acc = new Map<string, number>();
-  for (const c of result.chords) {
-    if (c.rootPc === NO_CHORD_ROOT) continue;
-    const n = chordName(c, flats);
-    acc.set(n, (acc.get(n) ?? 0) + (c.end - c.start));
-  }
-  return [...acc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n, d]) => `${n} (${d.toFixed(0)}s)`);
 }

@@ -1,19 +1,30 @@
-/** Colours for canvases and SVGs, matched to the CSS tokens in styles.css (three stones: a warm stone ground, sage, ochre). */
+/** The modulator-chart world, printed dark, for canvas and SVG drawing (CSS holds the same values as custom properties). */
 export const T = {
-  ink: '#333231',
-  muted: '#625f5b',
-  bg: '#eeecea',
-  surface: '#e4e1dd',
-  surface2: '#dcd8d3',
-  card: '#f7f5f2',
-  line: 'rgba(51, 50, 49, 0.16)',
-  lineSoft: 'rgba(51, 50, 49, 0.08)',
-  sage: '#5c6b54',
-  ochre: '#a8742c',
-  water: '#4e6a8a',
-  rose: '#a3553f',
+  ink: '#f1f2f4',
+  ink2: '#b4bac4',
+  ink3: '#8a919c',
+  ground: '#15181d',
+  shell: '#1d2127',
+  shell2: '#262b33',
+  sheet: '#1f242b',
+  sheet2: '#2a3038',
+  line: 'rgba(241, 242, 244, 0.16)',
+  line2: 'rgba(241, 242, 244, 0.3)',
+  lineSoft: 'rgba(241, 242, 244, 0.08)',
+  /** Fills: white text on them clears 4.5:1. */
+  red: '#cf4028',
+  blue: '#2f6fd0',
+  /** The same two inks as text on the dark surfaces. */
+  redText: '#f0714f',
+  blueText: '#7fb0f5',
+  redTint: '#4a2a26',
+  blueTint: '#243a5c',
   onColour: '#ffffff',
-  font: '"Geist", system-ui, sans-serif',
-  /** Twelve pitch-class tints, light enough for ink labels on top. */
-  chords: ['#b9c7b0', '#e0c08a', '#b4c6d6', '#d2b6c9', '#e2b3a4', '#a9cfcc', '#e3d59a', '#c0c2de', '#d3c3a6', '#aebda6', '#d9b8c3', '#bcd0b6'],
+  /** The staff and keyboard are printed on paper, whatever the desk colour. */
+  paper: '#fbfaf7',
+  paperInk: '#1a1a1a',
+  keyBlack: '#111317',
+  font: '"Libre Franklin", "Noto Music", system-ui, sans-serif',
+  display: '"Besley", Georgia, "Times New Roman", serif',
+  /** One ink per chord root (C … B), dark enough that light text stays legible on each. */
 } as const;

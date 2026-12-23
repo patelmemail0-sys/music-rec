@@ -11,7 +11,7 @@ interface Props {
   preferFlats: boolean;
 }
 
-/** Two-tone piano: sage = original scale tones, ochre = transposed scale tones. */
+/** Two-ink keyboard: red for the recorded scale's tones, blue for the transposed scale's. */
 export function Piano({ lowMidi, highMidi, original, transposed, tonicOriginal, tonicTransposed, preferFlats }: Props) {
   const whites: number[] = [];
   for (let m = lowMidi; m <= highMidi; m++) if (NATURAL_PCS.has(mod(m, 12))) whites.push(m);
@@ -22,28 +22,28 @@ export function Piano({ lowMidi, highMidi, original, transposed, tonicOriginal, 
   const fillFor = (pc: number, base: string) => {
     const o = original.has(pc), t = transposed.has(pc);
     if (o && t) return 'url(#both)';
-    if (o) return T.sage;
-    if (t) return T.ochre;
+    if (o) return T.red;
+    if (t) return T.blue;
     return base;
   };
   return (
-    <svg className="piano" viewBox={`0 0 ${width} ${H + 18}`} role="img" aria-label="Piano keyboard showing original and transposed scale tones">
+    <svg className="piano" viewBox={`0 0 ${width} ${H + 18}`} role="img" aria-label="Piano keyboard showing the recorded and transposed scale tones">
       <defs>
         <linearGradient id="both" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor={T.sage} /><stop offset="0.5" stopColor={T.sage} /><stop offset="0.5" stopColor={T.ochre} /><stop offset="1" stopColor={T.ochre} />
+          <stop offset="0" stopColor={T.red} /><stop offset="0.5" stopColor={T.red} /><stop offset="0.5" stopColor={T.blue} /><stop offset="1" stopColor={T.blue} />
         </linearGradient>
       </defs>
       {whites.map((m) => {
         const pc = mod(m, 12);
         const x = xOfWhite.get(m)!;
-        const fill = fillFor(pc, T.card);
-        const dim = fill === T.card;
+        const fill = fillFor(pc, T.paper);
+        const dim = fill === T.paper;
         return (
           <g key={m}>
-            <rect x={x} y={0} width={W - 1} height={H} rx={3} fill={fill} stroke={T.line} />
-            <text x={x + W / 2} y={H - 8} textAnchor="middle" fontSize={9} fill={dim ? T.muted : T.onColour} fontFamily={T.font}>{pcName(pc, preferFlats)}</text>
-            {pc === tonicOriginal && <circle cx={x + W / 2} cy={H + 10} r={4} fill={T.sage} />}
-            {pc === tonicTransposed && <circle cx={x + W / 2 + (pc === tonicOriginal ? 10 : 0)} cy={H + 10} r={4} fill={T.ochre} />}
+            <rect x={x} y={0} width={W - 1} height={H} rx={1} fill={fill} stroke={dim ? "#b9b6ae" : fill} />
+            <text x={x + W / 2} y={H - 8} textAnchor="middle" fontSize={9} fill={dim ? "#4a4a4a" : T.onColour} fontFamily={T.font}>{pcName(pc, preferFlats)}</text>
+            {pc === tonicOriginal && <circle cx={x + W / 2} cy={H + 10} r={4} fill={T.redText} />}
+            {pc === tonicTransposed && <circle cx={x + W / 2 + (pc === tonicOriginal ? 10 : 0)} cy={H + 10} r={4} fill={T.blueText} />}
           </g>
         );
       })}
@@ -51,13 +51,13 @@ export function Piano({ lowMidi, highMidi, original, transposed, tonicOriginal, 
         const below = m - 1;
         const x = (xOfWhite.get(below) ?? 0) + W - BW / 2;
         const pc = mod(m, 12);
-        const fill = fillFor(pc, T.ink);
+        const fill = fillFor(pc, T.keyBlack);
         return (
           <g key={m}>
-            <rect x={x} y={0} width={BW} height={BH} rx={2} fill={fill} stroke={T.ink} />
+            <rect x={x} y={0} width={BW} height={BH} rx={1} fill={fill} stroke={T.keyBlack} />
             {(original.has(pc) || transposed.has(pc)) && <text x={x + BW / 2} y={BH - 6} textAnchor="middle" fontSize={8} fill={T.onColour} fontFamily={T.font}>{pcName(pc, preferFlats)}</text>}
-            {pc === tonicOriginal && <circle cx={x + BW / 2} cy={BH + 8} r={3.5} fill={T.sage} />}
-            {pc === tonicTransposed && pc !== tonicOriginal && <circle cx={x + BW / 2} cy={BH + 8} r={3.5} fill={T.ochre} />}
+            {pc === tonicOriginal && <circle cx={x + BW / 2} cy={BH + 8} r={3.5} fill={T.redText} />}
+            {pc === tonicTransposed && pc !== tonicOriginal && <circle cx={x + BW / 2} cy={BH + 8} r={3.5} fill={T.blueText} />}
           </g>
         );
       })}

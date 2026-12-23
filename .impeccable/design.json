@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T02:06:00Z",
+  "title": "Design System: Music Rec",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Desk",
+        "canonical": "#15181d",
+        "tonalRamp": [
+          "#15181d",
+          "#1d2127",
+          "#1f242b",
+          "#262b33",
+          "#2a3038",
+          "#8a919c",
+          "#b4bac4",
+          "#f1f2f4"
+        ]
+      },
+      "shell": {
+        "role": "neutral",
+        "displayName": "Shell",
+        "canonical": "#1d2127",
+        "tonalRamp": [
+          "#15181d",
+          "#1d2127",
+          "#1f242b",
+          "#262b33",
+          "#2a3038",
+          "#8a919c",
+          "#b4bac4",
+          "#f1f2f4"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "#1f242b",
+        "tonalRamp": [
+          "#15181d",
+          "#1d2127",
+          "#1f242b",
+          "#262b33",
+          "#2a3038",
+          "#8a919c",
+          "#b4bac4",
+          "#f1f2f4"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#f1f2f4",
+        "tonalRamp": [
+          "#15181d",
+          "#1d2127",
+          "#1f242b",
+          "#262b33",
+          "#2a3038",
+          "#8a919c",
+          "#b4bac4",
+          "#f1f2f4"
+        ]
+      },
+      "red": {
+        "role": "primary",
+        "displayName": "Printer's Red",
+        "canonical": "oklch(57.6% 0.184 32.1)",
+        "tonalRamp": [
+          "#200000",
+          "#550000",
+          "#850000",
+          "#b12206",
+          "#d94c33",
+          "#fc775f",
+          "#ffa690",
+          "#ffe0d4"
+        ]
+      },
+      "red-text": {
+        "role": "primary",
+        "displayName": "Red Ink",
+        "canonical": "oklch(69.4% 0.165 36.0)",
+        "tonalRamp": [
+          "#200000",
+          "#550000",
+          "#850000",
+          "#b12206",
+          "#d94c33",
+          "#fc775f",
+          "#ffa690",
+          "#ffe0d4"
+        ]
+      },
+      "blue": {
+        "role": "secondary",
+        "displayName": "Transposition Blue",
+        "canonical": "oklch(55.3% 0.164 258.8)",
+        "tonalRamp": [
+          "#000923",
+          "#001e5e",
+          "#003c8f",
+          "#1d5dbb",
+          "#4080e1",
+          "#69a5ff",
+          "#98cbff",
+          "#d8f0ff"
+        ]
+      },
+      "blue-text": {
+        "role": "secondary",
+        "displayName": "Blue Ink",
+        "canonical": "oklch(75.0% 0.113 257.0)",
+        "tonalRamp": [
+          "#000923",
+          "#001e5e",
+          "#003c8f",
+          "#1d5dbb",
+          "#4080e1",
+          "#69a5ff",
+          "#98cbff",
+          "#d8f0ff"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(98.5% 0.004 91.4)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262523",
+          "#434240",
+          "#62615f",
+          "#838280",
+          "#a6a5a2",
+          "#cac9c7",
+          "#efeeed"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The landing headline, held to 20ch; the live tuner readout at a fixed 3rem/1."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The key name at the head of the ladder; the key pair at 1.75rem; the wordmark at 1.25rem."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The sheet's printed-part title; landing section titles from 1.5rem to 2.125rem at 700."
+      },
+      "title-sm": {
+        "displayName": "Title, small",
+        "purpose": "The default h2, the dropzone's invitation, landing card titles at 1.125rem."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Every h3 inside the sheet and the rail panels; interface, so set in the UI face."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The window's text, notes held to 72ch; the landing's root is 15px/1.55."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, small buttons, rung names, facts, hints, table heads, legends, field labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Slider ticks, out-of-scale rung names, partial numbers; column heads at 500 with 0.01em tracking; 0.625rem for cent marks."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "The one install command on the landing page; no monospace face is shipped."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -18px rgba(0, 0, 0, 0.6)",
+        "purpose": "The one shadow: under the sheet in the window and under the window frame on the landing page."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px #4a2a26",
+        "purpose": "Inputs on focus, with the border turned red ink; a ring, not depth."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only easing curve; used by ink-in."
+      },
+      {
+        "name": "ink-in",
+        "value": "opacity 0 to 1 and translateY(2px) to 0, 0.25s on the key name and 0.3s on re-inked rung names, with var(--ease)",
+        "purpose": "A label being printed fresh when the key or transposition changes."
+      },
+      {
+        "name": "control",
+        "value": "background, border-color, color 0.15s",
+        "purpose": "Buttons, tabs, inputs, the dropzone."
+      },
+      {
+        "name": "cell",
+        "value": "background, color 0.12s",
+        "purpose": "Letter-grid cells and rung names on the landing replica."
+      },
+      {
+        "name": "progress",
+        "value": "width 0.2s; the live meter width 0.05s linear",
+        "purpose": "Tracks filling."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation-duration and transition-duration 0.01ms !important under prefers-reduced-motion: reduce; the landing also drops smooth scrolling",
+        "purpose": "Every motion collapses when the user asks."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "landing-bar",
+        "value": "1280px"
+      },
+      {
+        "name": "rail-narrow",
+        "value": "1100px"
+      },
+      {
+        "name": "one-column",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "480px"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Besley",
+        "files": [
+          "/fonts/besley-latin.woff2",
+          "/fonts/besley-latin-ext.woff2",
+          "/fonts/besley-italic-latin.woff2"
+        ],
+        "weights": "400 900",
+        "display": "swap"
+      },
+      {
+        "family": "Libre Franklin",
+        "files": [
+          "/fonts/libre-franklin-latin.woff2",
+          "/fonts/libre-franklin-latin-ext.woff2"
+        ],
+        "weights": "100 900",
+        "display": "swap"
+      },
+      {
+        "family": "Noto Music",
+        "files": [
+          "/fonts/noto-music-400-latin.woff2",
+          "/fonts/noto-music-400-latin-ext.woff2"
+        ],
+        "weights": "400",
+        "display": "swap"
+      }
+    ],
+    "layout": {
+      "windowMaxWidth": "1360px",
+      "landingWrap": "1200px",
+      "workspaceGrid": "minmax(0, 1fr) 380px",
+      "railNarrow": "340px",
+      "topbarMinHeight": "60px",
+      "ladderStep": "28px",
+      "ladderColumns": "10px minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1.75fr) minmax(0, 0.75fr)"
+    }
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "The default control: a sheet-coloured box with a firm hairline, one tonal step up on hover.",
+      "html": "<button class=\"ds-btn\">Another recording</button>",
+      "css": ".ds-btn { border: 1px solid var(--rule-2, rgba(241, 242, 244, 0.3)); background: var(--sheet, #1f242b); color: var(--ink, #f1f2f4); border-radius: var(--r, 2px); padding: 0 12px; height: 34px; font: 500 0.8125rem/1.5 \"Libre Franklin\", \"Noto Music\", system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s, color .15s; } .ds-btn:hover { background: var(--sheet-2, #2a3038); border-color: var(--ink-2, #b4bac4); } .ds-btn:active { background: var(--shell-2, #262b33); } .ds-btn:focus-visible { outline: 2px solid var(--red-text, #f0714f); outline-offset: 2px; } .ds-btn:disabled { opacity: .45; cursor: not-allowed; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one red thing to press: Play, Choose a file, Open the window.",
+      "html": "<button class=\"ds-btn-primary\"><svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 1.5v9l7.5-4.5z\" fill=\"currentColor\"/></svg>Play</button>",
+      "css": ".ds-btn-primary { border: 1px solid var(--red, #cf4028); background: var(--red, #cf4028); color: var(--on-colour, #ffffff); border-radius: var(--r, 2px); padding: 0 12px; height: 34px; font: 500 0.8125rem/1.5 \"Libre Franklin\", \"Noto Music\", system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s; } .ds-btn-primary svg { display: block; } .ds-btn-primary:hover { background: var(--red-deep, #b8361f); border-color: var(--red-deep, #b8361f); } .ds-btn-primary:active { background: var(--red-deep, #b8361f); } .ds-btn-primary:focus-visible { outline: 2px solid var(--red-text, #f0714f); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: .45; cursor: not-allowed; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "A hairline alone on the surface; hover lays a 6% ink wash. Reset, Keynote to C, Fewer matches.",
+      "html": "<button class=\"ds-btn-quiet\">Reset</button>",
+      "css": ".ds-btn-quiet { border: 1px solid var(--rule-2, rgba(241, 242, 244, 0.3)); background: transparent; color: var(--ink, #f1f2f4); border-radius: var(--r, 2px); padding: 0 10px; height: 28px; font: 500 0.8125rem/1.5 \"Libre Franklin\", \"Noto Music\", system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s; } .ds-btn-quiet:hover { background: rgba(241, 242, 244, 0.06); border-color: var(--ink-2, #b4bac4); } .ds-btn-quiet:active { background: var(--shell-2, #262b33); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--red-text, #f0714f); outline-offset: 2px; } .ds-btn-quiet:disabled { opacity: .45; cursor: not-allowed; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented",
+      "description": "Flush segments divided by hairlines; the selected one inverts to ink.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Melody</button><button role=\"tab\">Bass</button><button role=\"tab\">Both</button></div>",
+      "css": ".ds-seg { display: inline-flex; border: 1px solid var(--rule-2, rgba(241, 242, 244, 0.3)); border-radius: var(--r, 2px); background: var(--sheet, #1f242b); overflow: hidden; } .ds-seg button { background: transparent; border: 0; border-left: 1px solid var(--rule, rgba(241, 242, 244, 0.16)); padding: 0 12px; height: 32px; color: var(--ink-2, #b4bac4); font: 500 0.875rem/1.5 \"Libre Franklin\", \"Noto Music\", system-ui, sans-serif; cursor: pointer; } .ds-seg button:first-child { border-left: 0; } .ds-seg button:hover { color: var(--ink, #f1f2f4); background: var(--sheet-2, #2a3038); } .ds-seg button:active { background: var(--shell-2, #262b33); } .ds-seg button[aria-selected=\"true\"] { background: var(--ink, #f1f2f4); color: var(--ground, #15181d); } .ds-seg button:focus-visible { outline: 2px solid var(--red-text, #f0714f); outline-offset: -2px; }"
+    },
+    {
+      "name": "Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Chord names and peaks; red for the keynote, blue only for a transposed name.",
+      "html": "<span class=\"ds-chip\"><b>D</b><span>I</span></span> <span class=\"ds-chip ds-chip-red\"><b>D</b><span>I</span></span> <span class=\"ds-chip ds-chip-blue\"><b>E</b><span>I</span></span> <span class=\"ds-chip ds-chip-plain\">A4 <small>+3¢</small></span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; padding: 0 9px; height: 24px; border-radius: var(--r, 2px); border: 1px solid var(--rule-2, rgba(241, 242, 244, 0.3)); background: var(--sheet, #1f242b); color: var(--ink, #f1f2f4); font: 500 0.8125rem/1.5 \"Libre Franklin\", \"Noto Music\", system-ui, sans-serif; white-space: nowrap; } .ds-chip b { font-weight: 600; } .ds-chip > span, .ds-chip small { color: var(--ink-2, #b4bac4); font-weight: 400; } .ds-chip-red { background: var(--red, #cf4028); border-color: var(--red, #cf4028); color: var(--on-colour, #ffffff); } .ds-chip-blue { background: var(--blue, #2f6fd0); border-color: var(--blue, #2f6fd0); color: var(--on-colour, #ffffff); } .ds-chip-red > span, .ds-chip-blue > span { color: rgba(255, 255, 255, 0.8); } .ds-chip-plain { border-color: transparent; background: var(--sheet-2, #2a3038); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text, search and select fields share the button's box; focus turns the border red ink and adds the red-tint ring.",
+      "html": "<label class=\"ds-field\">Search a song<input class=\"ds-input\" type=\"search\" placeholder=\"Title or artist\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; font: 400 0.8125rem/1.5 \"Libre Franklin\", \"Noto Music\", system-ui, sans-serif; color: var(--ink-2, #b4bac4); } .ds-input { background: var(--sheet, #1f242b); border: 1px solid var(--rule-2, rgba(241, 242, 244, 0.3)); border-radius: var(--r, 2px); padding: 0 10px; height: 34px; color: var(--ink, #f1f2f4); font: 400 14px/1.5 \"Libre Franklin\", \"Noto Music\", system-ui, sans-serif; } .ds-input::placeholder { color: var(--ink-3, #8a919c); } .ds-input:hover { border-color: var(--ink-2, #b4bac4); } .ds-input:focus, .ds-input:focus-visible { border-color: var(--red-text, #f0714f); outline: none; box-shadow: 0 0 0 3px var(--red-tint, #4a2a26); } .ds-input:active { border-color: var(--red-text, #f0714f); }"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Flush text on a hairline; the selected tab is ink with a 2px red underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Notation</button><button role=\"tab\">Chords <small>14</small></button><button role=\"tab\">Transpose</button><button role=\"tab\">Details</button></div>",
+      "css": ".ds-tabs { display: flex; border-bottom: 1px solid var(--rule, rgba(241, 242, 244, 0.16)); } .ds-tabs button { background: none; border: 0; padding: 10px 14px; margin-bottom: -1px; color: var(--ink-2, #b4bac4); font: 500 14px/1.5 \"Libre Franklin\", \"Noto Music\", system-ui, sans-serif; border-bottom: 2px solid transparent; white-space: nowrap; cursor: pointer; transition: color .15s; } .ds-tabs button:first-child { padding-left: 0; } .ds-tabs button:hover { color: var(--ink, #f1f2f4); } .ds-tabs button:active { color: var(--ink, #f1f2f4); } .ds-tabs button[aria-selected=\"true\"] { color: var(--ink, #f1f2f4); border-bottom-color: var(--red, #cf4028); } .ds-tabs button:focus-visible { outline: 2px solid var(--red-text, #f0714f); outline-offset: -2px; } .ds-tabs small { color: var(--ink-3, #8a919c); font-weight: 400; font-size: 0.8125rem; margin-left: 6px; }"
+    },
+    {
+      "name": "Ladder",
+      "kind": "custom",
+      "refersTo": "rung-label",
+      "description": "The modulator: hairline rungs with every tradition's names set on them; the tonic a 2px red line with red names, the note sounding now in inverted ink.",
+      "html": "<div class=\"ds-ladder-block\"><div class=\"ds-key-name\">D major</div><div class=\"ds-key-meta\">82% confidence · relative B minor</div><div class=\"ds-cols\"><span></span><button class=\"on\">Western</button><button>Solfège</button><button>Sargam</button><button>Carnatic</button><button>Maqam</button><button>Jianpu</button></div><div class=\"ds-ladder\"><div class=\"ds-rung in tonic\" style=\"top:0\"><i></i><span class=\"on\">D</span><span>Do</span><span>Ṡ</span><span>Ṡ</span><span>Dukah</span><span>1̇</span></div><div class=\"ds-rung out\" style=\"top:28px\"><i></i><span class=\"on\">C♯</span><span>Ti</span><span>N</span><span>N3</span><span>Zirkulah</span><span>7</span></div><div class=\"ds-rung in now\" style=\"top:56px\"><i></i><span class=\"on\">C</span><span>Te</span><span>n</span><span>N2</span><span>Mahur</span><span>♭7</span></div><div class=\"ds-rung in\" style=\"top:84px\"><i></i><span class=\"on\">B</span><span>La</span><span>D</span><span>D2</span><span>Ajam</span><span>6</span></div></div></div>",
+      "css": ".ds-ladder-block { --cols: 10px minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1.75fr) minmax(0, 0.75fr); background: var(--shell, #1d2127); border: 1px solid var(--rule-2, rgba(241, 242, 244, 0.3)); border-radius: var(--r, 2px); padding: 18px 20px 20px; color: var(--ink, #f1f2f4); font: 400 14px/1.5 \"Libre Franklin\", \"Noto Music\", system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-key-name { font: 700 2rem/1.1 Besley, Georgia, \"Times New Roman\", serif; letter-spacing: -0.01em; } .ds-key-meta { color: var(--ink-2, #b4bac4); font-size: 0.875rem; margin: 4px 0 14px; } .ds-cols { display: grid; grid-template-columns: var(--cols); gap: 0 4px; align-items: end; } .ds-cols button { background: none; border: 0; padding: 0 0 6px; text-align: left; color: var(--ink-2, #b4bac4); font: 500 0.75rem/1.3 \"Libre Franklin\", system-ui, sans-serif; letter-spacing: 0.01em; border-bottom: 2px solid transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; } .ds-cols button:hover, .ds-cols button:active { color: var(--ink, #f1f2f4); } .ds-cols button.on { color: var(--ink, #f1f2f4); border-bottom-color: var(--red, #cf4028); } .ds-cols button:focus-visible { outline: 2px solid var(--red-text, #f0714f); outline-offset: 2px; } .ds-ladder { position: relative; height: 112px; } .ds-rung { position: absolute; left: 0; right: 0; height: 28px; display: grid; grid-template-columns: var(--cols); gap: 0 4px; align-items: center; } .ds-rung i { position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--rule, rgba(241, 242, 244, 0.16)); } .ds-rung.in i { border-top-color: var(--rule-2, rgba(241, 242, 244, 0.3)); } .ds-rung.tonic i { border-top: 2px solid var(--red, #cf4028); margin-top: -1px; } .ds-rung span { position: relative; z-index: 1; font-size: 0.8125rem; font-weight: 500; line-height: 18px; padding: 0 4px; background: var(--shell, #1d2127); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; justify-self: start; max-width: 100%; } .ds-rung span:nth-child(2) { grid-column: 2; } .ds-rung span:nth-child(6) { font-size: 0.75rem; } .ds-rung span.on { font-weight: 700; } .ds-rung.out span { color: var(--ink-2, #b4bac4); font-weight: 400; font-size: 0.75rem; } .ds-rung.tonic span { background: var(--red, #cf4028); color: var(--on-colour, #ffffff); font-weight: 600; padding: 0 6px; } .ds-rung.now span { background: var(--ink, #f1f2f4); color: var(--paper-ink, #1a1a1a); font-weight: 600; } .ds-rung.now i { border-top-color: var(--ink, #f1f2f4); } .ds-rung.tonic.now span { background: var(--ink, #f1f2f4); color: var(--red-deep, #b8361f); }"
+    },
+    {
+      "name": "Letter Grid",
+      "kind": "custom",
+      "refersTo": "grid-cell",
+      "description": "One bar of the Bhatkhande-style grid: chord names above, sixteen cells below, the cell under the playhead in inverted ink.",
+      "html": "<div class=\"ds-measure\"><div class=\"ds-num\">1</div><div class=\"ds-mg\"><div class=\"ds-ch\" style=\"grid-column:1\">D</div><div class=\"ds-ch\" style=\"grid-column:9\">A</div><div class=\"ds-c beat first\">F♯</div><div class=\"ds-c sustain\">–</div><div class=\"ds-c\">F♯</div><div class=\"ds-c sustain\">–</div><div class=\"ds-c beat\">G</div><div class=\"ds-c sustain\">–</div><div class=\"ds-c\">A</div><div class=\"ds-c sustain\">–</div><div class=\"ds-c beat now\">A</div><div class=\"ds-c sustain\">–</div><div class=\"ds-c\">G</div><div class=\"ds-c sustain\">–</div><div class=\"ds-c beat\">F♯</div><div class=\"ds-c sustain\">–</div><div class=\"ds-c\">E</div><div class=\"ds-c rest\">·</div></div></div>",
+      "css": ".ds-measure { display: grid; grid-template-columns: 36px 1fr; gap: 8px; align-items: stretch; color: var(--ink, #f1f2f4); font: 400 14px/1.5 \"Libre Franklin\", \"Noto Music\", system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-num { color: var(--ink-2, #b4bac4); font-size: 0.8125rem; padding-top: 24px; text-align: right; } .ds-mg { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); border: 1px solid var(--rule-2, rgba(241, 242, 244, 0.3)); border-radius: var(--r, 2px); overflow: hidden; background: var(--sheet-2, #2a3038); } .ds-ch { grid-row: 1; font-size: 0.8125rem; color: var(--ink-2, #b4bac4); font-weight: 600; padding: 3px 4px 0; min-height: 22px; white-space: nowrap; } .ds-c { grid-row: 2; text-align: center; padding: 7px 2px 8px; border-left: 1px solid var(--rule-soft, rgba(241, 242, 244, 0.08)); font-size: 1rem; min-height: 38px; font-weight: 500; transition: background .12s, color .12s; } .ds-c.beat { border-left-color: var(--rule-2, rgba(241, 242, 244, 0.3)); } .ds-c.first { border-left: 0; } .ds-c.sustain, .ds-c.rest { color: var(--ink-3, #8a919c); font-weight: 400; } .ds-c.now { background: var(--ink, #f1f2f4); color: var(--paper-ink, #1a1a1a); font-weight: 600; } .ds-c.now.sustain, .ds-c.now.rest { background: var(--rule-2, rgba(241, 242, 244, 0.3)); color: var(--ink, #f1f2f4); }"
+    },
+    {
+      "name": "Dropzone",
+      "kind": "card",
+      "refersTo": "dropzone",
+      "description": "The sheet before a recording: a dashed inset that turns red ink and red tint when a file is held over it.",
+      "html": "<div class=\"ds-dropzone\" role=\"button\" tabindex=\"0\"><b>Drop an audio file here</b><span>MP3, WAV, M4A, OGG or FLAC. Long files are read up to ten minutes in.</span><span class=\"ds-dropzone-btn\">Choose a file</span></div>",
+      "css": ".ds-dropzone { border: 1.5px dashed var(--rule-2, rgba(241, 242, 244, 0.3)); border-radius: var(--r, 2px); padding: 44px 28px; text-align: center; background: var(--sheet-2, #2a3038); color: var(--ink-2, #b4bac4); display: flex; flex-direction: column; gap: 6px; align-items: center; cursor: pointer; font: 400 14px/1.5 \"Libre Franklin\", \"Noto Music\", system-ui, sans-serif; transition: border-color .15s, background .15s; } .ds-dropzone b { font: 600 1.25rem/1.2 Besley, Georgia, \"Times New Roman\", serif; letter-spacing: -0.005em; color: var(--ink, #f1f2f4); } .ds-dropzone:hover, .ds-dropzone:active { border-color: var(--red-text, #f0714f); background: var(--red-tint, #4a2a26); color: var(--ink, #f1f2f4); } .ds-dropzone:focus-visible { outline: 2px solid var(--red-text, #f0714f); outline-offset: 2px; } .ds-dropzone-btn { margin-top: 10px; display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: var(--r, 2px); background: var(--red, #cf4028); border: 1px solid var(--red, #cf4028); color: var(--on-colour, #ffffff); font-weight: 500; font-size: 0.8125rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Modulator Chart, Printed Dark",
+    "overview": "Music Rec is Curwen's tonic sol-fa modulator printed as a dark chart. A ladder of pitches runs from the keynote to its octave with every tradition's names side by side on each rung; the keynote is set in printer's red; the music itself is written out on a white sheet beside it. The chart lies on a dark grey desk, its bars and rail panels in a dark shell, its working sheet one shade lighter, all of it in light ink. The user chose this dark printing over a buff-and-manila card on 2026-12-23; the two stylesheets (src/styles.css and scripts/landing/page.css) carry the same tokens, and src/theme.ts repeats them for canvas and SVG drawing.\n\nIt is print, not glass. Surfaces are tonal steps separated by hairline rules; one lift shadow sits under the sheet and nothing else floats; there are no blended gradients, no illustration and no icons beyond the transport's play and pause marks, because the window itself is the picture. Colour is ink with a job: red means the keynote, the one thing to press and the playhead's pointer, blue means the music has been moved, and on the dark surfaces the note sounding now is lit by inverting the page rather than by a colour. The staff and the keyboard are printed on paper whatever the desk, so notation always reads the way it does on a page.\n\nThe world refuses the audio tool's default of a waveform header over a grid of stat tiles, the SaaS dashboard of identical cards, the hero-and-feature-grid landing, and any screen that is dense before the music is visible. Notation leads once a recording is read; key, chords and tempo sit beside it; spectra and heuristics wait behind the Details tab.",
+    "keyCharacteristics": [
+      "Dark desk, lighter sheet, light ink: tonal steps, hairlines between them, one shadow.",
+      "One red for the keynote, the primary action and the playhead; blue only for the transposed state; inverted ink for the note playing now on the dark, red for it on paper.",
+      "Besley where music is named, Libre Franklin for everything else, Noto Music for accidentals, all self-hosted.",
+      "The staff and keyboard printed on white paper whatever the desk.",
+      "2px corners, hairline rules, no blended gradients, no illustration.",
+      "Tabular numerals throughout so BPM, times and percentages align."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Rule",
+        "body": "Red belongs to the keynote, to the single primary action and to the playhead's pointer, nothing else: tonic rungs, the tonic chord's outline, the selected tab's underline, Play, the playhead line and the note it touches on the staff. Audit: point at any red thing and ask whether it is the keynote, the one thing to press or the pointer; if none, it is the wrong ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Transposed Blue Rule",
+        "body": "Blue appears only once the music has been moved: the transposed key, chip, interval, keys, arrow and band. Audit: set the transposition to 0 and no blue should remain on screen.",
+        "section": "colors"
+      },
+      {
+        "name": "The Inverted Ink Rule",
+        "body": "On the dark surfaces the note under the playhead is lit by inverting the page, light fill (#f1f2f4) and dark text (#1a1a1a), never by a colour; a sustain or rest under the playhead takes the firm rule as its fill instead, so the lit cell is always a sounding note. On paper, where the ink is already dark, the sounding note is red instead.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Rule",
+        "body": "The staff and the keyboard are printed on paper (#fbfaf7) whatever the desk; notation never sits on the dark.",
+        "section": "colors"
+      },
+      {
+        "name": "The Besley for Names Rule",
+        "body": "Besley is reserved for naming music: key names, the sheet's title, the headline, the dropzone's invitation. Anything that is interface (headings, tabs, buttons, facts, labels) is Libre Franklin. Audit: a Besley string should be something a musician would say aloud.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numerals Rule",
+        "body": "Numerals are tabular on the body (font-variant-numeric: tabular-nums), so BPM, elapsed time, percentages and cents align in columns without a monospace face.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Lift Rule",
+        "body": "One shadow exists in the world, `--lift`, and it sits under the sheet in the window and under the window frame on the landing page; nothing else casts a shadow. Audit: if a second shadow appears, the surface it is on should have been a tonal step instead.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Separation is a 1px rule at one of three strengths, never a thicker line and never a second background; the ladder's rung names are set on the shell colour so they interrupt the hairline rung, as a printed chart's labels do.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do separate surfaces by a tonal step and a 1px rule at 16%, 30% or 8% ink; the one shadow (`--lift`) belongs to the sheet and the landing's window frame alone.",
+      "Do fill the keynote and the primary action with Printer's Red (#cf4028) and white text; use Red Ink (#f0714f) when red must be text or a thin line on the dark.",
+      "Do light the note under the playhead with inverted ink (#f1f2f4 fill, #1a1a1a text) on the dark surfaces and red (#cf4028) on paper, and give a sustain or rest under it the firm rule instead.",
+      "Do print the staff and the keyboard on Paper (#fbfaf7) with Paper Ink (#1a1a1a), whatever the desk colour.",
+      "Do set key names, the sheet's title and the headline in Besley; set headings, tabs, buttons, facts and labels in Libre Franklin at 0.8125rem/500 for labels and 0.875rem/600 for headings.",
+      "Do keep 2px corners on every box, 3px only on 6px tracks, and 28px as the ladder's rung step.",
+      "Do keep `font-variant-numeric: tabular-nums` on the body so times, BPM and percentages align.",
+      "Do honour `prefers-reduced-motion` by collapsing every transition and the `ink-in` animation to 0.01ms, as both stylesheets already do."
+    ],
+    "donts": [
+      "Don't use Transposition Blue (#2f6fd0) or Blue Ink (#7fb0f5) for anything but the transposed state; with the transposition at 0 no blue may remain on screen.",
+      "Don't add a second red: the selected tab's underline, the playhead and the tonic rung are already red, so a new accent must be ink or a tonal step.",
+      "Don't blend a gradient; the one `linearGradient` in the build is a hard 50% red|blue split for a key in both scales, and that is the only split permitted.",
+      "Don't cast a second shadow, blur a backdrop or glow a focus; focus is the 2px red-ink outline, or the 3px red-tint ring on inputs.",
+      "Don't set notation on the dark: a staff, a keyboard or a printed part belongs on paper.",
+      "Don't add icons; the build's only icon is the transport's play/pause mark as a 12px inline SVG path in currentColor, and the Transpose tab's arrow is the same device.",
+      "Don't put numbers before the music: the facts row at the head of the sheet is the only place figures precede the notation, and spectra and heuristics stay behind the Details tab.",
+      "Don't use a display face from the system; Besley and Libre Franklin are self-hosted woff2 and the only faces besides the system monospace for a code line."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "7494f36fdeb5d776e62916d1182eceaae7ed92c23c1283b57996b35a177bf76a"
+  }
+}

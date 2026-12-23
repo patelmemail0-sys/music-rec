@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ScaleMatch } from '../theory/scaleFit';
 import type { Tradition } from '../theory/scales';
 import { TRADITION_LABEL, melakarta } from '../theory/scales';
@@ -33,30 +34,36 @@ function degreeLabels(m: ScaleMatch, preferFlats: boolean, tonicMidiRef: number)
   });
 }
 
+/** One best match per tradition; the runners-up open on request. Picking a match sets the labels the ladder and grid use. */
 export function ScaleMatches({ perTradition, selected, onSelect, preferFlats, tonicMidiRef }: Props) {
+  const [open, setOpen] = useState(false);
+  const total = ORDER.reduce((n, t) => n + perTradition[t].length, 0);
+  const best = ORDER.filter((t) => perTradition[t].length > 0).length;
   return (
-    <section className="card">
-      <div className="card-head">
-        <h2>3 · The scale, named in every tradition</h2>
-        <span className="muted">Same pitches, different vocabularies. Click one to use its labels (e.g. a melakarta's swarasthanas).</span>
+    <section className="panel" aria-labelledby="scales-h">
+      <h3 id="scales-h">The scale, named in every tradition</h3>
+      <div className="matches">
+        {ORDER.map((t) => {
+          const list = open ? perTradition[t] : perTradition[t].slice(0, 1);
+          if (list.length === 0) return (
+            <div className="match" key={t} aria-disabled="true"><span className="trad">{TRADITION_LABEL[t]}</span><span className="name muted">No close match</span></div>
+          );
+          return list.map((m, i) => {
+            const isSel = selected?.scale.id === m.scale.id && selected?.tonicPc === m.tonicPc;
+            return (
+              <button key={m.scale.id} type="button" className={`match${isSel ? ' selected' : ''}${i > 0 ? ' sub' : ''}`} onClick={() => onSelect(m)} aria-pressed={isSel}>
+                {i === 0 && <span className="trad">{TRADITION_LABEL[t]}</span>}
+                <span className="name">{m.scale.name} <span className="muted">on {pcName(m.tonicPc, preferFlats)}</span></span>
+                <span className="cov">{Math.round(m.coverage * 100)}%</span>
+                <span className="degrees">{degreeLabels(m, preferFlats, tonicMidiRef).join(' ')}{m.scale.aliases?.length ? ` · also ${m.scale.aliases.join(', ')}` : ''}</span>
+              </button>
+            );
+          });
+        })}
       </div>
-      <div className="traditions">
-        {ORDER.map((t) => (
-          <div className="tradition" key={t}>
-            <h3>{TRADITION_LABEL[t]}</h3>
-            {perTradition[t].length === 0 && <div className="muted">No close match</div>}
-            {perTradition[t].map((m, i) => {
-              const isSel = selected?.scale.id === m.scale.id && selected?.tonicPc === m.tonicPc;
-              return (
-                <button key={m.scale.id} className={`match ${isSel ? 'selected' : ''}`} onClick={() => onSelect(m)}>
-                  <span className="name">{i === 0 ? '★ ' : ''}{m.scale.name} <span className="muted">on {pcName(m.tonicPc, preferFlats)}</span></span>
-                  <span className="degrees">{degreeLabels(m, preferFlats, tonicMidiRef).join(' ')}</span>
-                  <span className="cov">{Math.round(m.coverage * 100)}% of pitch energy on scale tones{m.scale.aliases?.length ? ` · also: ${m.scale.aliases.join(', ')}` : ''}{m.scale.note ? ` · ${m.scale.note}` : ''}</span>
-                </button>
-              );
-            })}
-          </div>
-        ))}
+      <div className="more">
+        {total > best && <button type="button" className="btn small quiet" onClick={() => setOpen((o) => !o)} aria-expanded={open}>{open ? 'Fewer matches' : `${total - best} more matches`}</button>}
+        <p className="hint" style={{ marginTop: 8 }}>Percentages: how much of the recording's pitch energy falls on the scale's notes. Pick a match to use its labels.</p>
       </div>
     </section>
   );

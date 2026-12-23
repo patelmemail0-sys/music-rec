@@ -25,7 +25,7 @@ async function createWindow() {
     minWidth: 900,
     minHeight: 620,
     title: 'Music Rec',
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#333231' : '#eeecea',
+    backgroundColor: '#15181d',
     show: false,
     webPreferences: {
       contextIsolation: true,

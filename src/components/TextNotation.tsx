@@ -8,18 +8,20 @@ interface Props {
   transpose: number;
   ctx: NotationContext;
   showChords: boolean;
+  /** Playhead position; the cell under it is lit. */
+  currentTime?: number;
 }
 
 /**
  * Bhatkhande-style grid: 16 cells per bar (4 beats × 4), note labels at onsets,
  * "–" sustains, "·" rests, chord labels above.
  */
-export function TextNotation({ measures, transpose, ctx, showChords }: Props) {
+export function TextNotation({ measures, transpose, ctx, showChords, currentTime }: Props) {
   return (
     <div className="text-notation">
       <div className="legend">
         <span>– sustain</span><span>· rest</span>
-        {ctx.system !== 'western' && ctx.system !== 'arabic' && <span><span style={{ color: 'var(--accent)' }}>dot above</span> = upper octave, <span style={{ color: 'var(--accent-2)' }}>dot below</span> = lower octave</span>}
+        {ctx.system !== 'western' && ctx.system !== 'arabic' && <span>dot above = upper octave, dot below = lower octave</span>}
         {ctx.system === 'arabic' && <span>𝄳 half-flat (−¼ tone) · 𝄲 half-sharp (+¼ tone)</span>}
         <span>| beat boundaries</span>
       </div>
@@ -36,6 +38,8 @@ export function TextNotation({ measures, transpose, ctx, showChords }: Props) {
             } else cells[t] = { text: '–', cls: 'sustain' };
           }
         }
+        const t0 = currentTime ?? -1;
+        const nowTick = t0 >= m.startTime && t0 < m.endTime ? Math.min(15, Math.max(0, Math.floor(((t0 - m.startTime) / (m.endTime - m.startTime)) * 16))) : -1;
         const chordCells = new Map<number, string>();
         if (showChords) for (const c of m.chords) {
           if (c.seg.rootPc === NO_CHORD_ROOT) continue;
@@ -50,7 +54,7 @@ export function TextNotation({ measures, transpose, ctx, showChords }: Props) {
                 <div className="chord-cell" key={`c${t}`} style={{ gridColumn: t + 1 }}>{chordCells.get(t) ?? ''}</div>
               ))}
               {cells.map((c, t) => (
-                <div className={`cell ${c.cls} ${t % 4 === 0 ? 'beat' : ''} ${t === 0 ? 'first' : ''}`} key={t} style={{ gridColumn: t + 1 }}>
+                <div className={`cell ${c.cls} ${t % 4 === 0 ? 'beat' : ''} ${t === 0 ? 'first' : ''}${t === nowTick ? ' now' : ''}`} key={t} style={{ gridColumn: t + 1 }}>
                   {c.text}{c.sub && <small>{c.sub}</small>}
                 </div>
               ))}

@@ -5,6 +5,7 @@ import { splitTicks, TICK_DURATION } from '../notation/quantize';
 import type { Mode } from '../theory/key';
 import { pcNameAscii, mod, octaveOf } from '../theory/pitch';
 import { chordName, NO_CHORD_ROOT } from '../theory/chords';
+import { T } from '../theme';
 
 interface Props {
   measures: Measure[];
@@ -13,6 +14,8 @@ interface Props {
   mode: Mode;
   preferFlats: boolean;
   clef: 'treble' | 'bass';
+  /** Playhead position; the note sounding under it is drawn in red. */
+  currentTime?: number;
   showChords: boolean;
 }
 
@@ -25,9 +28,12 @@ function vexKey(midi: number, flats: boolean): string {
   return `${name[0].toLowerCase()}${name.slice(1)}/${octaveOf(midi)}`;
 }
 
-export function StaffView({ measures, transpose, keyTonicPc, mode, preferFlats, clef, showChords }: Props) {
+export function StaffView({ measures, transpose, keyTonicPc, mode, preferFlats, clef, showChords, currentTime }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
+  // Every pitched note drawn, with the seconds it covers, so the playhead can light one without a redraw.
+  const spansRef = useRef<Array<{ start: number; end: number; note: StaveNote }>>([]);
+  const litRef = useRef<SVGElement | null>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -42,6 +48,8 @@ export function StaffView({ measures, transpose, keyTonicPc, mode, preferFlats, 
     const el = ref.current;
     if (!el || width < 200) return;
     el.innerHTML = '';
+    spansRef.current = [];
+    litRef.current = null;
     if (measures.length === 0) return;
     const perLine = Math.max(1, Math.min(4, Math.floor(width / 280)));
     const lines = Math.ceil(measures.length / perLine);
@@ -50,7 +58,7 @@ export function StaffView({ measures, transpose, keyTonicPc, mode, preferFlats, 
     const renderer = new Renderer(el, Renderer.Backends.SVG);
     renderer.resize(width, lines * lineH + 20);
     const ctx = renderer.getContext();
-    ctx.setFont('Arial', 10);
+    ctx.setFont('Libre Franklin', 10);
     const keySpec = vexKeySpec(keyTonicPc, mode, preferFlats);
     const restKey = clef === 'treble' ? 'b/4' : 'd/3';
     const ties: StaveTie[] = [];
@@ -83,6 +91,8 @@ export function StaffView({ measures, transpose, keyTonicPc, mode, preferFlats, 
             pendingTie = null;
           } else {
             note = new StaveNote({ clef, keys: [vexKey(gn.midi + transpose, preferFlats)], duration: dur });
+            const tickSec = (m.endTime - m.startTime) / 16;
+            spansRef.current.push({ start: m.startTime + tick * tickSec, end: m.startTime + (tick + tk) * tickSec, note });
             if (idx === 0 && gn.tiePrev && pendingTie) {
               // Across a line break VexFlow would draw a straight line between systems: tie only within a line.
               if (pendingLine === line) ties.push(new StaveTie({ first_note: pendingTie, last_note: note, first_indices: [0], last_indices: [0] }));
@@ -108,7 +118,7 @@ export function StaffView({ measures, transpose, keyTonicPc, mode, preferFlats, 
         perNote.set(idx, arr);
       }
       for (const [idx, labels] of perNote) {
-        notes[idx].addModifier(new Annotation(labels.slice(0, 3).join('  ')).setFont('Arial', 11, 'bold').setVerticalJustification(Annotation.VerticalJustify.TOP), 0);
+        notes[idx].addModifier(new Annotation(labels.slice(0, 3).join('  ')).setFont('Libre Franklin', 11, 'bold').setVerticalJustification(Annotation.VerticalJustify.TOP), 0);
       }
       const voice = new Voice({ num_beats: 4, beat_value: 4 }).setStrict(false);
       voice.addTickables(notes);
@@ -120,6 +130,24 @@ export function StaffView({ measures, transpose, keyTonicPc, mode, preferFlats, 
     });
     ties.forEach((t) => t.setContext(ctx).draw());
   }, [measures, transpose, keyTonicPc, mode, preferFlats, clef, showChords, width]);
+
+  // Light the note under the playhead in red, the chart's pointer, by restyling its drawn paths.
+  useEffect(() => {
+    const paint = (g: SVGElement | null, on: boolean) => {
+      if (!g) return;
+      g.querySelectorAll<SVGElement>('path, rect, text').forEach((p) => {
+        if (p.getAttribute('fill') !== 'none') p.style.fill = on ? T.red : '';
+        if (p.getAttribute('stroke') !== 'none') p.style.stroke = on ? T.red : '';
+      });
+    };
+    const t = currentTime ?? -1;
+    const span = spansRef.current.find((s) => s.start <= t && t < s.end);
+    const g = span ? (span.note.getSVGElement() as SVGElement | undefined) ?? null : null;
+    if (g === litRef.current) return;
+    paint(litRef.current, false);
+    paint(g, true);
+    litRef.current = g;
+  }, [currentTime, measures, transpose, keyTonicPc, mode, preferFlats, clef, showChords, width]);
 
   return <div className="paper" ref={ref} />;
 }
