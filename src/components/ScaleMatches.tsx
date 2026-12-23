@@ -35,21 +35,21 @@ function degreeLabels(m: ScaleMatch, preferFlats: boolean, tonicMidiRef: number)
 
 export function ScaleMatches({ perTradition, selected, onSelect, preferFlats, tonicMidiRef }: Props) {
   return (
-    <section className="card">
-      <div className="card-head">
-        <h2>3 · The scale, named in every tradition</h2>
-        <span className="muted">Same pitches, different vocabularies. Click one to use its labels (e.g. a melakarta's swarasthanas).</span>
+    <section className="panel">
+      <div className="panel-head">
+        <h2>The scale, named in every tradition</h2>
+        <span className="sub">Same pitches, different vocabularies. Pick one to use its labels, for example a melakarta's swarasthanas.</span>
       </div>
       <div className="traditions">
         {ORDER.map((t) => (
           <div className="tradition" key={t}>
             <h3>{TRADITION_LABEL[t]}</h3>
-            {perTradition[t].length === 0 && <div className="muted">No close match</div>}
+            {perTradition[t].length === 0 && <div className="hint">No close match</div>}
             {perTradition[t].map((m, i) => {
               const isSel = selected?.scale.id === m.scale.id && selected?.tonicPc === m.tonicPc;
               return (
-                <button key={m.scale.id} className={`match ${isSel ? 'selected' : ''}`} onClick={() => onSelect(m)}>
-                  <span className="name">{i === 0 ? '★ ' : ''}{m.scale.name} <span className="muted">on {pcName(m.tonicPc, preferFlats)}</span></span>
+                <button key={m.scale.id} className={`match ${isSel ? 'selected' : ''}`} onClick={() => onSelect(m)} aria-pressed={isSel}>
+                  <span className="name">{m.scale.name} <span className="muted">on {pcName(m.tonicPc, preferFlats)}</span>{i === 0 && <span className="chip quiet">closest</span>}</span>
                   <span className="degrees">{degreeLabels(m, preferFlats, tonicMidiRef).join(' ')}</span>
                   <span className="cov">{Math.round(m.coverage * 100)}% of pitch energy on scale tones{m.scale.aliases?.length ? ` · also: ${m.scale.aliases.join(', ')}` : ''}{m.scale.note ? ` · ${m.scale.note}` : ''}</span>
                 </button>

@@ -7,6 +7,8 @@ import type { Layer } from '../types';
 import { buildMeasures, trimEmptyMeasures } from '../notation/quantize';
 const StaffView = lazy(() => import('./StaffView').then((m) => ({ default: m.StaffView })));
 import { TextNotation } from './TextNotation';
+import { Segmented, type SegOption } from './Segmented';
+import { Icon } from './Icon';
 import { pcName } from '../theory/pitch';
 
 interface Props {
@@ -23,8 +25,19 @@ interface Props {
   chordsLikely: boolean;
 }
 
+type View = 'staff' | 'text';
+const LAYERS: SegOption<Layer>[] = [
+  { value: 'melody', label: 'Melody / vocal' },
+  { value: 'bass', label: 'Bass' },
+  { value: 'chords', label: 'Chords only' },
+];
+const VIEWS: SegOption<View>[] = [
+  { value: 'staff', label: 'Staff' },
+  { value: 'text', label: 'Letter grid' },
+];
+
 export function NotationPanel({ result, system, onSystem, layer, onLayer, ctx, keyEst, transpose, chordsLikely }: Props) {
-  const [view, setView] = useState<'staff' | 'text'>('staff');
+  const [view, setView] = useState<View>('staff');
   const [limit, setLimit] = useState(16);
   const [showChords, setShowChords] = useState(chordsLikely);
 
@@ -33,46 +46,44 @@ export function NotationPanel({ result, system, onSystem, layer, onLayer, ctx, k
   const measures = measuresAll.slice(0, limit);
   const info = NOTATION_SYSTEMS.find((s) => s.id === system)!;
   const staffAvailable = system === 'western';
-  const effectiveView = staffAvailable ? view : 'text';
+  const effectiveView: View = staffAvailable ? view : 'text';
 
   return (
-    <section className="card">
-      <div className="card-head">
-        <h2>5 · Notation{transpose !== 0 ? ` (transposed ${transpose > 0 ? '+' : ''}${transpose})` : ''}</h2>
-        <span className="muted">{info.description}</span>
+    <section className="panel">
+      <div className="panel-head">
+        <div className="row">
+          <h2>Notation</h2>
+          {transpose !== 0 && <span className="chip warm">transposed {transpose > 0 ? '+' : ''}{transpose}</span>}
+        </div>
+        <span className="sub">{info.description}</span>
       </div>
-      <div className="notation-controls">
+      <div className="controls">
         <label className="field">Notation system
           <select value={system} onChange={(e) => onSystem(e.target.value as NotationSystem)}>
             {NOTATION_SYSTEMS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
         </label>
-        <label className="field">Layer
-          <div className="seg">
-            <button className={layer === 'melody' ? 'active' : ''} onClick={() => onLayer('melody')}>Melody / vocal</button>
-            <button className={layer === 'bass' ? 'active' : ''} onClick={() => onLayer('bass')}>Bass</button>
-            <button className={layer === 'chords' ? 'active' : ''} onClick={() => onLayer('chords')}>Chords only</button>
-          </div>
-        </label>
+        <div className="field">Layer
+          <Segmented options={LAYERS} value={layer} onChange={onLayer} ariaLabel="Layer" />
+        </div>
         {staffAvailable && (
-          <label className="field">View
-            <div className="seg">
-              <button className={view === 'staff' ? 'active' : ''} onClick={() => setView('staff')}>Staff</button>
-              <button className={view === 'text' ? 'active' : ''} onClick={() => setView('text')}>Letter grid</button>
-            </div>
-          </label>
+          <div className="field">View
+            <Segmented options={VIEWS} value={view} onChange={setView} ariaLabel="View" />
+          </div>
         )}
-        <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 8 }}>
+        <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 9, color: 'var(--text-2)' }}>
           <input type="checkbox" checked={showChords} onChange={(e) => setShowChords(e.target.checked)} /> chord symbols
         </label>
-        <span className="chip accent">{info.relative ? `Sa / Do = ${pcName(ctx.tonicPc, ctx.preferFlats)}` : `Key: ${pcName(keyEst.tonicPc, keyEst.preferFlats)} ${keyEst.mode}`}</span>
-        <span className="chip">{Math.round(result.tempo.bpm)} BPM · 4/4 grid · 16th-note quantization</span>
+        <div className="chips">
+          <span className="chip accent">{info.relative ? `Sa / Do = ${pcName(ctx.tonicPc, ctx.preferFlats)}` : `Key: ${pcName(keyEst.tonicPc, keyEst.preferFlats)} ${keyEst.mode}`}</span>
+          <span className="chip">{Math.round(result.tempo.bpm)} BPM · 4/4 · 16th-note grid</span>
+        </div>
       </div>
 
       {measures.length === 0 ? (
         <div className="notice">No pitched notes were found for this layer.</div>
       ) : effectiveView === 'staff' ? (
-        <Suspense fallback={<div className="notice">Loading staff renderer…</div>}>
+        <Suspense fallback={<div className="wave-skeleton" aria-label="Loading staff renderer" role="status" />}>
           <StaffView
             measures={measures}
             transpose={transpose}
@@ -87,13 +98,13 @@ export function NotationPanel({ result, system, onSystem, layer, onLayer, ctx, k
         <TextNotation measures={measures} transpose={transpose} ctx={ctx} showChords={showChords} />
       )}
 
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 12 }}>
+      <div className="row" style={{ marginTop: 14 }}>
         <span className="muted">Showing {measures.length} of {measuresAll.length} bars</span>
-        {limit < measuresAll.length && <button className="btn small" onClick={() => setLimit((l) => l + 16)}>Show 16 more</button>}
-        {limit > 16 && <button className="btn small" onClick={() => setLimit(16)}>Collapse</button>}
+        {limit < measuresAll.length && <button className="btn sm" onClick={() => setLimit((l) => l + 16)}><Icon name="plus" size={13} />16 more</button>}
+        {limit > 16 && <button className="btn ghost sm" onClick={() => setLimit(16)}>Collapse</button>}
       </div>
-      <div className="hint" style={{ marginTop: 8 }}>
-        Melody = predominant pitch (usually the lead vocal or lead instrument). Chords and bass come from the harmony. Transcription from a full mix is approximate: use it as a starting point, not a final score.
+      <div className="hint" style={{ marginTop: 10 }}>
+        Melody is the predominant pitch, usually the lead vocal or lead instrument. Chords and bass come from the harmony. Transcription from a full mix is approximate: a starting point, not a final score.
       </div>
     </section>
   );

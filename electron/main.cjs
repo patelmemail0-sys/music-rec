@@ -2,7 +2,7 @@
  * Music Rec desktop: one window showing the web app, served from a local port so ES modules,
  * the analysis worker and song search all work exactly as in the browser build.
  */
-const { app, BrowserWindow, shell, session, systemPreferences, nativeTheme } = require('electron');
+const { app, BrowserWindow, shell, session, systemPreferences } = require('electron');
 const path = require('node:path');
 const { startServer } = require('./server.cjs');
 
@@ -25,7 +25,7 @@ async function createWindow() {
     minWidth: 900,
     minHeight: 620,
     title: 'Music Rec',
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#333231' : '#eeecea',
+    backgroundColor: '#0a0a0b',
     show: false,
     webPreferences: {
       contextIsolation: true,

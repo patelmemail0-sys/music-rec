@@ -19,7 +19,7 @@ export function TextNotation({ measures, transpose, ctx, showChords }: Props) {
     <div className="text-notation">
       <div className="legend">
         <span>– sustain</span><span>· rest</span>
-        {ctx.system !== 'western' && ctx.system !== 'arabic' && <span><span style={{ color: 'var(--accent)' }}>dot above</span> = upper octave, <span style={{ color: 'var(--accent-2)' }}>dot below</span> = lower octave</span>}
+        {ctx.system !== 'western' && ctx.system !== 'arabic' && <span><span className="upper">dot above</span> = upper octave, <span className="lower">dot below</span> = lower octave</span>}
         {ctx.system === 'arabic' && <span>𝄳 half-flat (−¼ tone) · 𝄲 half-sharp (+¼ tone)</span>}
         <span>| beat boundaries</span>
       </div>

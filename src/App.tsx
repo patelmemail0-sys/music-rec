@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { AudioSource, Layer } from './types';
 import { InputPanel } from './components/InputPanel';
 import { Waveform } from './components/Waveform';
@@ -8,6 +8,10 @@ import { HarmonicsCard } from './components/HarmonicsCard';
 import { NotationPanel } from './components/NotationPanel';
 import { ChordTimeline } from './components/ChordTimeline';
 import { TransposePanel } from './components/TransposePanel';
+import { Segmented, type SegOption } from './components/Segmented';
+import { Dock } from './components/Dock';
+import { Icon } from './components/Icon';
+import { Reveal } from './components/Reveal';
 import { useAnalysis } from './hooks/useAnalysis';
 import { useAudioPlayer } from './hooks/useAudioPlayer';
 import type { KeyEstimate, Mode } from './theory/key';
@@ -18,8 +22,32 @@ import { traditionScores } from './audio/features';
 import { transposeKey } from './theory/transpose';
 import { mod, keyPrefersFlats } from './theory/pitch';
 
+type Tab = 'overview' | 'scales' | 'notation' | 'transpose';
+const TABS: SegOption<Tab>[] = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'scales', label: 'Scales' },
+  { value: 'notation', label: 'Notation' },
+  { value: 'transpose', label: 'Transpose' },
+];
+
 export default function App() {
   const [source, setSource] = useState<AudioSource | null>(null);
+  const [chooserOpen, setChooserOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>('overview');
+  const tabsAnchor = useRef<HTMLDivElement>(null);
+  const scrollOnTab = useRef(false);
+  const onTab = useCallback((t: Tab) => { scrollOnTab.current = true; setTab(t); }, []);
+  // Switching tabs while scrolled past the bar would open the new panel mid-way: once the new panel is in the DOM,
+  // bring the bar back to its resting spot. (Scroll anchoring is off on .shell so the swap itself does not move the page.)
+  useLayoutEffect(() => {
+    if (!scrollOnTab.current) return;
+    scrollOnTab.current = false;
+    const a = tabsAnchor.current;
+    if (!a) return;
+    const top = a.getBoundingClientRect().top + window.scrollY - 14;
+    // Instant, inside the layout effect: a smooth scroll here is cancelled when the shorter panel shrinks the document.
+    if (window.scrollY > top + 1) window.scrollTo({ top, behavior: 'auto' });
+  }, [tab]);
   const { status, analyzeBlob } = useAnalysis();
   const player = useAudioPlayer(source?.url ?? null);
 
@@ -35,11 +63,12 @@ export default function App() {
   const onSource = (s: AudioSource) => {
     if (source?.url.startsWith('blob:')) URL.revokeObjectURL(source.url);
     setSource(s);
+    setChooserOpen(false);
     setKeyOverride(null); setTranspose(0); setSelectedScale(null);
     void analyzeBlob(s.blob);
   };
 
-  useEffect(() => { if (result) setLayer('melody'); }, [result]);
+  useEffect(() => { if (result) { setLayer('melody'); setTab('overview'); } }, [result]);
 
   const keyEst = useMemo(() => {
     if (!result) return null;
@@ -101,86 +130,139 @@ export default function App() {
     melakarta: melaInfo,
   } : null;
 
+  const chooser = <InputPanel onSource={onSource} busy={busy} onCancel={source ? () => setChooserOpen(false) : undefined} />;
+
   return (
-    <div className="app">
-      <header className="topbar">
-        <a className="brand" href="./" aria-label="Music Rec home">
-          <div className="logo"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 44V18l20-4v26" stroke="currentColor" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" /><circle cx="19" cy="45" r="6" fill="currentColor" /><circle cx="39" cy="41" r="6" fill="currentColor" /></svg></div>
-          <div>
-            <h1>Music Rec</h1>
-            <div className="muted" style={{ fontSize: '.82rem' }}>Analysis window</div>
-          </div>
-        </a>
-        <div className="tagline">Upload, record or search a track. Music Rec finds its key, chords, melody and harmonics, writes the same music in six notation systems, and transposes it.</div>
-      </header>
+    <>
+      <div className="ambient" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
+      <div className="shell">
+        <header className="top">
+          <a className="brand" href="./" aria-label="Music Rec home">
+            <span className="mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18"><rect x="2" y="2.5" width="20" height="5.5" rx="2.75" fill="currentColor" /><rect x="2" y="9.25" width="14" height="5.5" rx="2.75" fill="currentColor" /><rect x="2" y="16" width="8" height="5.5" rx="2.75" fill="currentColor" /></svg>
+            </span>
+            <span className="name">Music Rec</span>
+          </a>
+          <div className="top-note"><span className="live-dot" aria-hidden="true" /><span className="txt">Analysis runs on your device</span></div>
+        </header>
 
-      <InputPanel onSource={onSource} busy={busy} />
+        {!source && (
+          <>
+            <section className="hero">
+              <h1 className="display">Hear a recording.<br />Read it in <em>any notation</em>.</h1>
+              <p className="lede">Upload, record or search a track. Music Rec finds its key, chords, melody and harmonics, writes the same music in six notation systems, and transposes it.</p>
+            </section>
+            {chooser}
+          </>
+        )}
 
-      {source && (
-        <section className="card player">
-          <div className="source-banner">
-            {source.artworkUrl && <img src={source.artworkUrl} alt="" />}
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 600 }}>{source.name}</div>
-              <div className="muted" style={{ fontSize: '.85rem' }}>{source.subtitle}</div>
+        {source && (
+          <section className="panel player" aria-label="Current recording">
+            <div className="source-row">
+              {source.artworkUrl
+                ? <img className="source-art" src={source.artworkUrl} alt="" />
+                : <div className="source-art" aria-hidden="true"><Icon name={source.kind === 'recording' ? 'mic' : 'waveform'} size={20} /></div>}
+              <div className="source-meta">
+                <div className="name">{source.name}</div>
+                <div className="sub">{source.subtitle}</div>
+              </div>
+              {result && keyEst && <span className="chip accent">{keyEst.name}</span>}
+              {result && <span className="chip quiet">{Math.round(result.tempo.bpm)} BPM</span>}
+              <button className="btn ghost sm" onClick={() => setChooserOpen((o) => !o)}>
+                <Icon name={chooserOpen ? 'close' : 'swap'} size={14} />{chooserOpen ? 'Keep this one' : 'Change source'}
+              </button>
             </div>
-            <div className="player-controls">
-              <button className="btn" onClick={player.toggle} disabled={!player.duration}>{player.playing ? '❚❚ Pause' : '▶ Play'}</button>
-              <span className="mono muted">{fmt(player.currentTime)} / {fmt(player.duration || result?.duration || 0)}</span>
-            </div>
-          </div>
-          {result && (
-            <Waveform peaks={result.waveform} duration={result.duration} currentTime={player.currentTime} onSeek={player.seek} curve={result.melodyCurve} beats={result.tempo.beats} />
-          )}
-        </section>
-      )}
-
-      {status.state === 'decoding' && <ProgressBar progress={0} stage="Decoding audio" />}
-      {status.state === 'analyzing' && <ProgressBar progress={status.progress} stage={status.stage} />}
-      {status.state === 'error' && <div className="error">{status.message}</div>}
-
-      {result && keyEst && scores && ctx && transposedKey && (
-        <>
-          <section>
-            <div className="card-head"><h2>2 · What the audio is</h2></div>
-            <div className="grid cols-3">
-              <KeyCard keys={result.keys} tonicPc={keyEst.tonicPc} mode={keyEst.mode} onPick={(k) => { setKeyOverride({ tonicPc: k.tonicPc, mode: k.mode }); setSelectedScale(null); }} />
-              <TempoCard tempo={result.tempo} tuningOffsetCents={result.tuningOffsetCents} a4Hz={result.a4Hz} duration={result.duration} rmsDb={result.rmsDb} />
-              <FrameworkCard scores={scores} features={result.features} />
-            </div>
+            {result
+              ? <Waveform peaks={result.waveform} duration={result.duration} player={player} curve={result.melodyCurve} beats={result.tempo.beats} />
+              : <div className="wave-skeleton" aria-hidden="true" />}
           </section>
+        )}
 
-          <ScaleMatches perTradition={perTradition} selected={selected} onSelect={(m) => setSelectedScale({ id: m.scale.id, tonicPc: m.tonicPc })} preferFlats={keyEst.preferFlats} tonicMidiRef={tonicMidiRef} />
+        {source && chooserOpen && chooser}
 
-          <HarmonicsCard result={result} tonicPc={keyEst.tonicPc} mode={keyEst.mode} preferFlats={keyEst.preferFlats} />
+        {status.state === 'decoding' && <ProgressBar stage="Decoding audio" />}
+        {status.state === 'analyzing' && <ProgressBar progress={status.progress} stage={status.stage} />}
+        {status.state === 'error' && <div className="notice error" role="alert">{status.message}</div>}
 
-          <NotationPanel
-            result={result}
-            system={system}
-            onSystem={setSystem}
-            layer={layer}
-            onLayer={setLayer}
-            ctx={ctx}
-            keyEst={{ tonicPc: transposedKey.tonicPc, mode: keyEst.mode, preferFlats: transposedKey.preferFlats }}
-            transpose={transpose}
-            chordsLikely={scores.western >= Math.max(scores.indian, scores.arabic, scores.eastAsian)}
-          />
+        {result && keyEst && scores && ctx && transposedKey && (
+          <>
+            <div className="tabs-anchor" ref={tabsAnchor} aria-hidden="true" />
+            <div className="tabs-bar">
+              <Segmented variant="tabs" options={TABS} value={tab} onChange={onTab} ariaLabel="Analysis sections" />
+            </div>
 
-          <ChordTimeline chords={result.chords} duration={result.duration} currentTime={player.currentTime} onSeek={player.seek} keyEst={{ tonicPc: keyEst.tonicPc, mode: keyEst.mode }} ctx={ctx} transpose={transpose} />
+            <div className="tabpanel" key={tab} role="tabpanel">
+              {tab === 'overview' && (
+                <>
+                  <Reveal i={0}>
+                    <section className="panel">
+                      <div className="panel-head">
+                        <h2>What the audio is</h2>
+                        <span className="sub">Key, tempo, tuning and the musical framework the recording behaves like.</span>
+                      </div>
+                      <div className="grid overview">
+                        <KeyCard keys={result.keys} tonicPc={keyEst.tonicPc} mode={keyEst.mode} onPick={(k) => { setKeyOverride({ tonicPc: k.tonicPc, mode: k.mode }); setSelectedScale(null); }} />
+                        <TempoCard tempo={result.tempo} tuningOffsetCents={result.tuningOffsetCents} a4Hz={result.a4Hz} duration={result.duration} rmsDb={result.rmsDb} />
+                        <FrameworkCard scores={scores} features={result.features} />
+                      </div>
+                    </section>
+                  </Reveal>
+                  <Reveal i={1}>
+                    <HarmonicsCard result={result} tonicPc={keyEst.tonicPc} mode={keyEst.mode} preferFlats={keyEst.preferFlats} />
+                  </Reveal>
+                </>
+              )}
 
-          <TransposePanel result={result} transpose={transpose} onTranspose={setTranspose} keyEst={{ tonicPc: keyEst.tonicPc, mode: keyEst.mode, preferFlats: keyEst.preferFlats }} scalePcs={scalePcs} ctx={ctx} player={player} />
-        </>
-      )}
+              {tab === 'scales' && (
+                <Reveal i={0}>
+                  <ScaleMatches perTradition={perTradition} selected={selected} onSelect={(m) => setSelectedScale({ id: m.scale.id, tonicPc: m.tonicPc })} preferFlats={keyEst.preferFlats} tonicMidiRef={tonicMidiRef} />
+                </Reveal>
+              )}
 
-      <footer>
-        <p>Analysis runs on your device, in a worker. The key comes from Krumhansl–Kessler profiles, chords from template matching on tuning-corrected chroma, the melody from the predominant pitch by harmonic salience, and the bass line from YIN on a low-passed signal. Maqam detection reads quarter-tone (24-bin) chroma. A full mix is transcribed approximately: voices and instruments are not separated.</p>
-      </footer>
-    </div>
+              {tab === 'notation' && (
+                <>
+                  <Reveal i={0}>
+                    <NotationPanel
+                      result={result}
+                      system={system}
+                      onSystem={setSystem}
+                      layer={layer}
+                      onLayer={setLayer}
+                      ctx={ctx}
+                      keyEst={{ tonicPc: transposedKey.tonicPc, mode: keyEst.mode, preferFlats: transposedKey.preferFlats }}
+                      transpose={transpose}
+                      chordsLikely={scores.western >= Math.max(scores.indian, scores.arabic, scores.eastAsian)}
+                    />
+                  </Reveal>
+                  <Reveal i={1}>
+                    <ChordTimeline chords={result.chords} duration={result.duration} player={player} keyEst={{ tonicPc: keyEst.tonicPc, mode: keyEst.mode }} ctx={ctx} transpose={transpose} />
+                  </Reveal>
+                </>
+              )}
+
+              {tab === 'transpose' && (
+                <Reveal i={0}>
+                  <TransposePanel result={result} transpose={transpose} onTranspose={setTranspose} keyEst={{ tonicPc: keyEst.tonicPc, mode: keyEst.mode, preferFlats: keyEst.preferFlats }} scalePcs={scalePcs} ctx={ctx} player={player} />
+                </Reveal>
+              )}
+            </div>
+          </>
+        )}
+
+        <footer className="foot">
+          <p>Analysis runs on your device, in a worker. The key comes from Krumhansl–Kessler profiles, chords from template matching on tuning-corrected chroma, the melody from the predominant pitch by harmonic salience, and the bass line from YIN on a low-passed signal. Maqam detection reads quarter-tone (24-bin) chroma. A full mix is transcribed approximately: voices and instruments are not separated.</p>
+        </footer>
+      </div>
+
+      <Dock
+        player={player}
+        source={source}
+        duration={player.duration || result?.duration || 0}
+        keyName={keyEst?.name}
+        bpm={result ? Math.round(result.tempo.bpm) : undefined}
+        transpose={transpose}
+      />
+    </>
   );
-}
-
-function fmt(t: number): string {
-  if (!Number.isFinite(t)) return '0:00';
-  const m = Math.floor(t / 60), s = Math.floor(t % 60);
-  return `${m}:${s.toString().padStart(2, '0')}`;
 }

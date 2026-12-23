@@ -10,22 +10,22 @@ export function KeyCard({ keys, tonicPc, mode, onPick }: { keys: KeyEstimate[]; 
   const isDetected = current === keys[0];
   return (
     <div className="card">
-      <div className="card-head"><h3>Key</h3>{!isDetected && <span className="chip amber">manually set</span>}</div>
-      <div className="key-big">{current.name}</div>
+      <div className="card-head"><h3>Key</h3>{!isDetected && <span className="chip warm">set by you</span>}</div>
+      <div className="key-display" aria-live="polite"><span className="swap" key={current.name}>{current.name}</span></div>
       <div className="conf">
         <span>confidence</span>
-        <div className="bar"><div style={{ width: `${Math.round(keys[0].confidence * 100)}%` }} /></div>
-        <span>{Math.round(keys[0].confidence * 100)}%</span>
+        <div className="conf-bar"><div className="conf-fill" style={{ transform: `scaleX(${Math.max(0.02, keys[0].confidence)})` }} /></div>
+        <span className="mono">{Math.round(keys[0].confidence * 100)}%</span>
       </div>
-      <div className="muted" style={{ marginTop: 6, fontSize: '.9rem' }}>Relative: {keyName(rel.tonicPc, rel.mode)} · K-K profile correlation {current.correlation.toFixed(2)}</div>
-      <div className="alt-keys">
+      <div className="hint" style={{ marginTop: 8 }}>Relative: {keyName(rel.tonicPc, rel.mode)} · profile correlation {current.correlation.toFixed(2)}</div>
+      <div className="alt-keys" role="group" aria-label="Alternative keys">
         {keys.slice(0, 6).map((k) => (
-          <button key={k.name} className={`btn small ${k.tonicPc === tonicPc && k.mode === mode ? 'active' : ''}`} onClick={() => onPick(k)} title={`correlation ${k.correlation.toFixed(2)}`}>
+          <button key={k.name} className={`btn sm ${k.tonicPc === tonicPc && k.mode === mode ? 'active' : ''}`} onClick={() => onPick(k)} title={`correlation ${k.correlation.toFixed(2)}`} aria-pressed={k.tonicPc === tonicPc && k.mode === mode}>
             {k.name}
           </button>
         ))}
       </div>
-      <div className="hint" style={{ marginTop: 8 }}>Pick an alternative to change the tonic (Sa / Do) used by every notation below.</div>
+      <div className="hint" style={{ marginTop: 10 }}>Pick another key to change the tonic (Sa / Do) used by every notation.</div>
     </div>
   );
 }
@@ -34,12 +34,12 @@ export function TempoCard({ tempo, tuningOffsetCents, a4Hz, duration, rmsDb }: {
   const mm = Math.floor(duration / 60), ss = Math.round(duration % 60).toString().padStart(2, '0');
   return (
     <div className="card">
-      <div className="card-head"><h3>Tempo & tuning</h3></div>
+      <div className="card-head"><h3>Tempo and tuning</h3></div>
       <div className="stats">
-        <div className="stat"><span className="v">{Math.round(tempo.bpm)} <small style={{ fontSize: '.9rem', color: 'var(--muted)' }}>BPM</small></span><span className="l">tempo · confidence {Math.round(tempo.confidence * 100)}%</span></div>
-        <div className="stat"><span className="v">A4 = {a4Hz.toFixed(1)} Hz</span><span className="l">tuning {formatCents(tuningOffsetCents)} from A440</span></div>
+        <div className="stat"><span className="v">{Math.round(tempo.bpm)}<small>BPM</small></span><span className="l">tempo · confidence {Math.round(tempo.confidence * 100)}%</span></div>
+        <div className="stat"><span className="v">{a4Hz.toFixed(1)}<small>Hz</small></span><span className="l">A4 · {formatCents(tuningOffsetCents)} from 440</span></div>
         <div className="stat"><span className="v">{mm}:{ss}</span><span className="l">analyzed length</span></div>
-        <div className="stat"><span className="v">{rmsDb.toFixed(0)} dB</span><span className="l">RMS level</span></div>
+        <div className="stat"><span className="v">{rmsDb.toFixed(0)}<small>dB</small></span><span className="l">RMS level</span></div>
       </div>
     </div>
   );
@@ -55,29 +55,30 @@ export function FrameworkCard({ scores, features }: { scores: TraditionScores; f
   const top = rows.reduce((a, b) => (b[1] > a[1] ? b : a));
   return (
     <div className="card">
-      <div className="card-head"><h3>Musical framework (heuristic)</h3></div>
-      <div style={{ marginBottom: 10 }}>Sounds most like <strong>{top[0]}</strong> <span className="muted">— {top[2]}</span></div>
+      <div className="card-head"><h3>Musical framework</h3><span className="chip quiet">heuristic</span></div>
+      <div style={{ marginBottom: 12 }}>Sounds most like <strong>{top[0]}</strong> <span className="muted">· {top[2]}</span></div>
       <div className="bars">
         {rows.map(([name, v]) => (
           <div className={`bar-row ${name === top[0] ? 'accent' : ''}`} key={name}>
             <span>{name}</span>
-            <div className="track"><div style={{ width: `${Math.round(v * 100)}%` }} /></div>
+            <div className="track"><div className="fill" style={{ transform: `scaleX(${Math.max(0.01, v)})` }} /></div>
             <span className="mono">{Math.round(v * 100)}%</span>
           </div>
         ))}
       </div>
-      <div className="hint" style={{ marginTop: 10 }}>
+      <div className="hint" style={{ marginTop: 12 }}>
         quarter-tone energy {Math.round(features.quarterToneIndex * 100)}% · quarter-tone melody notes {Math.round(features.melodyQuarterToneFraction * 100)}% · glide index {Math.round(features.glideIndex * 100)}% · {features.chordChangeRate.toFixed(0)} chord changes/min · drone {Math.round(features.droneIndex * 100)}%
       </div>
     </div>
   );
 }
 
-export function ProgressBar({ progress, stage }: { progress: number; stage: string }) {
+export function ProgressBar({ progress, stage }: { progress?: number; stage: string }) {
+  const indeterminate = progress === undefined;
   return (
-    <div className="card progress" aria-live="polite">
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>{stage}</span><span className="mono">{Math.round(progress * 100)}%</span></div>
-      <div className="bar"><div style={{ width: `${Math.round(progress * 100)}%` }} /></div>
+    <div className={`panel progress ${indeterminate ? 'indeterminate' : ''}`} aria-live="polite" role="status">
+      <div className="progress-row"><span>{stage}</span>{!indeterminate && <span className="mono">{Math.round(progress * 100)}%</span>}</div>
+      <div className="progress-bar"><div className="progress-fill" style={indeterminate ? undefined : { transform: `scaleX(${Math.max(0.01, progress)})` }} /></div>
     </div>
   );
 }

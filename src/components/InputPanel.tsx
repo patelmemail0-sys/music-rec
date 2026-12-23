@@ -1,24 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AudioSource } from '../types';
 import { Recorder, type LiveReading } from '../audio/recorder';
 import { searchSongs, fetchPreview, type SongResult } from '../search/itunes';
 import { midiToName, formatCents } from '../theory/pitch';
+import { Segmented, type SegOption } from './Segmented';
+import { Icon } from './Icon';
 
 type Tab = 'upload' | 'record' | 'search';
+const TABS: SegOption<Tab>[] = [
+  { value: 'upload', label: 'Upload audio', icon: <Icon name="upload" size={15} /> },
+  { value: 'record', label: 'Record live', icon: <Icon name="mic" size={15} /> },
+  { value: 'search', label: 'Search a song', icon: <Icon name="search" size={15} /> },
+];
 
-export function InputPanel({ onSource, busy }: { onSource: (s: AudioSource) => void; busy: boolean }) {
+interface Props { onSource: (s: AudioSource) => void; busy: boolean; onCancel?: () => void }
+
+export function InputPanel({ onSource, busy, onCancel }: Props) {
   const [tab, setTab] = useState<Tab>('upload');
   return (
-    <section className="card input-panel">
-      <div className="card-head">
-        <h2>1 · Choose a sound source</h2>
-        <span className="muted">MP3 / WAV / M4A / OGG upload, live microphone, or search any song</span>
+    <section className="panel input-panel" aria-label="Choose a sound source">
+      <div className="panel-head">
+        <h2>{onCancel ? 'Analyze something else' : 'Choose a sound source'}</h2>
+        <div className="row">
+          <span className="sub">MP3, WAV, M4A or OGG upload, the microphone, or any song by search.</span>
+          {onCancel && <button className="btn ghost sm" onClick={onCancel}><Icon name="close" size={14} />Cancel</button>}
+        </div>
       </div>
-      <div className="tabs seg">
-        <button className={tab === 'upload' ? 'active' : ''} onClick={() => setTab('upload')}>Upload audio</button>
-        <button className={tab === 'record' ? 'active' : ''} onClick={() => setTab('record')}>Record live</button>
-        <button className={tab === 'search' ? 'active' : ''} onClick={() => setTab('search')}>Search a song</button>
-      </div>
+      <Segmented options={TABS} value={tab} onChange={setTab} ariaLabel="Sound source" />
       {tab === 'upload' && <UploadTab onSource={onSource} busy={busy} />}
       {tab === 'record' && <RecordTab onSource={onSource} busy={busy} />}
       {tab === 'search' && <SearchTab onSource={onSource} busy={busy} />}
@@ -42,11 +50,13 @@ function UploadTab({ onSource, busy }: { onSource: (s: AudioSource) => void; bus
       onClick={() => inputRef.current?.click()}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click(); }}
+      aria-label="Drop an audio file here, or press Enter to browse"
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); } }}
     >
       <input ref={inputRef} type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm" onChange={(e) => handle(e.target.files?.[0])} disabled={busy} />
-      <div style={{ fontSize: '1.05rem', fontWeight: 600 }}>Drop an audio file here, or click to browse</div>
-      <div className="muted">Everything runs on your device — nothing is uploaded to a server. Long files are analyzed up to 10 minutes.</div>
+      <div className="dz-icon" aria-hidden="true"><Icon name="upload" size={22} /></div>
+      <div className="dz-title">Drop an audio file here, or click to browse</div>
+      <div className="dz-note">Nothing leaves your device. Long files are analyzed up to ten minutes in.</div>
     </div>
   );
 }
@@ -87,22 +97,34 @@ function RecordTab({ onSource, busy }: { onSource: (s: AudioSource) => void; bus
     onSource({ kind: 'recording', name: `Live recording ${stamp}`, subtitle: `${seconds}s · ${blob.type || 'audio'}`, blob, url: URL.createObjectURL(blob) });
   };
 
-  const noteText = reading.midi !== null ? midiToName(reading.midi) : '—';
-  const cents = reading.midi !== null ? formatCents((reading.midi - Math.round(reading.midi)) * 100) : '';
+  const voiced = reading.midi !== null;
+  const cents = voiced ? (reading.midi! - Math.round(reading.midi!)) * 100 : 0;
+  const noteText = voiced ? midiToName(reading.midi!) : '—';
+  const inTune = voiced && Math.abs(cents) < 8;
 
   return (
-    <div className="record-box">
-      <div className="muted">Sing, hum, or play an instrument. The live note shows what the tuner hears; stop to analyze the full take.</div>
-      <div className="live-note" aria-live="polite">{noteText} <small style={{ fontSize: '1rem' }}>{cents}</small></div>
-      <div className="meter"><div style={{ width: `${Math.round(reading.level * 100)}%` }} /></div>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+    <div className="record">
+      <div className="hint">Sing, hum, or play an instrument. The tuner shows the note it hears; stop to analyze the whole take.</div>
+      <div className="tuner">
+        <div className="tuner-note" aria-live="polite" aria-atomic="true">
+          {noteText}{voiced && <small>{formatCents(cents)}</small>}
+        </div>
+        <div>
+          <div className="gauge" aria-hidden="true">
+            <div className={`gauge-needle ${inTune ? 'in-tune' : ''} ${voiced ? '' : 'silent'}`} style={{ '--c': Math.max(-50, Math.min(50, cents)) } as CSSProperties} />
+          </div>
+          <div className="gauge-ticks" aria-hidden="true"><span>−50¢</span><span>flat</span><span>0</span><span>sharp</span><span>+50¢</span></div>
+          <div className="meter" style={{ marginTop: 10 }} aria-hidden="true"><div className="meter-fill" style={{ transform: `scaleX(${Math.min(1, reading.level)})` }} /></div>
+        </div>
+      </div>
+      <div className="row">
         {!recording ? (
-          <button className="btn primary" onClick={start} disabled={busy}>● Start recording</button>
+          <button className="btn primary" onClick={start} disabled={busy}><Icon name="record" size={14} />Start recording</button>
         ) : (
-          <button className="btn danger" onClick={stop}>■ Stop &amp; analyze ({seconds}s)</button>
+          <button className="btn danger" onClick={stop}><Icon name="stop" size={14} />Stop and analyze<span className="mono">{seconds}s</span></button>
         )}
       </div>
-      {error && <div className="error">{error}</div>}
+      {error && <div className="notice error" role="alert">{error}</div>}
     </div>
   );
 }
@@ -134,21 +156,22 @@ function SearchTab({ onSource, busy }: { onSource: (s: AudioSource) => void; bus
   return (
     <div>
       <form className="search-row" onSubmit={(e) => { e.preventDefault(); void search(); }}>
-        <input type="search" placeholder="Song title, artist… (e.g. “Tum Hi Ho”, “Blinding Lights”, “Fairuz”)" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="btn primary" type="submit" disabled={loading || busy}>{loading ? 'Searching…' : 'Search'}</button>
+        <label className="sr-only" htmlFor="song-search">Song title or artist</label>
+        <input id="song-search" type="search" placeholder="Song title, artist… “Tum Hi Ho”, “Blinding Lights”, “Fairuz”" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
+        <button className="btn primary" type="submit" disabled={loading || busy}><Icon name="search" size={15} />{loading ? 'Searching…' : 'Search'}</button>
       </form>
-      <div className="hint" style={{ marginTop: 8 }}>Searches the public iTunes catalog and analyzes the official 30-second preview. For a full track, upload the file instead.</div>
-      {error && <div className="error" style={{ marginTop: 10 }}>{error}</div>}
+      <div className="hint" style={{ marginTop: 10 }}>Searches the public iTunes catalog and analyzes the official 30-second preview. For a full track, upload the file instead.</div>
+      {error && <div className="notice error" role="alert" style={{ marginTop: 10 }}>{error}</div>}
       {results.length > 0 && (
         <div className="results">
           {results.map((r) => (
-            <button key={r.id} className="result" onClick={() => pick(r)} disabled={busy || fetching !== null}>
-              {r.artworkUrl ? <img src={r.artworkUrl} alt="" /> : <div style={{ width: 48, height: 48 }} />}
+            <button key={r.id} className="result" onClick={() => pick(r)} disabled={busy || fetching !== null} aria-busy={fetching === r.id}>
+              {r.artworkUrl ? <img src={r.artworkUrl} alt="" loading="lazy" width={48} height={48} /> : <div className="art" aria-hidden="true"><Icon name="note" size={18} /></div>}
               <div className="meta">
-                <div style={{ fontWeight: 600 }}>{r.title}</div>
+                <div style={{ fontWeight: 500 }}>{r.title}</div>
                 <div className="muted">{r.artist}{r.album ? ` · ${r.album}` : ''}</div>
               </div>
-              <span className="chip">{fetching === r.id ? 'Loading…' : 'Analyze'}</span>
+              <span className="go" aria-hidden="true">{fetching === r.id ? <span className="mono" style={{ fontSize: '.7rem' }}>…</span> : <Icon name="arrowRight" size={15} />}</span>
             </button>
           ))}
         </div>

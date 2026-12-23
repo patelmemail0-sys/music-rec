@@ -50,7 +50,7 @@ export function StaffView({ measures, transpose, keyTonicPc, mode, preferFlats, 
     const renderer = new Renderer(el, Renderer.Backends.SVG);
     renderer.resize(width, lines * lineH + 20);
     const ctx = renderer.getContext();
-    ctx.setFont('Arial', 10);
+    ctx.setFont('Geist', 10);
     const keySpec = vexKeySpec(keyTonicPc, mode, preferFlats);
     const restKey = clef === 'treble' ? 'b/4' : 'd/3';
     const ties: StaveTie[] = [];
@@ -108,7 +108,7 @@ export function StaffView({ measures, transpose, keyTonicPc, mode, preferFlats, 
         perNote.set(idx, arr);
       }
       for (const [idx, labels] of perNote) {
-        notes[idx].addModifier(new Annotation(labels.slice(0, 3).join('  ')).setFont('Arial', 11, 'bold').setVerticalJustification(Annotation.VerticalJustify.TOP), 0);
+        notes[idx].addModifier(new Annotation(labels.slice(0, 3).join('  ')).setFont('Geist', 11, 'bold').setVerticalJustification(Annotation.VerticalJustify.TOP), 0);
       }
       const voice = new Voice({ num_beats: 4, beat_value: 4 }).setStrict(false);
       voice.addTickables(notes);

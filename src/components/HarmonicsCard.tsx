@@ -22,49 +22,49 @@ export function HarmonicsCard({ result, tonicPc, mode, preferFlats }: { result: 
   }, [result, tonicPc, mode]);
 
   return (
-    <section className="card">
-      <div className="card-head">
-        <h2>4 · Key & best-fitting harmonics</h2>
-        <span className="muted">Overtone series on the tonic {pcName(tonicPc, preferFlats)} (fundamental {f0.toFixed(1)} Hz) against the measured average spectrum</span>
+    <section className="panel">
+      <div className="panel-head">
+        <h2>Key and best-fitting harmonics</h2>
+        <span className="sub">Overtone series on the tonic {pcName(tonicPc, preferFlats)} (fundamental {f0.toFixed(1)} Hz) against the measured average spectrum.</span>
       </div>
       <div className="grid cols-2">
-        <div>
-          <h3 style={{ marginBottom: 8 }}>Harmonic series · energy present in the audio</h3>
+        <div className="card">
+          <h3 style={{ marginBottom: 12 }}>Harmonic series · energy present in the audio</h3>
           <div className="partials">
             {partials.map((p) => (
               <div className={`partial ${bestN.has(p.n) ? 'best' : ''}`} key={p.n} title={`${p.interval} · natural harmonic sits ${formatCents(p.justDeviation)} from 12-TET`}>
-                <div className="col" style={{ height: '100%' }}><div style={{ height: `${Math.max(3, Math.round(p.energy * 100))}%` }} /></div>
+                <div className="col"><i style={{ transform: `scaleY(${Math.max(0.03, p.energy)})` }} /></div>
                 <span className="n">{p.n}</span>
                 <span>{p.name}</span>
               </div>
             ))}
           </div>
-          <div className="hint" style={{ marginTop: 8 }}>
+          <div className="hint" style={{ marginTop: 12 }}>
             Best-fitting harmonics: {partials.filter((p) => bestN.has(p.n)).map((p) => `${p.n} (${p.name}, ${p.interval})`).join(', ')}. Natural harmonics 7, 11 and 13 fall between piano keys ({partials.filter((p) => [7, 11, 13].includes(p.n)).map((p) => formatCents(p.justDeviation)).join(', ')}).
           </div>
         </div>
-        <div>
-          <h3 style={{ marginBottom: 8 }}>Strongest spectral peaks</h3>
+        <div className="card">
+          <h3 style={{ marginBottom: 10 }}>Strongest spectral peaks</h3>
           <div className="peaks">
             {result.spectralPeaks.map((p) => (
-              <span className="chip" key={p.freq} style={{ opacity: 0.5 + p.energy * 0.5 }} title={`${p.freq.toFixed(1)} Hz`}>
+              <span className="chip" key={p.freq} style={{ opacity: 0.55 + p.energy * 0.45 }} title={`${p.freq.toFixed(1)} Hz`}>
                 {p.name} <small>{formatCents(p.centsOff)}</small>
               </span>
             ))}
           </div>
-          <h3 style={{ margin: '14px 0 8px' }}>Harmonic functions in {pcName(tonicPc, preferFlats)} {mode}</h3>
-          {functions.length === 0 ? <div className="muted">No chords detected</div> : (
+          <h3 style={{ margin: '16px 0 10px' }}>Harmonic functions in {pcName(tonicPc, preferFlats)} {mode}</h3>
+          {functions.length === 0 ? <div className="hint">No chords detected</div> : (
             <div className="bars">
               {functions.slice(0, 6).map(([name, share]) => (
                 <div className="bar-row" key={name}>
                   <span>{name}</span>
-                  <div className="track"><div style={{ width: `${Math.round(share * 100)}%` }} /></div>
+                  <div className="track"><div className="fill" style={{ transform: `scaleX(${Math.max(0.01, share)})` }} /></div>
                   <span className="mono">{Math.round(share * 100)}%</span>
                 </div>
               ))}
             </div>
           )}
-          <div className="hint" style={{ marginTop: 8 }}>
+          <div className="hint" style={{ marginTop: 12 }}>
             Most used chords: {topChords(result, preferFlats).join(' · ') || '—'}
           </div>
         </div>

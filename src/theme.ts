@@ -1,19 +1,30 @@
-/** Colours for canvases and SVGs, matched to the CSS tokens in styles.css (three stones: a warm stone ground, sage, ochre). */
+/** Colours for canvases and SVGs, matched to the CSS tokens in styles.css (obsidian ground, one sage accent, ochre only for "transposed"). */
+const chordHue = (pc: number) => (100 + pc * 30) % 360;
+
 export const T = {
-  ink: '#333231',
-  muted: '#625f5b',
-  bg: '#eeecea',
-  surface: '#e4e1dd',
-  surface2: '#dcd8d3',
-  card: '#f7f5f2',
-  line: 'rgba(51, 50, 49, 0.16)',
-  lineSoft: 'rgba(51, 50, 49, 0.08)',
-  sage: '#5c6b54',
-  ochre: '#a8742c',
-  water: '#4e6a8a',
-  rose: '#a3553f',
-  onColour: '#ffffff',
+  ink: '#ededee',
+  ink2: '#b9b9bf',
+  muted: '#8a8a91',
+  dim: '#5e5e65',
+  bg: '#0a0a0b',
+  surface: '#141416',
+  surface2: '#1c1c1f',
+  card: '#121214',
+  line: 'rgba(255, 255, 255, 0.10)',
+  lineSoft: 'rgba(255, 255, 255, 0.05)',
+  sage: '#8da37f',
+  sageText: '#a9bd9c',
+  ochre: '#d9a054',
+  water: '#7a9cc4',
+  rose: '#d47a6a',
+  /** Ink on a sage or ochre fill. */
+  onColour: '#0d120b',
+  keyWhite: '#e9e7e2',
+  keyWhiteInk: '#2a2a2c',
+  keyBlack: '#141416',
   font: '"Geist", system-ui, sans-serif',
-  /** Twelve pitch-class tints, light enough for ink labels on top. */
-  chords: ['#b9c7b0', '#e0c08a', '#b4c6d6', '#d2b6c9', '#e2b3a4', '#a9cfcc', '#e3d59a', '#c0c2de', '#d3c3a6', '#aebda6', '#d9b8c3', '#bcd0b6'],
+  display: '"Space Grotesk", "Geist", system-ui, sans-serif',
+  /** Twelve pitch-class tones at one lightness, dark enough for light labels. */
+  chords: Array.from({ length: 12 }, (_, pc) => `hsl(${chordHue(pc)} 22% 30%)`),
+  chordsActive: Array.from({ length: 12 }, (_, pc) => `hsl(${chordHue(pc)} 30% 42%)`),
 } as const;
