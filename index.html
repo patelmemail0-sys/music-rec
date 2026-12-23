@@ -133,7 +133,7 @@
 .mr-ladder { display: flex; align-items: center; gap: 6px; padding: 12px 16px 0; }
 .mr-ladder .mr-label { margin-right: 6px; }
 .mr-ladder > span:not(.mr-label) { min-width: 32px; height: 26px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--u-line-2); font-size: 13px; color: var(--u-ink); font-weight: 500; }
-.mr-ladder > span:nth-child(3) { background: var(--u-ink); color: var(--u-bg); box-shadow: none; }
+.mr-ladder > span.is-tonic { background: var(--u-ink); color: var(--u-bg); box-shadow: none; }   /* same specificity as the span:not(.mr-label) rule above, so its color wins */
 .mr-seq { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 16px 0; margin-bottom: 14px; box-sizing: content-box; max-height: 184px; overflow: hidden; }   /* four rows of tiles, whatever the width */
 .mr-scale { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px 14px; border-top: 1px solid var(--u-line); font-size: 13px; line-height: 16px; color: var(--u-ink); }
 .mr-scale b { font-weight: 500; }
@@ -466,7 +466,7 @@
           <div class="at-corner to-edge" id="screen-1" style="--ax: 48px; --ay: 48px; --ax-sm: 16px; --ay-sm: 16px">
 <div class="ui ui-panel mr-sheetcard" aria-hidden="true">
   <div class="ui-head"><span class="ui-title">Raga Bhupali, alap</span><span class="ui-meta">D major · Major pentatonic</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">Sargam</span></div>
-  <div class="mr-ladder"><span class="mr-label">Degrees</span><span>S</span><span>R</span><span>G</span><span>P</span><span>D</span></div>
+  <div class="mr-ladder"><span class="mr-label">Degrees</span><span class="is-tonic">S</span><span>R</span><span>G</span><span>P</span><span>D</span></div>
   <div class="mr-seq"><span class="mr-t" style="--w:2">S</span><span class="mr-t" style="--w:2">R</span><span class="mr-t" style="--w:2">G</span><span class="mr-t" style="--w:2">P</span><span class="mr-t" style="--w:4">D</span><span class="mr-t" style="--w:2">P</span><span class="mr-t" style="--w:2">G</span><span class="mr-t" style="--w:4">S</span><span class="mr-t" style="--w:4">Ḍ</span><span class="mr-t" style="--w:2">S</span><span class="mr-t" style="--w:2">R</span><span class="mr-t" style="--w:2">G</span><span class="mr-t" style="--w:2">R</span><span class="mr-t" style="--w:4">S</span><span class="mr-t" style="--w:4">D</span><span class="mr-t" style="--w:2">Ṡ</span><span class="mr-t" style="--w:2">D</span><span class="mr-t" style="--w:4">P</span><span class="mr-t" style="--w:2">G</span><span class="mr-t" style="--w:2">R</span><span class="mr-t" style="--w:4">S</span></div>
   <div class="mr-scale"><span class="mr-label">Scale</span><b>Bhupali (raga)</b><span class="mr-degs">S R G P D</span><span class="ui-chip ui-chip--plain">97% of the notes</span></div>
 </div>
@@ -474,7 +474,7 @@
           <div class="at-corner to-edge" id="screen-2" style="--ax: 48px; --ay: 48px; --ax-sm: 16px; --ay-sm: 16px" hidden>
 <div class="ui ui-panel mr-sheetcard" aria-hidden="true">
   <div class="ui-head"><span class="ui-title">Maqam Rast, taqsim</span><span class="ui-meta">C major · Maqam Rast</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">Maqam</span></div>
-  <div class="mr-ladder"><span class="mr-label">Degrees</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>A</span><span>B</span></div>
+  <div class="mr-ladder"><span class="mr-label">Degrees</span><span class="is-tonic">C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>A</span><span>B</span></div>
   <div class="mr-seq"><span class="mr-t" style="--w:2">C</span><span class="mr-t" style="--w:2">D</span><span class="mr-t" style="--w:2">E𝄳<small>−48¢</small></span><span class="mr-t" style="--w:2">F</span><span class="mr-t" style="--w:2">G</span><span class="mr-t" style="--w:2">A</span><span class="mr-t" style="--w:4">B𝄳<small>−50¢</small></span><span class="mr-t" style="--w:2">C</span><span class="mr-t" style="--w:2">B𝄳<small>−50¢</small></span><span class="mr-t" style="--w:4">G</span><span class="mr-t" style="--w:2">F</span><span class="mr-t" style="--w:2">E𝄳<small>−48¢</small></span><span class="mr-t" style="--w:4">D</span><span class="mr-t" style="--w:2">C</span><span class="mr-t" style="--w:2">E𝄳<small>−48¢</small></span><span class="mr-t" style="--w:2">F</span><span class="mr-t" style="--w:2">G</span><span class="mr-t" style="--w:2">E𝄳<small>−48¢</small></span><span class="mr-t" style="--w:2">D</span><span class="mr-t" style="--w:4">C</span></div>
   <div class="mr-scale"><span class="mr-label">Scale</span><b>Maqam Rast</b><span class="mr-degs">C D E𝄳 F G A B𝄳</span><span class="ui-chip ui-chip--plain">94% of the notes</span></div>
 </div>
@@ -482,7 +482,7 @@
           <div class="at-corner to-edge" id="screen-3" style="--ax: 48px; --ay: 48px; --ax-sm: 16px; --ay-sm: 16px" hidden>
 <div class="ui ui-panel mr-sheetcard" aria-hidden="true">
   <div class="ui-head"><span class="ui-title">Ode to Joy</span><span class="ui-meta">D major · Major (Ionian)</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">Solfège</span></div>
-  <div class="mr-ladder"><span class="mr-label">Degrees</span><span>Ti</span><span>Do</span><span>Re</span><span>Mi</span><span>Fa</span><span>Sol</span><span>La</span></div>
+  <div class="mr-ladder"><span class="mr-label">Degrees</span><span>Ti</span><span class="is-tonic">Do</span><span>Re</span><span>Mi</span><span>Fa</span><span>Sol</span><span>La</span></div>
   <div class="mr-seq"><span class="mr-t" style="--w:4">Mi</span><span class="mr-t" style="--w:2">Fa</span><span class="mr-t" style="--w:4">Sol</span><span class="mr-t" style="--w:2">Fa</span><span class="mr-t" style="--w:2">Mi</span><span class="mr-t" style="--w:2">Re</span><span class="mr-t" style="--w:4">Do</span><span class="mr-t" style="--w:2">Re</span><span class="mr-t" style="--w:4">Mi</span><span class="mr-t" style="--w:4">Re</span><span class="mr-t" style="--w:4">Mi</span><span class="mr-t" style="--w:2">Fa</span><span class="mr-t" style="--w:4">Sol</span><span class="mr-t" style="--w:2">Fa</span><span class="mr-t" style="--w:2">Mi</span><span class="mr-t" style="--w:2">Re</span><span class="mr-t" style="--w:4">Do</span><span class="mr-t" style="--w:2">Re</span><span class="mr-t" style="--w:2">Mi</span><span class="mr-t" style="--w:3">Re</span><span class="mr-t" style="--w:4">Do</span></div>
   <div class="mr-scale"><span class="mr-label">Scale</span><b>Major (Ionian)</b><span class="mr-degs">Do Re Mi Fa Sol La Ti</span><span class="ui-chip ui-chip--plain">96% of the notes</span></div>
 </div>
@@ -490,7 +490,7 @@
           <div class="at-corner to-edge" id="screen-4" style="--ax: 48px; --ay: 48px; --ax-sm: 16px; --ay-sm: 16px" hidden>
 <div class="ui ui-panel mr-sheetcard" aria-hidden="true">
   <div class="ui-head"><span class="ui-title">Sakura Sakura</span><span class="ui-meta">A minor · Shanmukhapriya (Mela 56)</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">Jianpu</span></div>
-  <div class="mr-ladder"><span class="mr-label">Degrees</span><span>♯2</span><span>♯4</span><span>5</span><span>♯5</span><span>♯6</span><span>1</span><span>2</span></div>
+  <div class="mr-ladder"><span class="mr-label">Degrees</span><span>♯2</span><span>♯4</span><span>5</span><span>♯5</span><span>♯6</span><span class="is-tonic">1</span><span>2</span></div>
   <div class="mr-seq"><span class="mr-t" style="--w:4">1</span><span class="mr-t" style="--w:4">2</span><span class="mr-t" style="--w:4">1</span><span class="mr-t" style="--w:4">2</span><span class="mr-t" style="--w:3">1</span><span class="mr-t" style="--w:2">2</span><span class="mr-t" style="--w:2">♯2</span><span class="mr-t" style="--w:3">2</span><span class="mr-t" style="--w:2">1</span><span class="mr-t" style="--w:1">2</span><span class="mr-t" style="--w:1">1</span><span class="mr-t" style="--w:4">♯̣5</span><span class="mr-t" style="--w:3">5̣</span><span class="mr-t" style="--w:2">♯̣2</span><span class="mr-t" style="--w:3">5̣</span><span class="mr-t" style="--w:2">♯̣5</span><span class="mr-t" style="--w:4">5̣</span><span class="mr-t" style="--w:1">♯̣2</span><span class="mr-t" style="--w:4">2̣</span><span class="mr-t" style="--w:2">1</span><span class="mr-t" style="--w:2">2</span><span class="mr-t" style="--w:3">♯2</span><span class="mr-t" style="--w:2">2</span><span class="mr-t" style="--w:3">1</span></div>
   <div class="mr-scale"><span class="mr-label">Scale</span><b>Hirajōshi</b><span class="mr-degs">1 2 ♯2 5 ♯5</span><span class="ui-chip ui-chip--plain">91% of the notes</span></div>
 </div>

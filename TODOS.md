@@ -2,18 +2,6 @@
 
 ## Landing page
 
-### Mark the real tonic in the "Degrees" ladder
-
-**What:** Highlight the tonic pitch class in each notation tab's ladder by data, not by position.
-
-**Why:** `scripts/landing/build-page.mjs` highlights the ladder's second label through a positional CSS rule (`.mr-ladder > span:nth-child(3)`), and the per-label ternary at line 141 is dead. `scalePitchClasses()` sorts pitch classes ascending from C, so the second label is the tonic only when the key happens to sort that way: today the Sargam (Bhupali, D), Maqam (Rast, C) and Jianpu (Sakura, A minor) tabs mark the wrong note, and only Solfège (Ode to Joy, D) is right. The page's claim is that it labels degrees correctly in each tradition.
-
-**Context:** Found by the pre-landing adversarial review (noted, not fixed, under the frozen review scope). Have `scripts/landing/analyze.ts` emit the tonic index (or rotate `pitchClassLabels` to start at `keys[0].tonicPc`), give that span a class, and drop the `nth-child` rule. The `Sa = pitchClassLabels.western[1]` label at line 88 makes the same assumption. Rebuild with `bun run build` so `index.html` is regenerated.
-
-**Effort:** S
-**Priority:** P2
-**Depends on:** None
-
 ### Derive the worked-example copy from the landing data
 
 **What:** Generate the hardcoded phrases in `scripts/landing/build-page.mjs` from `landing/data/*.json` or assert them at build time.
@@ -139,3 +127,17 @@
 **Depends on:** None
 
 ## Completed
+
+### Mark the real tonic in the "Degrees" ladder
+
+**What:** Highlight the tonic pitch class in each notation tab's ladder by data, not by position.
+
+**Why:** `scripts/landing/build-page.mjs` highlights the ladder's second label through a positional CSS rule (`.mr-ladder > span:nth-child(3)`), and the per-label ternary at line 141 is dead. `scalePitchClasses()` sorts pitch classes ascending from C, so the second label is the tonic only when the key happens to sort that way: today the Sargam (Bhupali, D), Maqam (Rast, C) and Jianpu (Sakura, A minor) tabs mark the wrong note, and only Solfège (Ode to Joy, D) is right. The page's claim is that it labels degrees correctly in each tradition.
+
+**Context:** Found by the pre-landing adversarial review (noted, not fixed, under the frozen review scope). Have `scripts/landing/analyze.ts` emit the tonic index (or rotate `pitchClassLabels` to start at `keys[0].tonicPc`), give that span a class, and drop the `nth-child` rule. The `Sa = pitchClassLabels.western[1]` label at line 88 makes the same assumption. Rebuild with `bun run build` so `index.html` is regenerated.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+**Completed:** 2026-12-23 (no version; `scripts/landing/tonic.mjs` derives the index from the key, `tests/landing-tonic.test.ts` guards it)

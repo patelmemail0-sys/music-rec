@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tonicIndex } from './tonic.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const data = (slug) => JSON.parse(readFileSync(join(ROOT, 'landing', 'data', `${slug}.json`), 'utf8'));
@@ -85,7 +86,7 @@ function listPane() {
 function openPane(d) {
   return `<div class="ui ui-panel mr-open" aria-hidden="true">
   <div class="ui-head"><span class="ui-title">${esc(d.title)}</span><span class="ui-meta">${esc(d.keys[0].name)} · ${d.tempo.bpm} BPM · ${d.duration} s · A4 ${d.tuning.a4Hz} Hz</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">Notated</span></div>
-  <div class="mr-sysrow mr-sysrow--flip"><span class="ui-chip ui-chip--ink l-a">Western</span><span class="ui-chip ui-chip--ink l-b">Sargam</span><span class="ui-chip ui-chip--plain">Carnatic</span><span class="ui-chip ui-chip--plain">Maqam</span><span class="ui-chip ui-chip--plain">Solfège</span><span class="ui-chip ui-chip--plain">Jianpu</span><span class="ui-spacer"></span><span class="ui-meta">Sa = ${esc(d.pitchClassLabels.western[1])}</span></div>
+  <div class="mr-sysrow mr-sysrow--flip"><span class="ui-chip ui-chip--ink l-a">Western</span><span class="ui-chip ui-chip--ink l-b">Sargam</span><span class="ui-chip ui-chip--plain">Carnatic</span><span class="ui-chip ui-chip--plain">Maqam</span><span class="ui-chip ui-chip--plain">Solfège</span><span class="ui-chip ui-chip--plain">Jianpu</span><span class="ui-spacer"></span><span class="ui-meta">Sa = ${esc(d.pitchClassLabels.western[tonicIndex(d)])}</span></div>
   <div class="mr-sheet mr-sheet--wide">${score(d, 'western', 8, 'hindustani')}</div>
 </div>`;
 }
@@ -138,7 +139,8 @@ function sheet(d, sys, title) {
   const m = d.scales[SYS_TRAD[sys]].matches[0];
   const scaleRow = `<div class="mr-scale"><span class="mr-label">Scale</span><b>${esc(m.name)}</b><span class="mr-degs">${m.degreeLabels[sys].map(esc).join(' ')}</span><span class="ui-chip ui-chip--plain">${pct(m.coverage)} of the notes</span></div>`;
   const tiles = notes.map((n) => `<span class="mr-t" style="--w:${Math.max(1, Math.min(4, Math.round((n.end - n.start) / 0.3)))}">${esc(n.labels[sys])}${sys === 'arabic' && Math.abs(n.cents) >= 30 ? `<small>${n.cents > 0 ? '+' : '−'}${Math.abs(n.cents)}¢</small>` : ''}</span>`).join('');
-  const ladder = d.pitchClassLabels[sys].map((l, i) => `<span${i === d.pitchClassLabels.western.indexOf(d.pitchClassLabels.western.find((x, j) => d.scales && j === 1 ? true : false)) ? '' : ''}>${esc(l)}</span>`).join('');
+  const tonic = tonicIndex(d);
+  const ladder = d.pitchClassLabels[sys].map((l, i) => `<span${i === tonic ? ' class="is-tonic"' : ''}>${esc(l)}</span>`).join('');
   const best = d.best;
   return `<div class="ui ui-panel mr-sheetcard" aria-hidden="true">
   <div class="ui-head"><span class="ui-title">${esc(d.title)}</span><span class="ui-meta">${esc(d.keys[0].name)} · ${esc(best.name)}</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">${esc(title)}</span></div>
@@ -302,7 +304,7 @@ const HEAD = `<!doctype html>
 .mr-ladder { display: flex; align-items: center; gap: 6px; padding: 12px 16px 0; }
 .mr-ladder .mr-label { margin-right: 6px; }
 .mr-ladder > span:not(.mr-label) { min-width: 32px; height: 26px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--u-line-2); font-size: 13px; color: var(--u-ink); font-weight: 500; }
-.mr-ladder > span:nth-child(3) { background: var(--u-ink); color: var(--u-bg); box-shadow: none; }
+.mr-ladder > span.is-tonic { background: var(--u-ink); color: var(--u-bg); box-shadow: none; }   /* same specificity as the span:not(.mr-label) rule above, so its color wins */
 .mr-seq { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 16px 0; margin-bottom: 14px; box-sizing: content-box; max-height: 184px; overflow: hidden; }   /* four rows of tiles, whatever the width */
 .mr-scale { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px 14px; border-top: 1px solid var(--u-line); font-size: 13px; line-height: 16px; color: var(--u-ink); }
 .mr-scale b { font-weight: 500; }
