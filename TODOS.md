@@ -6,9 +6,9 @@
 
 **What:** Generate the remaining hardcoded phrases in `scripts/landing/build-page.mjs` from `landing/data/*.json` or assert them at build time.
 
-**Why:** The notation-tab sentences used to hardcode their note runs and one of them ("Sakura runs 6 6 7") contradicted the tiles beside it; those now derive from the melody data (fixed 2026-12-23). Other phrases (the hero's BPM and key, the recording count, the Maqam Rast quarter-tone sentence, chord names in the FAQ) still match the data by hand, nothing checks them, and `landing/tracks/` is gitignored, so a clone cannot re-run the analyzer to re-verify.
+**Why:** The notation-tab sentences used to hardcode their note runs and one of them contradicted the tiles beside it; those now derive from the melody data, and the hero window's key and BPM, the recording count and the scale-match sentence followed on 2026-12-23. The chord names in the chords card ("I, V and V7") still match the data by hand, nothing checks them, and `landing/tracks/` is gitignored, so a clone cannot re-run the analyzer to re-verify.
 
-**Context:** Found by the pre-landing adversarial review. The `opening(d, sys)` helper beside `TABS` shows the pattern; apply it, or a build-time assertion, to the phrases that still carry numbers or note names by hand (search the file for `BPM`, `eleven`, `V7`, `half-flat`).
+**Context:** Found by the pre-landing adversarial review. The `opening(d, sys)` helper beside `TABS` shows the pattern; apply it, or a build-time assertion, to the phrases that still carry note names by hand (search the file for `V7`).
 
 **Effort:** S
 **Priority:** P3

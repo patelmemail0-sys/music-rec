@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { melakarta, MELAKARTAS, pitchSetKey, WESTERN_SCALES, scaleById } from '../src/theory/scales';
-import { labelNote, carnaticLabels, arabicLabelFromQuarterSteps, octaveMark } from '../src/theory/notation';
+import { melakarta, MELAKARTAS, pitchSetKey, WESTERN_SCALES, ALL_SCALES, scaleById } from '../src/theory/scales';
+import { labelNote, carnaticLabels, octaveMark } from '../src/theory/notation';
 import { estimateKeys, KK_MAJOR, rotate } from '../src/theory/key';
 import { fitScales, bestPerTradition, equivalentsOf } from '../src/theory/scaleFit';
 import { matchChord, romanNumeral, chordName } from '../src/theory/chords';
@@ -54,27 +54,19 @@ describe('melakarta system', () => {
 describe('notation systems', () => {
   const base = { tonicPc: 0, tonicMidiRef: 60, preferFlats: false } as const;
   it('names Hindustani sargam with komal/tivra and octave dots', () => {
-    expect(labelNote(60, 0, { ...base, system: 'hindustani' }).text).toBe('S');
-    expect(labelNote(61, 0, { ...base, system: 'hindustani' }).text).toBe('r');
-    expect(labelNote(66, 0, { ...base, system: 'hindustani' }).text).toBe('M');
-    expect(labelNote(65, 0, { ...base, system: 'hindustani' }).long).toBe('Ma');
-    expect(labelNote(72, 0, { ...base, system: 'hindustani' }).text).toBe(octaveMark('S', 1));
-    expect(labelNote(55, 0, { ...base, system: 'hindustani' }).text).toBe(octaveMark('P', -1));
+    expect(labelNote(60, { ...base, system: 'hindustani' }).text).toBe('S');
+    expect(labelNote(61, { ...base, system: 'hindustani' }).text).toBe('r');
+    expect(labelNote(66, { ...base, system: 'hindustani' }).text).toBe('M');
+    expect(labelNote(65, { ...base, system: 'hindustani' }).long).toBe('Ma');
+    expect(labelNote(72, { ...base, system: 'hindustani' }).text).toBe(octaveMark('S', 1));
+    expect(labelNote(55, { ...base, system: 'hindustani' }).text).toBe(octaveMark('P', -1));
   });
   it('is relative to the chosen tonic', () => {
     const ctx = { ...base, tonicPc: 7, tonicMidiRef: 67, system: 'hindustani' as const };
-    expect(labelNote(67, 0, ctx).text).toBe('S');
-    expect(labelNote(74, 0, ctx).text).toBe('P');
-    expect(labelNote(71, 0, { ...ctx, system: 'solfege' }).text).toBe('Mi');
-    expect(labelNote(69, 0, { ...ctx, system: 'jianpu' }).text).toBe('2');
-  });
-  it('maps quarter tones to Arabic names', () => {
-    expect(arabicLabelFromQuarterSteps(7, false)).toEqual({ text: 'E𝄳', long: 'Sikah', offset: -50 }); // 350 cents
-    expect(arabicLabelFromQuarterSteps(0, false).long).toBe('Rast');
-    expect(arabicLabelFromQuarterSteps(21, false)).toEqual({ text: 'B𝄳', long: 'Awj', offset: -50 });
-    expect(arabicLabelFromQuarterSteps(11, false).text).toBe('F𝄲'); // 550 cents
-    expect(labelNote(64, -50, { ...base, system: 'arabic' }).text).toBe('E𝄳');
-    expect(labelNote(64, 0, { ...base, system: 'arabic' }).text).toBe('E');
+    expect(labelNote(67, ctx).text).toBe('S');
+    expect(labelNote(74, ctx).text).toBe('P');
+    expect(labelNote(71, { ...ctx, system: 'solfege' }).text).toBe('Mi');
+    expect(labelNote(71, { ...ctx, system: 'carnatic' }).text).toBe('G3');
   });
 });
 
@@ -101,7 +93,6 @@ describe('scale fitting', () => {
     expect(per.western[0].tonicPc).toBe(2);
     expect(per.hindustani[0].scale.id).toBe('h-bilawal');
     expect(per.carnatic[0].scale.melakarta).toBe(29);
-    expect(per.arabic[0].scale.id).toBe('a-ajam');
     const eq = equivalentsOf(per.western[0], matches).map((m) => m.scale.id);
     expect(eq).toContain('h-bilawal');
     expect(eq).toContain('c-mela-29');
@@ -112,14 +103,6 @@ describe('scale fitting', () => {
     expect(per.western[0].scale.id).toBe('w-maj-pent');
     expect(per.hindustani[0].scale.id).toBe('h-bhupali');
     expect(per.carnatic[0].scale.id).toBe('c-mohanam');
-  });
-  it('detects Maqam Rast from neutral thirds and sevenths', () => {
-    const c = new Array(24).fill(0.01);
-    const cents = [0, 200, 350, 500, 700, 900, 1050];
-    cents.forEach((x, i) => { c[x / 50] += i === 0 ? 3 : 1; });
-    const per = bestPerTradition(fitScales(c));
-    expect(per.arabic[0].scale.id).toBe('a-rast');
-    expect(per.arabic[0].tonicPc).toBe(0);
   });
 });
 
@@ -146,5 +129,7 @@ describe('transpose', () => {
   it('library sanity', () => {
     expect(scaleById('w-major')).toBeDefined();
     expect(WESTERN_SCALES.every((s) => s.degrees[0] === 0)).toBe(true);
+    expect(ALL_SCALES).toHaveLength(123); // SCALE_COUNT in scripts/landing/build-page.mjs
+    expect(new Set(ALL_SCALES.map((s) => s.tradition))).toEqual(new Set(['western', 'hindustani', 'carnatic']));
   });
 });

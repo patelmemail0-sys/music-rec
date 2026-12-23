@@ -19,20 +19,18 @@ export function TextNotation({ measures, transpose, ctx, showChords }: Props) {
     <div className="text-notation">
       <div className="legend">
         <span>– sustain</span><span>· rest</span>
-        {ctx.system !== 'western' && ctx.system !== 'arabic' && <span><span className="upper">dot above</span> = upper octave, <span className="lower">dot below</span> = lower octave</span>}
-        {ctx.system === 'arabic' && <span>𝄳 half-flat (−¼ tone) · 𝄲 half-sharp (+¼ tone)</span>}
+        {ctx.system !== 'western' && <span><span className="upper">dot above</span> = upper octave, <span className="lower">dot below</span> = lower octave</span>}
         <span>| beat boundaries</span>
       </div>
       {measures.map((m) => {
-        const cells: Array<{ text: string; cls: string; sub?: string }> = Array.from({ length: 16 }, () => ({ text: '·', cls: 'rest' }));
+        const cells: Array<{ text: string; cls: string }> = Array.from({ length: 16 }, () => ({ text: '·', cls: 'rest' }));
         for (const gn of m.notes) {
           for (let t = gn.tick; t < gn.tick + gn.ticks && t < 16; t++) {
             if (gn.midi === null) { cells[t] = { text: '·', cls: 'rest' }; continue; }
             if (t === gn.tick && !gn.tiePrev) {
-              const lab = labelNote(gn.midi + transpose, gn.cents, ctx);
+              const lab = labelNote(gn.midi + transpose, ctx);
               const cls = lab.relOctave > 0 ? 'upper' : lab.relOctave < 0 ? 'lower' : '';
-              const sub = ctx.system === 'arabic' && lab.quarterToneCents ? `${lab.quarterToneCents > 0 ? '+' : ''}${lab.quarterToneCents}¢` : undefined;
-              cells[t] = { text: lab.text, cls, sub };
+              cells[t] = { text: lab.text, cls };
             } else cells[t] = { text: '–', cls: 'sustain' };
           }
         }
@@ -51,7 +49,7 @@ export function TextNotation({ measures, transpose, ctx, showChords }: Props) {
               ))}
               {cells.map((c, t) => (
                 <div className={`cell ${c.cls} ${t % 4 === 0 ? 'beat' : ''} ${t === 0 ? 'first' : ''}`} key={t} style={{ gridColumn: t + 1 }}>
-                  {c.text}{c.sub && <small>{c.sub}</small>}
+                  {c.text}
                 </div>
               ))}
             </div>

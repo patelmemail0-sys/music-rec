@@ -12,12 +12,12 @@ interface Props {
   tonicMidiRef: number;
 }
 
-const ORDER: Tradition[] = ['western', 'hindustani', 'carnatic', 'arabic', 'east-asian'];
+const ORDER: Tradition[] = ['western', 'hindustani', 'carnatic'];
 
 /** Degree labels in the tradition's own vocabulary. */
 function degreeLabels(m: ScaleMatch, preferFlats: boolean, tonicMidiRef: number): string[] {
   const t = m.scale.tradition;
-  const systemFor: Record<Tradition, NotationContext['system']> = { western: 'western', hindustani: 'hindustani', carnatic: 'carnatic', arabic: 'arabic', 'east-asian': 'jianpu' };
+  const systemFor: Record<Tradition, NotationContext['system']> = { western: 'western', hindustani: 'hindustani', carnatic: 'carnatic' };
   const ctx: NotationContext = {
     system: systemFor[t],
     tonicPc: m.tonicPc,
@@ -27,9 +27,8 @@ function degreeLabels(m: ScaleMatch, preferFlats: boolean, tonicMidiRef: number)
   };
   return m.scale.degrees.map((d) => {
     const semis = Math.round(d / 100);
-    const cents = d - semis * 100;
     const midi = tonicMidiRef + mod(Math.round((m.tonicPc * 100 + d) / 100) - m.tonicPc, 12) + (semis >= 12 ? 12 : 0);
-    return labelNote(midi, cents, ctx).text;
+    return labelNote(midi, ctx).text;
   });
 }
 

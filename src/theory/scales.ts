@@ -1,17 +1,15 @@
 /**
- * Scale library across traditions. Degrees are in cents above the tonic,
- * which lets Arabic maqamat express neutral (quarter-tone) intervals.
+ * Scale library across traditions. Degrees are in cents above the tonic, the
+ * unit the analyzer's quarter-tone chroma is fitted in.
  */
 import { mod } from './pitch';
 
-export type Tradition = 'western' | 'hindustani' | 'carnatic' | 'arabic' | 'east-asian';
+export type Tradition = 'western' | 'hindustani' | 'carnatic';
 
 export const TRADITION_LABEL: Record<Tradition, string> = {
   western: 'Western',
   hindustani: 'Hindustani',
   carnatic: 'Carnatic',
-  arabic: 'Arabic / Maqam',
-  'east-asian': 'East Asian',
 };
 
 export interface ScaleDef {
@@ -164,57 +162,16 @@ export const CARNATIC_JANYA_SCALES: ScaleDef[] = [
 
 export const CARNATIC_SCALES: ScaleDef[] = [...CARNATIC_MELAKARTA_SCALES, ...CARNATIC_JANYA_SCALES];
 
-// ----------------------------------------------------------------- Arabic
-export const ARABIC_SCALES: ScaleDef[] = [
-  { id: 'a-rast', name: 'Maqam Rast', tradition: 'arabic', degrees: [0, 200, 350, 500, 700, 900, 1050], note: 'Neutral 3rd and 7th' },
-  { id: 'a-bayati', name: 'Maqam Bayati', tradition: 'arabic', degrees: [0, 150, 300, 500, 700, 800, 1000], note: 'Neutral 2nd' },
-  { id: 'a-hijaz', name: 'Maqam Hijaz', tradition: 'arabic', degrees: [0, 100, 400, 500, 700, 800, 1000] },
-  { id: 'a-hijazkar', name: 'Maqam Hijaz Kar', tradition: 'arabic', degrees: [0, 100, 400, 500, 700, 800, 1100] },
-  { id: 'a-saba', name: 'Maqam Saba', tradition: 'arabic', degrees: [0, 150, 300, 400, 700, 800, 1000] },
-  { id: 'a-nahawand', name: 'Maqam Nahawand', tradition: 'arabic', degrees: [0, 200, 300, 500, 700, 800, 1000] },
-  { id: 'a-nahawand-h', name: 'Maqam Nahawand (raised 7th)', tradition: 'arabic', degrees: [0, 200, 300, 500, 700, 800, 1100] },
-  { id: 'a-kurd', name: 'Maqam Kurd', tradition: 'arabic', degrees: [0, 100, 300, 500, 700, 800, 1000] },
-  { id: 'a-ajam', name: 'Maqam Ajam', tradition: 'arabic', degrees: [0, 200, 400, 500, 700, 900, 1100] },
-  { id: 'a-jiharkah', name: 'Maqam Jiharkah', tradition: 'arabic', degrees: [0, 200, 400, 500, 700, 900, 1050] },
-  { id: 'a-sikah', name: 'Maqam Sikah', tradition: 'arabic', degrees: [0, 150, 350, 550, 650, 850, 1050] },
-  { id: 'a-huzam', name: 'Maqam Huzam', tradition: 'arabic', degrees: [0, 150, 350, 450, 750, 850, 1050] },
-  { id: 'a-suznak', name: 'Maqam Suznak', tradition: 'arabic', degrees: [0, 200, 350, 500, 700, 800, 1100] },
-  { id: 'a-nikriz', name: 'Maqam Nikriz', tradition: 'arabic', degrees: [0, 200, 300, 600, 700, 900, 1000] },
-  { id: 'a-nawa-athar', name: 'Maqam Nawa Athar', tradition: 'arabic', degrees: [0, 200, 300, 600, 700, 800, 1100] },
-  { id: 'a-athar-kurd', name: 'Maqam Athar Kurd', tradition: 'arabic', degrees: [0, 100, 300, 600, 700, 800, 1100] },
-  { id: 'a-husayni', name: 'Maqam Husayni', tradition: 'arabic', degrees: [0, 150, 300, 500, 700, 850, 1000] },
-  { id: 'a-shawq-afza', name: 'Maqam Shawq Afza', tradition: 'arabic', degrees: [0, 200, 400, 500, 700, 800, 1100] },
-];
-
-// ------------------------------------------------------------- East Asian
-export const EAST_ASIAN_SCALES: ScaleDef[] = [
-  { id: 'e-gong', name: 'Gong mode (宫)', tradition: 'east-asian', degrees: st(0, 2, 4, 7, 9) },
-  { id: 'e-shang', name: 'Shang mode (商)', tradition: 'east-asian', degrees: st(0, 2, 5, 7, 10) },
-  { id: 'e-jue', name: 'Jue mode (角)', tradition: 'east-asian', degrees: st(0, 3, 5, 8, 10) },
-  { id: 'e-zhi', name: 'Zhi mode (徵)', tradition: 'east-asian', degrees: st(0, 2, 5, 7, 9) },
-  { id: 'e-yu', name: 'Yu mode (羽)', tradition: 'east-asian', degrees: st(0, 3, 5, 7, 10) },
-  { id: 'e-hirajoshi', name: 'Hirajōshi', tradition: 'east-asian', degrees: st(0, 2, 3, 7, 8) },
-  { id: 'e-in', name: 'In (miyako-bushi)', tradition: 'east-asian', degrees: st(0, 1, 5, 7, 8) },
-  { id: 'e-yo', name: 'Yo', tradition: 'east-asian', degrees: st(0, 2, 5, 7, 9) },
-  { id: 'e-insen', name: 'Insen', tradition: 'east-asian', degrees: st(0, 1, 5, 7, 10) },
-  { id: 'e-iwato', name: 'Iwato', tradition: 'east-asian', degrees: st(0, 1, 5, 6, 10) },
-  { id: 'e-ritsu', name: 'Ritsu', tradition: 'east-asian', degrees: st(0, 2, 5, 7, 9) },
-];
-
 export const ALL_SCALES: ScaleDef[] = [
   ...WESTERN_SCALES,
   ...HINDUSTANI_SCALES,
   ...CARNATIC_SCALES,
-  ...ARABIC_SCALES,
-  ...EAST_ASIAN_SCALES,
 ];
 
 export const SCALES_BY_TRADITION: Record<Tradition, ScaleDef[]> = {
   western: WESTERN_SCALES,
   hindustani: HINDUSTANI_SCALES,
   carnatic: CARNATIC_SCALES,
-  arabic: ARABIC_SCALES,
-  'east-asian': EAST_ASIAN_SCALES,
 };
 
 export function scaleById(id: string): ScaleDef | undefined {

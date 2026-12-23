@@ -35,7 +35,6 @@ describe('tonicIndex', () => {
       expect(d.pitchClassLabels.hindustani[i], d.slug).toBe('S');
       expect(d.pitchClassLabels.carnatic[i], d.slug).toBe('S');
       expect(d.pitchClassLabels.solfege[i], d.slug).toBe('Do');
-      expect(d.pitchClassLabels.jianpu[i], d.slug).toBe('1');
     }
   });
 

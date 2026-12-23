@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Music Rec: music notation from any recording</title>
-<meta name="description" content="Drop in a song or record a phrase. Music Rec finds the key, chords and melody, writes the staff and relabels the same notes as sargam, maqam names, solfège or jianpu.">
+<meta name="description" content="Drop in a song or record a phrase. Music Rec finds the key, chords and melody, writes the staff and relabels the same notes as Hindustani or Carnatic sargam or solfège.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Music Rec: music notation from any recording">
-<meta property="og:description" content="Key, chords and melody from any audio, written as staff notation and relabelled in six systems.">
+<meta property="og:description" content="Key, chords and melody from any audio, written as staff notation and relabelled in four systems.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -197,7 +197,7 @@
 .mr-files .mr-file { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--u-mono, var(--font-mono)); }
 .mr-files .ui-icon { width: 14px; height: 14px; color: var(--u-muted); flex: none; }
 .mr-files .mr-dur { color: var(--u-muted); text-align: right; font-variant-numeric: tabular-nums; }
-/* the statement's six names */
+/* the statement's four names */
 .mr-names { margin: 0; padding: 0; list-style: none; }
 .mr-names > li { padding-block: var(--s-5); align-items: center; }
 .mr-names .rows__name { display: flex; align-items: baseline; gap: var(--s-4); }
@@ -278,8 +278,8 @@
         <a class="nav__link" href="#analysis">Analysis <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="nav__menu">
           <div class="wrap grid">
-            <div class="menu-col span-3"><p class="t-label">Read</p><a href="#analysis">Analysis window<span>Key, chords and melody of a recording</span></a><a href="#scales">Notation systems<span>Sargam, maqam names, solfège, jianpu</span></a></div>
-            <div class="menu-col span-3"><p class="t-label">Work</p><a href="#features">Features<span>152 scales, 16 partials</span></a><a href="#transpose">Transpose a recording<span>Any key, chords included</span></a></div>
+            <div class="menu-col span-3"><p class="t-label">Read</p><a href="#analysis">Analysis window<span>Key, chords and melody of a recording</span></a><a href="#scales">Notation systems<span>Hindustani and Carnatic sargam, solfège</span></a></div>
+            <div class="menu-col span-3"><p class="t-label">Work</p><a href="#features">Features<span>123 scales, 16 partials</span></a><a href="#transpose">Transpose a recording<span>Any key, chords included</span></a></div>
           </div>
         </div>
       </div>
@@ -301,11 +301,11 @@
       <div class="hero__text span-5">
         <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Analysis runs in your browser</p>
         <h1 id="hero-h">Music notation from any recording</h1>
-        <p class="hero__lead">Drop in a song or record a phrase. Music Rec finds the key, chords and melody, writes the staff, and relabels the same notes as sargam, maqam names, solfège or jianpu.</p>
+        <p class="hero__lead">Drop in a song or record a phrase. Music Rec finds the key, chords and melody, writes the staff, and relabels the same notes as Hindustani or Carnatic sargam or solfège.</p>
         <div class="btn-row"><a class="btn btn--primary" href="app.html">Start an analysis<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#analysis">See a worked example</a></div>
         <dl class="hero-facts">
-          <div><dt>Notation systems</dt><dd>6</dd></div>
-          <div><dt>Scales matched</dt><dd>152</dd></div>
+          <div><dt>Notation systems</dt><dd>4</dd></div>
+          <div><dt>Scales matched</dt><dd>123</dd></div>
           <div><dt>Audio uploaded</dt><dd>None</dd></div>
         </dl>
       </div>
@@ -315,7 +315,7 @@
   <div class="ui-win__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-win__crumb">Recordings <i>/</i> <b>Ode to Joy</b></span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">D major</span><span class="ui-chip ui-chip--plain">100 BPM</span><span class="ui-chip ui-chip--plain">A4 440.04 Hz</span></div>
   <div class="mr-win__body">
     <div class="mr-side"><p class="mr-label">Key, by profile correlation</p><ul class="mr-keys"><li class="is-on"><span>D major</span><i style="--v:0.898"></i><b>0.90</b></li><li><span>A major</span><i style="--v:0.840"></i><b>0.84</b></li><li><span>F♯ minor</span><i style="--v:0.709"></i><b>0.71</b></li></ul><p class="mr-label">Scale</p><p class="mr-fact">Major (Ionian)<small>96% of the notes on it</small></p><p class="mr-label">Tempo</p><p class="mr-fact">100 BPM<small>32 beats in 19.2 s</small></p></div>
-    <div class="mr-score"><div class="mr-sysrow"><span class="ui-chip ui-chip--ink">Western</span><span class="ui-chip ui-chip--plain">Sargam</span><span class="ui-chip ui-chip--plain">Carnatic</span><span class="ui-chip ui-chip--plain">Maqam</span><span class="ui-chip ui-chip--plain">Solfège</span><span class="ui-chip ui-chip--plain">Jianpu</span></div><div class="mr-sheet"><div class="mr-m"><span class="mr-m__no">1</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">D <small>I</small></span><span class="mr-ch" style="left:50.00%">Dsus4 <small>Isus4</small></span><span class="mr-ch" style="left:75.00%">D <small>I</small></span></div><div class="mr-m__g"><span class="mr-n" style="grid-column:1 / span 8">F♯</span><span class="mr-n" style="grid-column:9 / span 4">G</span><span class="mr-n is-tn" style="grid-column:13 / span 4">A</span></div></div><div class="mr-m"><span class="mr-m__no">2</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">A <small>V</small></span><span class="mr-ch" style="left:25.00%">A7 <small>V7</small></span><span class="mr-ch" style="left:50.00%">F♯m <small>iii</small></span><span class="mr-ch" style="left:75.00%">A <small>V</small></span></div><div class="mr-m__g"><span class="mr-n is-tp" style="grid-column:1 / span 4">A</span><span class="mr-n" style="grid-column:5 / span 4">G</span><span class="mr-n" style="grid-column:9 / span 4">F♯</span><span class="mr-n" style="grid-column:13 / span 4">E</span></div></div><div class="mr-m"><span class="mr-m__no">3</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">D <small>I</small></span><span class="mr-ch" style="left:50.00%">Dsus2</span><span class="mr-ch" style="left:68.75%">D <small>I</small></span></div><div class="mr-m__g"><span class="mr-n" style="grid-column:1 / span 8">D</span><span class="mr-n" style="grid-column:9 / span 4">E</span><span class="mr-n is-tn" style="grid-column:13 / span 4">F♯</span></div></div><div class="mr-m"><span class="mr-m__no">4</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">F♯m <small>iii</small></span><span class="mr-ch" style="left:37.50%">A <small>V</small></span></div><div class="mr-m__g"><span class="mr-n is-tp" style="grid-column:1 / span 6">F♯</span><span class="mr-n" style="grid-column:7 / span 10">E</span></div></div><span class="mr-play" aria-hidden="true"></span></div></div>
+    <div class="mr-score"><div class="mr-sysrow"><span class="ui-chip ui-chip--ink">Western</span><span class="ui-chip ui-chip--plain">Sargam</span><span class="ui-chip ui-chip--plain">Carnatic</span><span class="ui-chip ui-chip--plain">Solfège</span></div><div class="mr-sheet"><div class="mr-m"><span class="mr-m__no">1</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">D <small>I</small></span><span class="mr-ch" style="left:50.00%">Dsus4 <small>Isus4</small></span><span class="mr-ch" style="left:75.00%">D <small>I</small></span></div><div class="mr-m__g"><span class="mr-n" style="grid-column:1 / span 8">F♯</span><span class="mr-n" style="grid-column:9 / span 4">G</span><span class="mr-n is-tn" style="grid-column:13 / span 4">A</span></div></div><div class="mr-m"><span class="mr-m__no">2</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">A <small>V</small></span><span class="mr-ch" style="left:25.00%">A7 <small>V7</small></span><span class="mr-ch" style="left:50.00%">F♯m <small>iii</small></span><span class="mr-ch" style="left:75.00%">A <small>V</small></span></div><div class="mr-m__g"><span class="mr-n is-tp" style="grid-column:1 / span 4">A</span><span class="mr-n" style="grid-column:5 / span 4">G</span><span class="mr-n" style="grid-column:9 / span 4">F♯</span><span class="mr-n" style="grid-column:13 / span 4">E</span></div></div><div class="mr-m"><span class="mr-m__no">3</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">D <small>I</small></span><span class="mr-ch" style="left:50.00%">Dsus2</span><span class="mr-ch" style="left:68.75%">D <small>I</small></span></div><div class="mr-m__g"><span class="mr-n" style="grid-column:1 / span 8">D</span><span class="mr-n" style="grid-column:9 / span 4">E</span><span class="mr-n is-tn" style="grid-column:13 / span 4">F♯</span></div></div><div class="mr-m"><span class="mr-m__no">4</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">F♯m <small>iii</small></span><span class="mr-ch" style="left:37.50%">A <small>V</small></span></div><div class="mr-m__g"><span class="mr-n is-tp" style="grid-column:1 / span 6">F♯</span><span class="mr-n" style="grid-column:7 / span 10">E</span></div></div><span class="mr-play" aria-hidden="true"></span></div></div>
   </div>
 </div>
         </div></div>
@@ -327,21 +327,21 @@
     <div class="wrap group">
       <div class="grid grid--top">
         <div class="span-5"><div class="section-head"><h2 id="analysis-h">One analysis window for all your music</h2></div></div>
-        <div class="span-6 start-7"><p class="t-lead">Pick a recording and the key, tempo and chords are read first. The melody then lands on a 16th-note grid under its chords, labelled in the system you choose. <a class="link" href="#scales">See the six systems</a></p></div>
+        <div class="span-6 start-7"><p class="t-lead">Pick a recording and the key, tempo and chords are read first. The melody then lands on a 16th-note grid under its chords, labelled in the system you choose. <a class="link" href="#scales">See the four systems</a></p></div>
       </div>
-      <div class="ui app fill" role="img" aria-label="The Music Rec window: a list of eleven recordings with their key and scale on the left, and the open recording, Ode to Joy, as eight bars on a 16th-note grid whose labels switch between letter names and sargam" data-ui-pause-host>
+      <div class="ui app fill" role="img" aria-label="The Music Rec window: a list of eight recordings with their key and scale on the left, and the open recording, Ode to Joy, as eight bars on a 16th-note grid whose labels switch between letter names and sargam" data-ui-pause-host>
         <div class="app__pane app__pane--list">
 <div class="ui ui-panel ui-win" aria-hidden="true">
   <div class="ui-win__bar"><span class="ui-dots"><i></i><i></i><i></i></span><span class="ui-win__crumb">Music Rec <i>/</i> <b>Recordings</b></span><span class="ui-spacer"></span><span class="ui-win__search"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span></div>
   <div class="ui-win__body">
     <nav class="ui-win__side">
-      <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Recordings<em>11</em></span>
-      <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Notated<em>10</em></span>
+      <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Recordings<em>8</em></span>
+      <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Notated<em>7</em></span>
       <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Queued<em>1</em></span>
       <span class="ui-win__label">Systems</span>
       <span class="ui-win__nav"><span class="ui-win__hash">#</span>Western</span>
       <span class="ui-win__nav"><span class="ui-win__hash">#</span>Sargam</span>
-      <span class="ui-win__nav"><span class="ui-win__hash">#</span>Maqam</span>
+      <span class="ui-win__nav"><span class="ui-win__hash">#</span>Carnatic</span>
     </nav>
     <div class="ui-win__main">
       <div class="ui-win__cols"><span>Recording</span><span>Key</span><span>Status</span><span>Length</span></div>
@@ -352,11 +352,8 @@
         <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">GR</span><span class="ui-win__who">God Rest Ye Merry, Gentlemen</span><span class="ui-win__sub">E minor · 112 BPM</span><span class="ui-win__st is-done" data-st>Notated</span><span class="ui-win__age">34 s</span></li>
         <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">AL</span><span class="ui-win__who">Auld Lang Syne</span><span class="ui-win__sub">F major · 96 BPM</span><span class="ui-win__st is-done" data-st>Notated</span><span class="ui-win__age">23 s</span></li>
         <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">JB</span><span class="ui-win__who">Jingle Bells</span><span class="ui-win__sub">C major · 120 BPM</span><span class="ui-win__st is-done" data-st>Notated</span><span class="ui-win__age">16 s</span></li>
-        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">SS</span><span class="ui-win__who">Sakura Sakura</span><span class="ui-win__sub">A minor · 80 BPM</span><span class="ui-win__st is-done" data-st>Notated</span><span class="ui-win__age">36 s</span></li>
-        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">RB</span><span class="ui-win__who">Raga Bhupali, alap</span><span class="ui-win__sub">D major · Bhupali (raga)</span><span class="ui-win__st is-done" data-st>Notated</span><span class="ui-win__age">20 s</span></li>
-        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">RY</span><span class="ui-win__who">Raga Yaman, alap</span><span class="ui-win__sub">C major · Kalyan thaat (Yaman)</span><span class="ui-win__st is-done" data-st>Notated</span><span class="ui-win__age">20 s</span></li>
-        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">MR</span><span class="ui-win__who">Maqam Rast, taqsim</span><span class="ui-win__sub">C major · Maqam Rast</span><span class="ui-win__st is-done" data-st>Notated</span><span class="ui-win__age">17 s</span></li>
-        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">MH</span><span class="ui-win__who">Maqam Hijaz, taqsim</span><span class="ui-win__sub">D major · Maqam Hijaz</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">18 s</span></li>
+        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">RB</span><span class="ui-win__who">Raga Bhupali, alap</span><span class="ui-win__sub">D major · Bhupali (raga)</span><span class="ui-win__st is-done" data-st>Notated</span><span class="ui-win__age">20 s</span></li>
+        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">RY</span><span class="ui-win__who">Raga Yaman, alap</span><span class="ui-win__sub">C major · Kalyan thaat (Yaman)</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">20 s</span></li>
       </ul>
     </div>
   </div>
@@ -365,7 +362,7 @@
         <div class="app__pane app__pane--open" data-m-loop>
 <div class="ui ui-panel mr-open" aria-hidden="true">
   <div class="ui-head"><span class="ui-title">Ode to Joy</span><span class="ui-meta">D major · 100 BPM · 19.2 s · A4 440.04 Hz</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">Notated</span></div>
-  <div class="mr-sysrow mr-sysrow--flip"><span class="ui-chip ui-chip--ink l-a">Western</span><span class="ui-chip ui-chip--ink l-b">Sargam</span><span class="ui-chip ui-chip--plain">Carnatic</span><span class="ui-chip ui-chip--plain">Maqam</span><span class="ui-chip ui-chip--plain">Solfège</span><span class="ui-chip ui-chip--plain">Jianpu</span><span class="ui-spacer"></span><span class="ui-meta">Sa = D</span></div>
+  <div class="mr-sysrow mr-sysrow--flip"><span class="ui-chip ui-chip--ink l-a">Western</span><span class="ui-chip ui-chip--ink l-b">Sargam</span><span class="ui-chip ui-chip--plain">Carnatic</span><span class="ui-chip ui-chip--plain">Solfège</span><span class="ui-spacer"></span><span class="ui-meta">Sa = D</span></div>
   <div class="mr-sheet mr-sheet--wide"><div class="mr-m"><span class="mr-m__no">1</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">D <small>I</small></span><span class="mr-ch" style="left:50.00%">Dsus4 <small>Isus4</small></span><span class="mr-ch" style="left:75.00%">D <small>I</small></span></div><div class="mr-m__g"><span class="mr-n" style="grid-column:1 / span 8"><span class="l l-a">F♯</span><span class="l l-b">G</span></span><span class="mr-n" style="grid-column:9 / span 4"><span class="l l-a">G</span><span class="l l-b">m</span></span><span class="mr-n is-tn" style="grid-column:13 / span 4"><span class="l l-a">A</span><span class="l l-b">P</span></span></div></div><div class="mr-m"><span class="mr-m__no">2</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">A <small>V</small></span><span class="mr-ch" style="left:25.00%">A7 <small>V7</small></span><span class="mr-ch" style="left:50.00%">F♯m <small>iii</small></span><span class="mr-ch" style="left:75.00%">A <small>V</small></span></div><div class="mr-m__g"><span class="mr-n is-tp" style="grid-column:1 / span 4"><span class="l l-a">A</span><span class="l l-b">P</span></span><span class="mr-n" style="grid-column:5 / span 4"><span class="l l-a">G</span><span class="l l-b">m</span></span><span class="mr-n" style="grid-column:9 / span 4"><span class="l l-a">F♯</span><span class="l l-b">G</span></span><span class="mr-n" style="grid-column:13 / span 4"><span class="l l-a">E</span><span class="l l-b">R</span></span></div></div><div class="mr-m"><span class="mr-m__no">3</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">D <small>I</small></span><span class="mr-ch" style="left:50.00%">Dsus2</span><span class="mr-ch" style="left:68.75%">D <small>I</small></span></div><div class="mr-m__g"><span class="mr-n" style="grid-column:1 / span 8"><span class="l l-a">D</span><span class="l l-b">S</span></span><span class="mr-n" style="grid-column:9 / span 4"><span class="l l-a">E</span><span class="l l-b">R</span></span><span class="mr-n is-tn" style="grid-column:13 / span 4"><span class="l l-a">F♯</span><span class="l l-b">G</span></span></div></div><div class="mr-m"><span class="mr-m__no">4</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">F♯m <small>iii</small></span><span class="mr-ch" style="left:37.50%">A <small>V</small></span></div><div class="mr-m__g"><span class="mr-n is-tp" style="grid-column:1 / span 6"><span class="l l-a">F♯</span><span class="l l-b">G</span></span><span class="mr-n" style="grid-column:7 / span 10"><span class="l l-a">E</span><span class="l l-b">R</span></span></div></div><div class="mr-m"><span class="mr-m__no">5</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">D <small>I</small></span><span class="mr-ch" style="left:50.00%">Dsus4 <small>Isus4</small></span><span class="mr-ch" style="left:75.00%">D <small>I</small></span></div><div class="mr-m__g"><span class="mr-n" style="grid-column:1 / span 8"><span class="l l-a">F♯</span><span class="l l-b">G</span></span><span class="mr-n" style="grid-column:9 / span 4"><span class="l l-a">G</span><span class="l l-b">m</span></span><span class="mr-n is-tn" style="grid-column:13 / span 4"><span class="l l-a">A</span><span class="l l-b">P</span></span></div></div><div class="mr-m"><span class="mr-m__no">6</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">A <small>V</small></span><span class="mr-ch" style="left:25.00%">A7 <small>V7</small></span><span class="mr-ch" style="left:50.00%">F♯m <small>iii</small></span><span class="mr-ch" style="left:75.00%">A <small>V</small></span></div><div class="mr-m__g"><span class="mr-n is-tp" style="grid-column:1 / span 4"><span class="l l-a">A</span><span class="l l-b">P</span></span><span class="mr-n" style="grid-column:5 / span 4"><span class="l l-a">G</span><span class="l l-b">m</span></span><span class="mr-n" style="grid-column:9 / span 4"><span class="l l-a">F♯</span><span class="l l-b">G</span></span><span class="mr-n" style="grid-column:13 / span 4"><span class="l l-a">E</span><span class="l l-b">R</span></span></div></div><div class="mr-m"><span class="mr-m__no">7</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">G <small>IV</small></span><span class="mr-ch" style="left:50.00%">Dsus2</span><span class="mr-ch" style="left:68.75%">D <small>I</small></span></div><div class="mr-m__g"><span class="mr-n" style="grid-column:1 / span 8"><span class="l l-a">D</span><span class="l l-b">S</span></span><span class="mr-n" style="grid-column:9 / span 4"><span class="l l-a">E</span><span class="l l-b">R</span></span><span class="mr-n" style="grid-column:13 / span 4"><span class="l l-a">F♯</span><span class="l l-b">G</span></span></div></div><div class="mr-m"><span class="mr-m__no">8</span><div class="mr-m__ch"><span class="mr-ch" style="left:0.00%">A <small>V</small></span><span class="mr-ch" style="left:43.75%">D <small>I</small></span></div><div class="mr-m__g"><span class="mr-n" style="grid-column:1 / span 6"><span class="l l-a">E</span><span class="l l-b">R</span></span><span class="mr-n" style="grid-column:7 / span 9"><span class="l l-a">D</span><span class="l l-b">S</span></span><span class="mr-n mr-n--rest" style="grid-column:16 / span 1"></span></div></div></div>
 </div>
         </div>
@@ -392,12 +389,12 @@
             </div></div></div>
           </article>
           <article class="card card--row card--open span-6">
-            <h3>Matches 152 scales at once</h3>
-            <p>Each tradition gets its own best fit. Here Bilawal thaat, Dheerasankarabharanam and Maqam Ajam all cover 96% of the notes.</p>
+            <h3>Matches 123 scales at once</h3>
+            <p>Each tradition gets its own best fit. Here Major (Ionian), Bilawal thaat and Dheerasankarabharanam all cover 96% of the notes.</p>
             <div class="panel"><div class="stage stage--fade-b"><div class="at-rise to-edge" style="--ax: max(24px, 50% - 210px); --ay: 40px; --ay-sm: 16px">
 <div class="ui ui-panel mr-scales" aria-hidden="true">
-  <div class="ui-head"><span class="ui-title">Scale matches</span><span class="ui-meta">152 scales scored</span></div>
-  <ul class="mr-list"><li><span class="mr-tr">Western</span><span class="mr-sc">Major (Ionian)</span><i style="--v:0.964"></i><b>96%</b></li><li><span class="mr-tr">Hindustani</span><span class="mr-sc">Bilawal thaat</span><i style="--v:0.964"></i><b>96%</b></li><li><span class="mr-tr">Carnatic</span><span class="mr-sc">Dheerasankarabharanam</span><i style="--v:0.964"></i><b>96%</b></li><li><span class="mr-tr">Arabic</span><span class="mr-sc">Maqam Ajam</span><i style="--v:0.964"></i><b>96%</b></li></ul>
+  <div class="ui-head"><span class="ui-title">Scale matches</span><span class="ui-meta">123 scales scored</span></div>
+  <ul class="mr-list"><li><span class="mr-tr">Western</span><span class="mr-sc">Major (Ionian)</span><i style="--v:0.964"></i><b>96%</b></li><li><span class="mr-tr">Hindustani</span><span class="mr-sc">Bilawal thaat</span><i style="--v:0.964"></i><b>96%</b></li><li><span class="mr-tr">Carnatic</span><span class="mr-sc">Dheerasankarabharanam</span><i style="--v:0.964"></i><b>96%</b></li></ul>
 </div>
             </div></div></div>
           </article>
@@ -432,7 +429,7 @@
   <section class="section" id="systems" aria-labelledby="systems-h" style="--h: 1">
     <div class="wrap grid grid--middle">
       <div class="span-6" data-moment="liquid-type">
-        <h2 id="systems-h" class="mo-lt__type">One tune, six notations</h2>
+        <h2 id="systems-h" class="mo-lt__type">One tune, four notations</h2>
         <p class="t-lead" style="margin-top: var(--s-5); max-width: 42ch">The notes never change, only their names. The F♯ that opens Ode to Joy in D major, in each system:</p>
       </div>
       <ul class="rows mr-names span-6 start-7">
@@ -440,8 +437,6 @@
         <li><span class="rows__name"><b class="mr-big">Mi</b>Solfège</span><span class="rows__value">movable Do: Mi is the third</span></li>
         <li><span class="rows__name"><b class="mr-big">G</b>Sargam</span><span class="rows__value">Ga, the Hindustani third</span></li>
         <li><span class="rows__name"><b class="mr-big">G3</b>Carnatic</span><span class="rows__value">G3, antara gandhara</span></li>
-        <li><span class="rows__name"><b class="mr-big">F♯</b>Maqam</span><span class="rows__value">the letter, quarter tones marked</span></li>
-        <li><span class="rows__name"><b class="mr-big">3</b>Jianpu</span><span class="rows__value">the degree as a number</span></li>
       </ul>
     </div>
   </section>
@@ -449,17 +444,15 @@
   <section class="section" id="scales" aria-labelledby="scales-h">
     <div class="wrap grid grid--top">
       <div class="span-5">
-        <div class="section-head"><h2 id="scales-h">Notation systems for every tradition</h2><p class="muted">Four recordings, each labelled the way its tradition writes it.</p></div>
+        <div class="section-head"><h2 id="scales-h">Notation systems for every tradition</h2><p class="muted">Three recordings, each labelled the way its tradition writes it.</p></div>
         <div class="tabs" role="tablist" aria-label="Notation systems">
           <button class="tab" role="tab" id="tabbtn-1" aria-selected="true" aria-controls="tab-1 screen-1" type="button">Read sargam</button>
-          <button class="tab" role="tab" id="tabbtn-2" aria-selected="false" aria-controls="tab-2 screen-2" type="button">Read maqam</button>
+          <button class="tab" role="tab" id="tabbtn-2" aria-selected="false" aria-controls="tab-2 screen-2" type="button">Read Carnatic</button>
           <button class="tab" role="tab" id="tabbtn-3" aria-selected="false" aria-controls="tab-3 screen-3" type="button">Read solfège</button>
-          <button class="tab" role="tab" id="tabbtn-4" aria-selected="false" aria-controls="tab-4 screen-4" type="button">Read jianpu</button>
         </div>
         <div class="stack-4" role="tabpanel" id="tab-1" aria-labelledby="tabbtn-1" style="margin-top: var(--s-5)"><p>Raga Bhupali on D reads S&nbsp;R&nbsp;G&nbsp;P&nbsp;D, five notes with Sa on D. Music Rec heard D major and matched Bhupali (raga) at 97%.</p><a class="link" href="#features">See the scale matches</a></div>
-        <div class="stack-4" role="tabpanel" id="tab-2" aria-labelledby="tabbtn-2" hidden style="margin-top: var(--s-5)"><p>Maqam Rast on C has a third between E and E♭. The pitch tracker put it 48 cents under E and the Arabic system writes it E half-flat.</p><a class="link" href="#questions">How quarter tones are read</a></div>
+        <div class="stack-4" role="tabpanel" id="tab-2" aria-labelledby="tabbtn-2" hidden style="margin-top: var(--s-5)"><p>Carnatic sargam numbers the swarasthanas, so the melakarta fixes each name. Raga Yaman on C matched Mechakalyani (Mela 65) at 96% and reads S&nbsp;R2&nbsp;G3&nbsp;M2&nbsp;P&nbsp;D2&nbsp;N3; the alap opens Ṇ3&nbsp;R2&nbsp;G3.</p><a class="link" href="#questions">All 72 melakartas</a></div>
         <div class="stack-4" role="tabpanel" id="tab-3" aria-labelledby="tabbtn-3" hidden style="margin-top: var(--s-5)"><p>Movable Do: Do sits on the tonic, so Ode to Joy in D major opens Mi&nbsp;Fa&nbsp;Sol. Transpose it and the syllables stay the same.</p><a class="link" href="#transpose">See transposition</a></div>
-        <div class="stack-4" role="tabpanel" id="tab-4" aria-labelledby="tabbtn-4" hidden style="margin-top: var(--s-5)"><p>Numbers 1 to 7 from the tonic with dots for the octave. Sakura in A minor runs 1&nbsp;2&nbsp;1, its scale matched as Hirajōshi.</p><a class="link" href="#analysis">See the analysis window</a></div>
       </div>
       <div class="frame frame--split span-6 start-7">
         <div class="stage stage--fade-b">
@@ -473,10 +466,10 @@
           </div>
           <div class="at-corner to-edge" id="screen-2" style="--ax: 48px; --ay: 48px; --ax-sm: 16px; --ay-sm: 16px" hidden>
 <div class="ui ui-panel mr-sheetcard" aria-hidden="true">
-  <div class="ui-head"><span class="ui-title">Maqam Rast, taqsim</span><span class="ui-meta">C major · Maqam Rast</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">Maqam</span></div>
-  <div class="mr-ladder"><span class="mr-label">Degrees</span><span class="is-tonic">C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>A</span><span>B</span></div>
-  <div class="mr-seq"><span class="mr-t" style="--w:2">C</span><span class="mr-t" style="--w:2">D</span><span class="mr-t" style="--w:2">E𝄳<small>−48¢</small></span><span class="mr-t" style="--w:2">F</span><span class="mr-t" style="--w:2">G</span><span class="mr-t" style="--w:2">A</span><span class="mr-t" style="--w:4">B𝄳<small>−50¢</small></span><span class="mr-t" style="--w:2">C</span><span class="mr-t" style="--w:2">B𝄳<small>−50¢</small></span><span class="mr-t" style="--w:4">G</span><span class="mr-t" style="--w:2">F</span><span class="mr-t" style="--w:2">E𝄳<small>−48¢</small></span><span class="mr-t" style="--w:4">D</span><span class="mr-t" style="--w:2">C</span><span class="mr-t" style="--w:2">E𝄳<small>−48¢</small></span><span class="mr-t" style="--w:2">F</span><span class="mr-t" style="--w:2">G</span><span class="mr-t" style="--w:2">E𝄳<small>−48¢</small></span><span class="mr-t" style="--w:2">D</span><span class="mr-t" style="--w:4">C</span></div>
-  <div class="mr-scale"><span class="mr-label">Scale</span><b>Maqam Rast</b><span class="mr-degs">C D E𝄳 F G A B𝄳</span><span class="ui-chip ui-chip--plain">94% of the notes</span></div>
+  <div class="ui-head"><span class="ui-title">Raga Yaman, alap</span><span class="ui-meta">C major · Lydian</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">Carnatic</span></div>
+  <div class="mr-ladder"><span class="mr-label">Degrees</span><span class="is-tonic">S</span><span>R2</span><span>G3</span><span>M2</span><span>P</span><span>D2</span><span>N3</span></div>
+  <div class="mr-seq"><span class="mr-t" style="--w:2">Ṇ3</span><span class="mr-t" style="--w:2">R2</span><span class="mr-t" style="--w:4">G3</span><span class="mr-t" style="--w:4">M2</span><span class="mr-t" style="--w:2">P</span><span class="mr-t" style="--w:2">M2</span><span class="mr-t" style="--w:2">G3</span><span class="mr-t" style="--w:2">R2</span><span class="mr-t" style="--w:2">Ṇ3</span><span class="mr-t" style="--w:4">S</span><span class="mr-t" style="--w:2">G3</span><span class="mr-t" style="--w:2">M2</span><span class="mr-t" style="--w:2">D2</span><span class="mr-t" style="--w:2">N3</span><span class="mr-t" style="--w:4">Ṡ</span><span class="mr-t" style="--w:2">N3</span><span class="mr-t" style="--w:2">D2</span><span class="mr-t" style="--w:2">P</span><span class="mr-t" style="--w:2">M2</span><span class="mr-t" style="--w:2">G3</span><span class="mr-t" style="--w:4">R2</span><span class="mr-t" style="--w:2">S</span></div>
+  <div class="mr-scale"><span class="mr-label">Scale</span><b>Mechakalyani (Mela 65)</b><span class="mr-degs">S R2 G3 M2 P D2 N3</span><span class="ui-chip ui-chip--plain">96% of the notes</span></div>
 </div>
           </div>
           <div class="at-corner to-edge" id="screen-3" style="--ax: 48px; --ay: 48px; --ax-sm: 16px; --ay-sm: 16px" hidden>
@@ -485,14 +478,6 @@
   <div class="mr-ladder"><span class="mr-label">Degrees</span><span>Ti</span><span class="is-tonic">Do</span><span>Re</span><span>Mi</span><span>Fa</span><span>Sol</span><span>La</span></div>
   <div class="mr-seq"><span class="mr-t" style="--w:4">Mi</span><span class="mr-t" style="--w:2">Fa</span><span class="mr-t" style="--w:4">Sol</span><span class="mr-t" style="--w:2">Fa</span><span class="mr-t" style="--w:2">Mi</span><span class="mr-t" style="--w:2">Re</span><span class="mr-t" style="--w:4">Do</span><span class="mr-t" style="--w:2">Re</span><span class="mr-t" style="--w:4">Mi</span><span class="mr-t" style="--w:4">Re</span><span class="mr-t" style="--w:4">Mi</span><span class="mr-t" style="--w:2">Fa</span><span class="mr-t" style="--w:4">Sol</span><span class="mr-t" style="--w:2">Fa</span><span class="mr-t" style="--w:2">Mi</span><span class="mr-t" style="--w:2">Re</span><span class="mr-t" style="--w:4">Do</span><span class="mr-t" style="--w:2">Re</span><span class="mr-t" style="--w:2">Mi</span><span class="mr-t" style="--w:3">Re</span><span class="mr-t" style="--w:4">Do</span></div>
   <div class="mr-scale"><span class="mr-label">Scale</span><b>Major (Ionian)</b><span class="mr-degs">Do Re Mi Fa Sol La Ti</span><span class="ui-chip ui-chip--plain">96% of the notes</span></div>
-</div>
-          </div>
-          <div class="at-corner to-edge" id="screen-4" style="--ax: 48px; --ay: 48px; --ax-sm: 16px; --ay-sm: 16px" hidden>
-<div class="ui ui-panel mr-sheetcard" aria-hidden="true">
-  <div class="ui-head"><span class="ui-title">Sakura Sakura</span><span class="ui-meta">A minor · Shanmukhapriya (Mela 56)</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">Jianpu</span></div>
-  <div class="mr-ladder"><span class="mr-label">Degrees</span><span>♯2</span><span>♯4</span><span>5</span><span>♯5</span><span>♯6</span><span class="is-tonic">1</span><span>2</span></div>
-  <div class="mr-seq"><span class="mr-t" style="--w:4">1</span><span class="mr-t" style="--w:4">2</span><span class="mr-t" style="--w:4">1</span><span class="mr-t" style="--w:4">2</span><span class="mr-t" style="--w:3">1</span><span class="mr-t" style="--w:2">2</span><span class="mr-t" style="--w:2">♯2</span><span class="mr-t" style="--w:3">2</span><span class="mr-t" style="--w:2">1</span><span class="mr-t" style="--w:1">2</span><span class="mr-t" style="--w:1">1</span><span class="mr-t" style="--w:4">♯̣5</span><span class="mr-t" style="--w:3">5̣</span><span class="mr-t" style="--w:2">♯̣2</span><span class="mr-t" style="--w:3">5̣</span><span class="mr-t" style="--w:2">♯̣5</span><span class="mr-t" style="--w:4">5̣</span><span class="mr-t" style="--w:1">♯̣2</span><span class="mr-t" style="--w:4">2̣</span><span class="mr-t" style="--w:2">1</span><span class="mr-t" style="--w:2">2</span><span class="mr-t" style="--w:3">♯2</span><span class="mr-t" style="--w:2">2</span><span class="mr-t" style="--w:3">1</span></div>
-  <div class="mr-scale"><span class="mr-label">Scale</span><b>Hirajōshi</b><span class="mr-degs">1 2 ♯2 5 ♯5</span><span class="ui-chip ui-chip--plain">91% of the notes</span></div>
 </div>
           </div>
         </div>
@@ -539,9 +524,8 @@
       <div class="faq span-6 start-7">
         <div class="faq__item"><h3>Which audio can I drop in?</h3><p>MP3, WAV, M4A, OGG or FLAC, a microphone take, or a song found by name.</p></div>
         <div class="faq__item"><h3>Do my audio files get uploaded?</h3><p>No. Analysis runs in your browser; only a song search by name goes to Apple's catalogue.</p></div>
-        <div class="faq__item"><h3>Can the notation show quarter tones?</h3><p>Yes. Pitch is tracked in cents and the Arabic system writes the nearest quarter tone.</p></div>
-        <div class="faq__item"><h3>Which notation systems does it write?</h3><p>Western staff, Hindustani and Carnatic sargam, Arabic maqam names, solfège and jianpu.</p></div>
-        <div class="faq__item"><h3>Does it know all 72 melakartas?</h3><p>Yes, with 12 janya scales, 22 Hindustani thaats and ragas, 18 maqamat and 17 Western scales.</p></div>
+        <div class="faq__item"><h3>Which notation systems does it write?</h3><p>Western staff, Hindustani and Carnatic sargam, and solfège.</p></div>
+        <div class="faq__item"><h3>Does it know all 72 melakartas?</h3><p>Yes, with 12 janya scales, 22 Hindustani thaats and ragas and 17 Western scales.</p></div>
       </div>
     </div>
   </section>
@@ -563,14 +547,14 @@
           <p class="footer__lede">Audio to notation, in the scale you read.</p>
         </div>
         <div class="span-2 footer__col"><h3>Analysis</h3><ul><li><a href="#analysis">Worked example</a></li><li><a href="#features">Key and chords</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Scales</h3><ul><li><a href="#systems">Six systems</a></li><li><a href="#scales">Sargam and maqam</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Scales</h3><ul><li><a href="#systems">Four systems</a></li><li><a href="#scales">Sargam and solfège</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Transpose</h3><ul><li><a href="#transpose">Any key</a></li><li><a href="#features">Harmonic series</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#questions">Files and privacy</a></li><li><a href="#questions">Quarter tones</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#questions">Files and privacy</a></li><li><a href="#questions">Notation systems</a></li></ul></div>
       </div>
       <div class="footer__legal">
         <span>&copy; 2026 Music Rec &nbsp; <a href="privacy.html">Privacy</a></span>
       </div>
-      <p class="t-small muted mr-credit" style="margin-top: var(--s-4)">The figures on this page are Music Rec's own readings of renderings of public-domain tunes and raga and maqam phrases.</p>
+      <p class="t-small muted mr-credit" style="margin-top: var(--s-4)">The figures on this page are Music Rec's own readings of renderings of public-domain tunes and raga phrases.</p>
     </div>
   </div>
 </footer>

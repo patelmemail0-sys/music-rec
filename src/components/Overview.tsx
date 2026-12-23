@@ -49,8 +49,6 @@ export function FrameworkCard({ scores, features }: { scores: TraditionScores; f
   const rows: Array<[string, number, string]> = [
     ['Western / harmonic', scores.western, 'chord changes, triadic harmony'],
     ['Indian classical', scores.indian, 'drone, glides (meend / gamaka), static harmony'],
-    ['Arabic / maqam', scores.arabic, 'quarter-tone (neutral) intervals'],
-    ['East Asian pentatonic', scores.eastAsian, 'five-note pitch sets'],
   ];
   const top = rows.reduce((a, b) => (b[1] > a[1] ? b : a));
   return (
@@ -67,7 +65,7 @@ export function FrameworkCard({ scores, features }: { scores: TraditionScores; f
         ))}
       </div>
       <div className="hint" style={{ marginTop: 12 }}>
-        quarter-tone energy {Math.round(features.quarterToneIndex * 100)}% · quarter-tone melody notes {Math.round(features.melodyQuarterToneFraction * 100)}% · glide index {Math.round(features.glideIndex * 100)}% · {features.chordChangeRate.toFixed(0)} chord changes/min · drone {Math.round(features.droneIndex * 100)}%
+        glide index {Math.round(features.glideIndex * 100)}% · {features.chordChangeRate.toFixed(0)} chord changes/min · drone {Math.round(features.droneIndex * 100)}%
       </div>
     </div>
   );

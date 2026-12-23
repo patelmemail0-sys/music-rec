@@ -16,7 +16,7 @@ import { useAnalysis } from './hooks/useAnalysis';
 import { useAudioPlayer } from './hooks/useAudioPlayer';
 import type { KeyEstimate, Mode } from './theory/key';
 import type { NotationContext, NotationSystem } from './theory/notation';
-import { fitScales, bestPerTradition, scalePitchClasses, type ScaleMatch } from './theory/scaleFit';
+import { fitScales, bestPerTradition, scalePitchClasses, type ScaleMatch, pentatonicCoverage } from './theory/scaleFit';
 import { melakarta, melakartaForSemitones } from './theory/scales';
 import { traditionScores } from './audio/features';
 import { transposeKey } from './theory/transpose';
@@ -101,10 +101,10 @@ export default function App() {
 
   const scores = useMemo(() => {
     if (!result) return null;
-    const pent = perTradition['east-asian'][0]?.coverage ?? 0;
+    const pent = pentatonicCoverage(matches);
     const pentWestern = perTradition.western[0]?.scale.degrees.length === 5 ? 1 : 0;
     return traditionScores(result.features, Math.max(0, pent - 0.15) * (0.6 + 0.4 * pentWestern));
-  }, [result, perTradition]);
+  }, [result, matches, perTradition]);
 
   // Middle octave = the tonic octave that holds the most melody time.
   const tonicMidiRef = useMemo(() => {
@@ -157,7 +157,7 @@ export default function App() {
           <>
             <section className="hero">
               <h1 className="display">Hear a recording.<br />Read it in <em>any notation</em>.</h1>
-              <p className="lede">Upload, record or search a track. Music Rec finds its key, chords, melody and harmonics, writes the same music in six notation systems, and transposes it.</p>
+              <p className="lede">Upload, record or search a track. Music Rec finds its key, chords, melody and harmonics, writes the same music in four notation systems, and transposes it.</p>
             </section>
             {chooser}
           </>
@@ -238,7 +238,7 @@ export default function App() {
                       ctx={ctx}
                       keyEst={{ tonicPc: transposedKey.tonicPc, mode: keyEst.mode, preferFlats: transposedKey.preferFlats }}
                       transpose={transpose}
-                      chordsLikely={scores.western >= Math.max(scores.indian, scores.arabic, scores.eastAsian)}
+                      chordsLikely={scores.western >= scores.indian}
                     />
                   </Reveal>
                   <Reveal i={1}>
@@ -257,7 +257,7 @@ export default function App() {
         )}
 
         <footer className="foot">
-          <p>Analysis runs on your device, in a worker. The key comes from Krumhansl–Kessler profiles, chords from template matching on tuning-corrected chroma, the melody from the predominant pitch by harmonic salience, and the bass line from YIN on a low-passed signal. Maqam detection reads quarter-tone (24-bin) chroma. A full mix is transcribed approximately: voices and instruments are not separated.</p>
+          <p>Analysis runs on your device, in a worker. The key comes from Krumhansl–Kessler profiles, chords from template matching on tuning-corrected chroma, the melody from the predominant pitch by harmonic salience, and the bass line from YIN on a low-passed signal. A full mix is transcribed approximately: voices and instruments are not separated.</p>
         </footer>
       </div>
 

@@ -83,12 +83,17 @@ export function fitScales(chroma24: ArrayLike<number>, opts: ScaleFitOptions = {
 
 /** Best match per tradition (top-N each), preserving global order. */
 export function bestPerTradition(matches: ScaleMatch[], n = 3): Record<Tradition, ScaleMatch[]> {
-  const res: Record<Tradition, ScaleMatch[]> = { western: [], hindustani: [], carnatic: [], arabic: [], 'east-asian': [] };
+  const res: Record<Tradition, ScaleMatch[]> = { western: [], hindustani: [], carnatic: [] };
   for (const m of matches) {
     const arr = res[m.scale.tradition];
     if (arr.length < n) arr.push(m);
   }
   return res;
+}
+
+/** Coverage of the best-scoring five-note scale in `matches` (score order), 0 when none is listed. */
+export function pentatonicCoverage(matches: ScaleMatch[]): number {
+  return matches.find((m) => m.scale.degrees.length === 5)?.coverage ?? 0;
 }
 
 /** Scales (any tradition) with exactly the same pitch set and tonic as `m`. */

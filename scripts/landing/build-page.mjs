@@ -12,12 +12,12 @@ const summary = JSON.parse(readFileSync(join(ROOT, 'landing', 'data', 'index.jso
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pct = (x) => `${Math.round(x * 100)}%`;
 const secs = (s) => `${Math.round(s)} s`;
+const COUNT = { 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight' };
 
-const ode = data('ode-to-joy'), bhup = data('bhupali'), rast = data('rast'), sak = data('sakura');
-const SCALE_COUNT = 152;           // ALL_SCALES.length in src/theory/scales.ts
-const SYSTEM_COUNT = 6;            // NOTATION_SYSTEMS in src/theory/notation.ts
-const SYS_NAME = { western: 'Western', solfege: 'Solfège', hindustani: 'Sargam', carnatic: 'Carnatic', arabic: 'Maqam', jianpu: 'Jianpu' };
-const TRAD = { western: 'Western', hindustani: 'Hindustani', carnatic: 'Carnatic', arabic: 'Arabic', 'east-asian': 'East Asian' };
+const ode = data('ode-to-joy'), bhup = data('bhupali'), yam = data('yaman');
+const SCALE_COUNT = 123;           // ALL_SCALES.length in src/theory/scales.ts, checked by tests/theory.test.ts
+const SYSTEM_COUNT = 4;            // NOTATION_SYSTEMS in src/theory/notation.ts
+const TRAD = { western: 'Western', hindustani: 'Hindustani', carnatic: 'Carnatic' };
 
 const ARROW = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
 const CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -41,11 +41,11 @@ function score(d, sys, bars, flip) {
 
 function heroWindow(d) {
   const keys = d.keys.slice(0, 3).map((k, i) => `<li${i === 0 ? ' class="is-on"' : ''}><span>${esc(k.name)}</span><i style="--v:${k.correlation.toFixed(3)}"></i><b>${k.correlation.toFixed(2)}</b></li>`).join('');
-  return `<div class="ui ui-panel ui-win mr-win" role="img" aria-label="The Music Rec window analysing Ode to Joy: D major at 100 BPM, the melody on a 16th-note grid under its chords, a playhead moving across four bars">
+  return `<div class="ui ui-panel ui-win mr-win" role="img" aria-label="The Music Rec window analysing ${esc(d.title)}: ${esc(d.keys[0].name)} at ${d.tempo.bpm} BPM, the melody on a 16th-note grid under its chords, a playhead moving across four bars">
   <div class="ui-win__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-win__crumb">Recordings <i>/</i> <b>${esc(d.title)}</b></span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">${esc(d.keys[0].name)}</span><span class="ui-chip ui-chip--plain">${d.tempo.bpm} BPM</span><span class="ui-chip ui-chip--plain">A4 ${d.tuning.a4Hz} Hz</span></div>
   <div class="mr-win__body">
     <div class="mr-side"><p class="mr-label">Key, by profile correlation</p><ul class="mr-keys">${keys}</ul><p class="mr-label">Scale</p><p class="mr-fact">${esc(d.best.name)}<small>${pct(d.best.coverage)} of the notes on it</small></p><p class="mr-label">Tempo</p><p class="mr-fact">${d.tempo.bpm} BPM<small>${d.tempo.beats} beats in ${d.duration} s</small></p></div>
-    <div class="mr-score"><div class="mr-sysrow"><span class="ui-chip ui-chip--ink">Western</span><span class="ui-chip ui-chip--plain">Sargam</span><span class="ui-chip ui-chip--plain">Carnatic</span><span class="ui-chip ui-chip--plain">Maqam</span><span class="ui-chip ui-chip--plain">Solfège</span><span class="ui-chip ui-chip--plain">Jianpu</span></div><div class="mr-sheet">${score(d, 'western', 4)}<span class="mr-play" aria-hidden="true"></span></div></div>
+    <div class="mr-score"><div class="mr-sysrow"><span class="ui-chip ui-chip--ink">Western</span><span class="ui-chip ui-chip--plain">Sargam</span><span class="ui-chip ui-chip--plain">Carnatic</span><span class="ui-chip ui-chip--plain">Solfège</span></div><div class="mr-sheet">${score(d, 'western', 4)}<span class="mr-play" aria-hidden="true"></span></div></div>
   </div>
 </div>`;
 }
@@ -55,9 +55,8 @@ function listPane() {
   const rows = summary.map((t, i) => {
     const d = data(t.slug);
     const ini = t.title.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
-    const phrase = /alap|taqsim/.test(t.title);
-    const trad = /Maqam/.test(t.title) ? 'arabic' : 'hindustani';
-    const sub = phrase ? `${d.keys[0].name} · ${d.scales[trad].matches[0].name}` : `${d.keys[0].name} · ${d.tempo.bpm} BPM`;
+    const phrase = /alap/.test(t.title);
+    const sub = phrase ? `${d.keys[0].name} · ${d.scales.hindustani.matches[0].name}` : `${d.keys[0].name} · ${d.tempo.bpm} BPM`;
     const last = i === summary.length - 1;
     return `<li class="ui-win__row${i === 0 ? ' is-sel' : ''}" data-row><span class="ui-avatar" data-tone="${tones[i % 5]}">${ini}</span><span class="ui-win__who">${esc(t.title)}</span><span class="ui-win__sub">${esc(sub)}</span><span class="ui-win__st${last ? '' : ' is-done'}" data-st>${last ? 'Queued' : 'Notated'}</span><span class="ui-win__age">${secs(d.duration)}</span></li>`;
   }).join('\n        ');
@@ -71,7 +70,7 @@ function listPane() {
       <span class="ui-win__label">Systems</span>
       <span class="ui-win__nav"><span class="ui-win__hash">#</span>Western</span>
       <span class="ui-win__nav"><span class="ui-win__hash">#</span>Sargam</span>
-      <span class="ui-win__nav"><span class="ui-win__hash">#</span>Maqam</span>
+      <span class="ui-win__nav"><span class="ui-win__hash">#</span>Carnatic</span>
     </nav>
     <div class="ui-win__main">
       <div class="ui-win__cols"><span>Recording</span><span>Key</span><span>Status</span><span>Length</span></div>
@@ -86,7 +85,7 @@ function listPane() {
 function openPane(d) {
   return `<div class="ui ui-panel mr-open" aria-hidden="true">
   <div class="ui-head"><span class="ui-title">${esc(d.title)}</span><span class="ui-meta">${esc(d.keys[0].name)} · ${d.tempo.bpm} BPM · ${d.duration} s · A4 ${d.tuning.a4Hz} Hz</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--accent">Notated</span></div>
-  <div class="mr-sysrow mr-sysrow--flip"><span class="ui-chip ui-chip--ink l-a">Western</span><span class="ui-chip ui-chip--ink l-b">Sargam</span><span class="ui-chip ui-chip--plain">Carnatic</span><span class="ui-chip ui-chip--plain">Maqam</span><span class="ui-chip ui-chip--plain">Solfège</span><span class="ui-chip ui-chip--plain">Jianpu</span><span class="ui-spacer"></span><span class="ui-meta">Sa = ${esc(d.pitchClassLabels.western[tonicIndex(d)])}</span></div>
+  <div class="mr-sysrow mr-sysrow--flip"><span class="ui-chip ui-chip--ink l-a">Western</span><span class="ui-chip ui-chip--ink l-b">Sargam</span><span class="ui-chip ui-chip--plain">Carnatic</span><span class="ui-chip ui-chip--plain">Solfège</span><span class="ui-spacer"></span><span class="ui-meta">Sa = ${esc(d.pitchClassLabels.western[tonicIndex(d)])}</span></div>
   <div class="mr-sheet mr-sheet--wide">${score(d, 'western', 8, 'hindustani')}</div>
 </div>`;
 }
@@ -103,8 +102,7 @@ function chordsCard(d) {
 
 function scalesCard(d) {
   const rows = [];
-  for (const tr of ['western', 'hindustani', 'carnatic', 'arabic', 'east-asian']) {
-    if (tr === 'east-asian') continue;
+  for (const tr of ['western', 'hindustani', 'carnatic']) {
     const ms = d.scales[tr].matches.slice(0, 1);
     for (const m of ms) rows.push(`<li><span class="mr-tr">${TRAD[tr]}</span><span class="mr-sc">${esc(m.name.replace(/\s*\(Mela \d+\)$/, ''))}</span><i style="--v:${m.coverage.toFixed(3)}"></i><b>${pct(m.coverage)}</b></li>`);
   }
@@ -133,12 +131,12 @@ function transposeCard(d) {
 }
 
 /** A tab screen: the recording's first notes as a sequence labelled in one system, over its degree ladder. */
-const SYS_TRAD = { hindustani: 'hindustani', arabic: 'arabic', solfege: 'western', jianpu: 'east-asian', western: 'western', carnatic: 'carnatic' };
+const SYS_TRAD = { hindustani: 'hindustani', solfege: 'western', western: 'western', carnatic: 'carnatic' };
 function sheet(d, sys, title) {
   const notes = d.melody.slice(0, 24);
   const m = d.scales[SYS_TRAD[sys]].matches[0];
   const scaleRow = `<div class="mr-scale"><span class="mr-label">Scale</span><b>${esc(m.name)}</b><span class="mr-degs">${m.degreeLabels[sys].map(esc).join(' ')}</span><span class="ui-chip ui-chip--plain">${pct(m.coverage)} of the notes</span></div>`;
-  const tiles = notes.map((n) => `<span class="mr-t" style="--w:${Math.max(1, Math.min(4, Math.round((n.end - n.start) / 0.3)))}">${esc(n.labels[sys])}${sys === 'arabic' && Math.abs(n.cents) >= 30 ? `<small>${n.cents > 0 ? '+' : '−'}${Math.abs(n.cents)}¢</small>` : ''}</span>`).join('');
+  const tiles = notes.map((n) => `<span class="mr-t" style="--w:${Math.max(1, Math.min(4, Math.round((n.end - n.start) / 0.3)))}">${esc(n.labels[sys])}</span>`).join('');
   const tonic = tonicIndex(d);
   const ladder = d.pitchClassLabels[sys].map((l, i) => `<span${i === tonic ? ' class="is-tonic"' : ''}>${esc(l)}</span>`).join('');
   const best = d.best;
@@ -175,10 +173,10 @@ const HEAD = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Music Rec: music notation from any recording</title>
-<meta name="description" content="Drop in a song or record a phrase. Music Rec finds the key, chords and melody, writes the staff and relabels the same notes as sargam, maqam names, solfège or jianpu.">
+<meta name="description" content="Drop in a song or record a phrase. Music Rec finds the key, chords and melody, writes the staff and relabels the same notes as Hindustani or Carnatic sargam or solfège.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Music Rec: music notation from any recording">
-<meta property="og:description" content="Key, chords and melody from any audio, written as staff notation and relabelled in six systems.">
+<meta property="og:description" content="Key, chords and melody from any audio, written as staff notation and relabelled in four systems.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -368,7 +366,7 @@ const HEAD = `<!doctype html>
 .mr-files .mr-file { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--u-mono, var(--font-mono)); }
 .mr-files .ui-icon { width: 14px; height: 14px; color: var(--u-muted); flex: none; }
 .mr-files .mr-dur { color: var(--u-muted); text-align: right; font-variant-numeric: tabular-nums; }
-/* the statement's six names */
+/* the statement's four names */
 .mr-names { margin: 0; padding: 0; list-style: none; }
 .mr-names > li { padding-block: var(--s-5); align-items: center; }
 .mr-names .rows__name { display: flex; align-items: baseline; gap: var(--s-4); }
@@ -442,7 +440,7 @@ const NAV = `<header class="nav nav--centre">
         <a class="nav__link" href="#analysis">Analysis ${CHEV}</a>
         <div class="nav__menu">
           <div class="wrap grid">
-            <div class="menu-col span-3"><p class="t-label">Read</p><a href="#analysis">Analysis window<span>Key, chords and melody of a recording</span></a><a href="#scales">Notation systems<span>Sargam, maqam names, solfège, jianpu</span></a></div>
+            <div class="menu-col span-3"><p class="t-label">Read</p><a href="#analysis">Analysis window<span>Key, chords and melody of a recording</span></a><a href="#scales">Notation systems<span>Hindustani and Carnatic sargam, solfège</span></a></div>
             <div class="menu-col span-3"><p class="t-label">Work</p><a href="#features">Features<span>${SCALE_COUNT} scales, 16 partials</span></a><a href="#transpose">Transpose a recording<span>Any key, chords included</span></a></div>
           </div>
         </div>
@@ -464,7 +462,7 @@ const HERO = `  <section class="hero hero--split" data-enter aria-labelledby="he
       <div class="hero__text span-5">
         <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Analysis runs in your browser</p>
         <h1 id="hero-h">Music notation from any recording</h1>
-        <p class="hero__lead">Drop in a song or record a phrase. Music Rec finds the key, chords and melody, writes the staff, and relabels the same notes as sargam, maqam names, solfège or jianpu.</p>
+        <p class="hero__lead">Drop in a song or record a phrase. Music Rec finds the key, chords and melody, writes the staff, and relabels the same notes as Hindustani or Carnatic sargam or solfège.</p>
         <div class="btn-row"><a class="btn btn--primary" href="app.html">Start an analysis${ARROW}</a><a class="btn btn--secondary" href="#analysis">See a worked example</a></div>
         <dl class="hero-facts">
           <div><dt>Notation systems</dt><dd>${SYSTEM_COUNT}</dd></div>
@@ -484,9 +482,9 @@ const ANALYSIS = `  <section class="section" id="analysis" aria-labelledby="anal
     <div class="wrap group">
       <div class="grid grid--top">
         <div class="span-5"><div class="section-head"><h2 id="analysis-h">One analysis window for all your music</h2></div></div>
-        <div class="span-6 start-7"><p class="t-lead">Pick a recording and the key, tempo and chords are read first. The melody then lands on a 16th-note grid under its chords, labelled in the system you choose. <a class="link" href="#scales">See the six systems</a></p></div>
+        <div class="span-6 start-7"><p class="t-lead">Pick a recording and the key, tempo and chords are read first. The melody then lands on a 16th-note grid under its chords, labelled in the system you choose. <a class="link" href="#scales">See the four systems</a></p></div>
       </div>
-      <div class="ui app fill" role="img" aria-label="The Music Rec window: a list of eleven recordings with their key and scale on the left, and the open recording, Ode to Joy, as eight bars on a 16th-note grid whose labels switch between letter names and sargam" data-ui-pause-host>
+      <div class="ui app fill" role="img" aria-label="The Music Rec window: a list of ${COUNT[summary.length] ?? summary.length} recordings with their key and scale on the left, and the open recording, Ode to Joy, as eight bars on a 16th-note grid whose labels switch between letter names and sargam" data-ui-pause-host>
         <div class="app__pane app__pane--list">
 ${listPane()}
         </div>
@@ -513,7 +511,7 @@ ${chordsCard(ode)}
           </article>
           <article class="card card--row card--open span-6">
             <h3>Matches ${SCALE_COUNT} scales at once</h3>
-            <p>Each tradition gets its own best fit. Here Bilawal thaat, Dheerasankarabharanam and Maqam Ajam all cover ${pct(ode.scales.hindustani.matches[0].coverage)} of the notes.</p>
+            <p>Each tradition gets its own best fit. Here ${esc(ode.scales.western.matches[0].name)}, ${esc(ode.scales.hindustani.matches[0].name)} and ${esc(ode.scales.carnatic.matches[0].name.replace(/\s*\(Mela \d+\)$/, ''))} all cover ${pct(ode.scales.hindustani.matches[0].coverage)} of the notes.</p>
             <div class="panel"><div class="stage stage--fade-b"><div class="at-rise to-edge" style="--ax: max(24px, 50% - 210px); --ay: 40px; --ay-sm: 16px">
 ${scalesCard(ode)}
             </div></div></div>
@@ -542,12 +540,12 @@ ${transposeCard(ode)}
 
 const NAMES = [
   ['western', 'Western', 'the letter name'], ['solfege', 'Solfège', 'movable Do: Mi is the third'], ['hindustani', 'Sargam', 'Ga, the Hindustani third'],
-  ['carnatic', 'Carnatic', 'G3, antara gandhara'], ['arabic', 'Maqam', 'the letter, quarter tones marked'], ['jianpu', 'Jianpu', 'the degree as a number'],
+  ['carnatic', 'Carnatic', 'G3, antara gandhara'],
 ];
 const STATEMENT = `  <section class="section" id="systems" aria-labelledby="systems-h" style="--h: 1">
     <div class="wrap grid grid--middle">
       <div class="span-6" data-moment="liquid-type">
-        <h2 id="systems-h" class="mo-lt__type">One tune, six notations</h2>
+        <h2 id="systems-h" class="mo-lt__type">One tune, four notations</h2>
         <p class="t-lead" style="margin-top: var(--s-5); max-width: 42ch">The notes never change, only their names. The F♯ that opens Ode to Joy in D major, in each system:</p>
       </div>
       <ul class="rows mr-names span-6 start-7">
@@ -558,17 +556,15 @@ ${NAMES.map(([sys, name, what]) => `        <li><span class="rows__name"><b clas
 
 /** The first notes of a recording as one system writes them, e.g. "Mi Fa Sol": the tiles the tab shows. */
 const opening = (d, sys, n = 3) => d.melody.slice(0, n).map((note) => esc(note.labels[sys])).join('&nbsp;');   // one unbreakable run
-const COUNT = { 5: 'five', 6: 'six', 7: 'seven' };
 const TABS = [
   { id: 1, label: 'Read sargam', d: bhup, sys: 'hindustani', title: 'Sargam', text: `Raga Bhupali on ${esc(bhup.pitchClassLabels.western[tonicIndex(bhup)])} reads ${bhup.pitchClassLabels.hindustani.map(esc).join('&nbsp;')}, ${COUNT[bhup.pitchClassLabels.hindustani.length] ?? bhup.pitchClassLabels.hindustani.length} notes with Sa on ${esc(bhup.pitchClassLabels.western[tonicIndex(bhup)])}. Music Rec heard ${esc(bhup.keys[0].name)} and matched ${esc(bhup.scales.hindustani.matches[0].name)} at ${pct(bhup.scales.hindustani.matches[0].coverage)}.`, link: ['#features', 'See the scale matches'] },
-  { id: 2, label: 'Read maqam', d: rast, sys: 'arabic', title: 'Maqam', text: `Maqam Rast on C has a third between E and E♭. The pitch tracker put it ${Math.abs(rast.melody[2].cents)} cents under E and the Arabic system writes it E half-flat.`, link: ['#questions', 'How quarter tones are read'] },
+  { id: 2, label: 'Read Carnatic', d: yam, sys: 'carnatic', title: 'Carnatic', text: `Carnatic sargam numbers the swarasthanas, so the melakarta fixes each name. Raga Yaman on ${esc(yam.pitchClassLabels.western[tonicIndex(yam)])} matched ${esc(yam.scales.carnatic.matches[0].name)} at ${pct(yam.scales.carnatic.matches[0].coverage)} and reads ${yam.pitchClassLabels.carnatic.map(esc).join('&nbsp;')}; the alap opens ${opening(yam, 'carnatic')}.`, link: ['#questions', 'All 72 melakartas'] },
   { id: 3, label: 'Read solfège', d: ode, sys: 'solfege', title: 'Solfège', text: `Movable Do: Do sits on the tonic, so Ode to Joy in ${esc(ode.keys[0].name)} opens ${opening(ode, 'solfege')}. Transpose it and the syllables stay the same.`, link: ['#transpose', 'See transposition'] },
-  { id: 4, label: 'Read jianpu', d: sak, sys: 'jianpu', title: 'Jianpu', text: `Numbers 1 to 7 from the tonic with dots for the octave. Sakura in ${esc(sak.keys[0].name)} runs ${opening(sak, 'jianpu')}, its scale matched as ${esc(sak.scales['east-asian'].matches[0].name)}.`, link: ['#analysis', 'See the analysis window'] },
 ];
 const SCALES = `  <section class="section" id="scales" aria-labelledby="scales-h">
     <div class="wrap grid grid--top">
       <div class="span-5">
-        <div class="section-head"><h2 id="scales-h">Notation systems for every tradition</h2><p class="muted">Four recordings, each labelled the way its tradition writes it.</p></div>
+        <div class="section-head"><h2 id="scales-h">Notation systems for every tradition</h2><p class="muted">Three recordings, each labelled the way its tradition writes it.</p></div>
         <div class="tabs" role="tablist" aria-label="Notation systems">
 ${TABS.map((t, i) => `          <button class="tab" role="tab" id="tabbtn-${t.id}" aria-selected="${i === 0}" aria-controls="tab-${t.id} screen-${t.id}" type="button">${t.label}</button>`).join('\n')}
         </div>
@@ -615,9 +611,8 @@ ${inputPanel()}
       <div class="faq span-6 start-7">
         <div class="faq__item"><h3>Which audio can I drop in?</h3><p>MP3, WAV, M4A, OGG or FLAC, a microphone take, or a song found by name.</p></div>
         <div class="faq__item"><h3>Do my audio files get uploaded?</h3><p>No. Analysis runs in your browser; only a song search by name goes to Apple's catalogue.</p></div>
-        <div class="faq__item"><h3>Can the notation show quarter tones?</h3><p>Yes. Pitch is tracked in cents and the Arabic system writes the nearest quarter tone.</p></div>
-        <div class="faq__item"><h3>Which notation systems does it write?</h3><p>Western staff, Hindustani and Carnatic sargam, Arabic maqam names, solfège and jianpu.</p></div>
-        <div class="faq__item"><h3>Does it know all 72 melakartas?</h3><p>Yes, with 12 janya scales, 22 Hindustani thaats and ragas, 18 maqamat and 17 Western scales.</p></div>
+        <div class="faq__item"><h3>Which notation systems does it write?</h3><p>Western staff, Hindustani and Carnatic sargam, and solfège.</p></div>
+        <div class="faq__item"><h3>Does it know all 72 melakartas?</h3><p>Yes, with 12 janya scales, 22 Hindustani thaats and ragas and 17 Western scales.</p></div>
       </div>
     </div>
   </section>`;
@@ -638,14 +633,14 @@ const FOOTER = `<footer class="footer closing footer--dark ground-inverse" id="c
           <p class="footer__lede">Audio to notation, in the scale you read.</p>
         </div>
         <div class="span-2 footer__col"><h3>Analysis</h3><ul><li><a href="#analysis">Worked example</a></li><li><a href="#features">Key and chords</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Scales</h3><ul><li><a href="#systems">Six systems</a></li><li><a href="#scales">Sargam and maqam</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Scales</h3><ul><li><a href="#systems">Four systems</a></li><li><a href="#scales">Sargam and solfège</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Transpose</h3><ul><li><a href="#transpose">Any key</a></li><li><a href="#features">Harmonic series</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#questions">Files and privacy</a></li><li><a href="#questions">Quarter tones</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#questions">Files and privacy</a></li><li><a href="#questions">Notation systems</a></li></ul></div>
       </div>
       <div class="footer__legal">
         <span>&copy; 2026 Music Rec &nbsp; <a href="privacy.html">Privacy</a></span>
       </div>
-      <p class="t-small muted mr-credit" style="margin-top: var(--s-4)">The figures on this page are Music Rec's own readings of renderings of public-domain tunes and raga and maqam phrases.</p>
+      <p class="t-small muted mr-credit" style="margin-top: var(--s-4)">The figures on this page are Music Rec's own readings of renderings of public-domain tunes and raga phrases.</p>
     </div>
   </div>
 </footer>`;
@@ -758,7 +753,7 @@ const privacy = `<!doctype html>
         <div class="faq__item"><h3>Your audio stays on your device</h3><p>Files you drop in and phrases you record are decoded and analysed in your browser. Nothing is uploaded and nothing is stored once you close the page.</p></div>
         <div class="faq__item"><h3>One request leaves the page</h3><p>Searching a song by name sends your search words to Apple's iTunes Search API and plays back its 30-second preview. No search, no request.</p></div>
         <div class="faq__item"><h3>No accounts, cookies or analytics</h3><p>Music Rec sets no cookies, keeps no account and runs no analytics or advertising code.</p></div>
-        <div class="faq__item"><h3>The figures on the home page</h3><p>Every key, chord, scale and harmonic shown there is Music Rec's own reading of a rendering of a public-domain tune or a raga or maqam phrase.</p></div>
+        <div class="faq__item"><h3>The figures on the home page</h3><p>Every key, chord, scale and harmonic shown there is Music Rec's own reading of a rendering of a public-domain tune or a raga phrase.</p></div>
         <div class="faq__item"><h3>The Mac app</h3><p>The desktop app serves the same page from your own computer and asks macOS for the microphone only when you record.</p></div>
       </div>
     </div>

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { analyze } from '../../src/audio/analyze';
 import { ANALYSIS_RATE } from '../../src/audio/decode';
 import { biquad } from '../../src/audio/filters';
-import { fitScales, bestPerTradition, scalePitchClasses } from '../../src/theory/scaleFit';
+import { fitScales, bestPerTradition, scalePitchClasses, pentatonicCoverage } from '../../src/theory/scaleFit';
 import { melakarta, melakartaForSemitones, TRADITION_LABEL, type Tradition } from '../../src/theory/scales';
 import { labelNote, labelPitchClass, NOTATION_SYSTEMS, type NotationContext, type NotationSystem } from '../../src/theory/notation';
 import { chordName, romanNumeral, chordFunction, NO_CHORD_ROOT } from '../../src/theory/chords';
@@ -83,7 +83,7 @@ for (const t of index) {
     return { system, tonicPc: k.tonicPc, tonicMidiRef: tonicMidiRef + semis, preferFlats: keyPrefersFlats(k.tonicPc, key.mode), melakarta: mela };
   };
   const systems = NOTATION_SYSTEMS.map((s) => s.id);
-  const pent = per['east-asian'][0]?.coverage ?? 0;
+  const pent = pentatonicCoverage(matches);
   const pentWestern = per.western[0]?.scale.degrees.length === 5 ? 1 : 0;
   const scores = traditionScores(res.features, Math.max(0, pent - 0.15) * (0.6 + 0.4 * pentWestern));
   const f0 = tonicFundamental(res.spectrum, key.tonicPc, res.spectralPeaks);
@@ -102,13 +102,13 @@ for (const t of index) {
     chords: res.chords.filter((c) => c.rootPc !== NO_CHORD_ROOT).map((c) => ({
       start: r2(c.start), end: r2(c.end), name: chordName(c, key.preferFlats), roman: romanNumeral(c, key.tonicPc, key.mode), fn: chordFunction(c, key.tonicPc, key.mode), quality: c.quality, confidence: r3(c.confidence),
     })),
-    melody: res.melody.map((n) => ({ start: r2(n.start), end: r2(n.end), midi: n.midi, cents: Math.round(n.cents), name: midiToName(n.midi, key.preferFlats), labels: Object.fromEntries(systems.map((s) => [s, labelNote(n.midi, n.cents, ctxFor(s)).text])) })),
+    melody: res.melody.map((n) => ({ start: r2(n.start), end: r2(n.end), midi: n.midi, cents: Math.round(n.cents), name: midiToName(n.midi, key.preferFlats), labels: Object.fromEntries(systems.map((s) => [s, labelNote(n.midi, ctxFor(s)).text])) })),
     bass: res.bass.map((n) => ({ start: r2(n.start), end: r2(n.end), midi: n.midi, name: midiToName(n.midi, key.preferFlats) })),
     melodyCurve: { times: Array.from(res.melodyCurve.times).filter((_, i) => i % 4 === 0).map(r2), midi: Array.from(res.melodyCurve.midi).filter((_, i) => i % 4 === 0).map((v) => (Number.isNaN(v) ? null : r2(v))) },
     scales: Object.fromEntries((Object.keys(per) as Tradition[]).map((tr) => [tr, {
       label: TRADITION_LABEL[tr],
       matches: per[tr].map((m) => ({ id: m.scale.id, name: m.scale.name, aliases: m.scale.aliases ?? [], melakarta: m.scale.melakarta ?? null, degrees: m.scale.degrees, score: r3(m.score), coverage: r3(m.coverage),
-        degreeLabels: Object.fromEntries(systems.map((s) => [s, m.scale.degrees.map((c) => labelNote(key.tonicPc + 60 + Math.round(c / 100), c - 100 * Math.round(c / 100), { ...ctxFor(s), melakarta: m.scale.melakarta ? melakarta(m.scale.melakarta) : mela, tonicMidiRef: key.tonicPc + 60 }).text)])) })),
+        degreeLabels: Object.fromEntries(systems.map((s) => [s, m.scale.degrees.map((c) => labelNote(key.tonicPc + 60 + Math.round(c / 100), { ...ctxFor(s), melakarta: m.scale.melakarta ? melakarta(m.scale.melakarta) : mela, tonicMidiRef: key.tonicPc + 60 }).text)])) })),
     }])),
     best: best ? { id: best.scale.id, name: best.scale.name, tradition: best.scale.tradition, coverage: r3(best.coverage) } : null,
     melakarta: mela ? { number: mela.number, name: mela.name, chakra: mela.chakra } : null,
@@ -118,12 +118,12 @@ for (const t of index) {
     spectralPeaks: res.spectralPeaks.slice(0, 10).map((p) => ({ freq: r2(p.freq), name: p.name, cents: formatCents(p.centsOff), energy: r3(p.energy) })),
     pitchClassLabels: Object.fromEntries(systems.map((s) => [s, scalePcs.map((pc) => labelPitchClass(pc, ctxFor(s)))])),
     transpositions: [-5, -3, -2, 0, 2, 3, 5, 7].map((semis) => { const k = transposeKey(key, semis); return { semis, name: k.name, tonicPc: k.tonicPc, firstNotes: res.melody.slice(0, 8).map((n) => midiToName(n.midi + semis, k.preferFlats)) }; }),
-    measures: measures.slice(0, 8).map((m) => ({ index: m.index, start: r2(m.startTime), end: r2(m.endTime), chords: m.chords.map((c) => ({ tick: c.tick, name: chordName(c.seg, key.preferFlats), roman: romanNumeral(c.seg, key.tonicPc, key.mode) })), notes: m.notes.map((n) => ({ tick: n.tick, ticks: n.ticks, midi: n.midi, tiePrev: n.tiePrev, tieNext: n.tieNext, labels: n.midi === null ? null : Object.fromEntries(systems.map((s) => [s, labelNote(n.midi!, n.cents, ctxFor(s)).text])) })) })),
+    measures: measures.slice(0, 8).map((m) => ({ index: m.index, start: r2(m.startTime), end: r2(m.endTime), chords: m.chords.map((c) => ({ tick: c.tick, name: chordName(c.seg, key.preferFlats), roman: romanNumeral(c.seg, key.tonicPc, key.mode) })), notes: m.notes.map((n) => ({ tick: n.tick, ticks: n.ticks, midi: n.midi, tiePrev: n.tiePrev, tieNext: n.tieNext, labels: n.midi === null ? null : Object.fromEntries(systems.map((s) => [s, labelNote(n.midi!, ctxFor(s)).text])) })) })),
     chordMeasures: chordMeasures.length,
     waveform: Array.from(res.waveform).filter((_, i) => i % 5 === 0).map(r3),
   };
   writeFileSync(join(OUT, `${t.slug}.json`), JSON.stringify(out));
-  summary.push({ slug: t.slug, title: t.title, key: key.name, conf: r2(key.confidence), bpm: out.tempo.bpm, best: best?.scale.name, cov: best ? r2(best.coverage) : null, h: per.hindustani[0]?.scale.name, c: per.carnatic[0]?.scale.name, a: per.arabic[0]?.scale.name, chords: out.chords.length, qt: r2(res.features.quarterToneIndex), drone: r2(res.features.droneIndex) });
+  summary.push({ slug: t.slug, title: t.title, key: key.name, conf: r2(key.confidence), bpm: out.tempo.bpm, best: best?.scale.name, cov: best ? r2(best.coverage) : null, h: per.hindustani[0]?.scale.name, c: per.carnatic[0]?.scale.name, chords: out.chords.length, drone: r2(res.features.droneIndex) });
   console.log(JSON.stringify(summary[summary.length - 1]));
 }
 writeFileSync(join(OUT, 'index.json'), JSON.stringify(summary, null, 1));
