@@ -9,9 +9,7 @@
   "cov": 0.96,
   "h": "Bilawal thaat",
   "c": "Dheerasankarabharanam (Mela 29)",
-  "a": "Maqam Ajam",
   "chords": 24,
-  "qt": 0.01,
   "drone": 0.51
  },
  {
@@ -24,9 +22,7 @@
   "cov": 0.96,
   "h": "Bilawal thaat",
   "c": "Dheerasankarabharanam (Mela 29)",
-  "a": "Maqam Ajam",
   "chords": 23,
-  "qt": 0,
   "drone": 0.25
  },
  {
@@ -39,9 +35,7 @@
   "cov": 0.93,
   "h": "Kafi thaat",
   "c": "Varunapriya (Mela 24)",
-  "a": "Maqam Nahawand",
   "chords": 16,
-  "qt": 0.01,
   "drone": 0.57
  },
  {
@@ -54,9 +48,7 @@
   "cov": 0.94,
   "h": "Asavari thaat",
   "c": "Natabhairavi (Mela 20)",
-  "a": "Maqam Nahawand",
   "chords": 43,
-  "qt": 0.01,
   "drone": 0.37
  },
  {
@@ -69,9 +61,7 @@
   "cov": 0.97,
   "h": "Bilawal thaat",
   "c": "Dheerasankarabharanam (Mela 29)",
-  "a": "Maqam Ajam",
   "chords": 17,
-  "qt": 0.01,
   "drone": 0.55
  },
  {
@@ -84,25 +74,8 @@
   "cov": 0.96,
   "h": "Bilawal thaat",
   "c": "Dheerasankarabharanam (Mela 29)",
-  "a": "Maqam Ajam",
   "chords": 6,
-  "qt": 0.01,
   "drone": 0.65
- },
- {
-  "slug": "sakura",
-  "title": "Sakura Sakura",
-  "key": "A minor",
-  "conf": 1,
-  "bpm": 80,
-  "best": "Shanmukhapriya (Mela 56)",
-  "cov": 0.96,
-  "h": "Asavari thaat",
-  "c": "Shanmukhapriya (Mela 56)",
-  "a": "Maqam Nahawand",
-  "chords": 26,
-  "qt": 0,
-  "drone": 0.69
  },
  {
   "slug": "bhupali",
@@ -114,9 +87,7 @@
   "cov": 0.96,
   "h": "Bhupali (raga)",
   "c": "Mohanam (janya)",
-  "a": "Maqam Ajam",
   "chords": 20,
-  "qt": 0.01,
   "drone": 0.92
  },
  {
@@ -129,39 +100,7 @@
   "cov": 0.96,
   "h": "Kalyan thaat (Yaman)",
   "c": "Mechakalyani (Mela 65)",
-  "a": "Maqam Ajam",
   "chords": 23,
-  "qt": 0.01,
   "drone": 0.6
- },
- {
-  "slug": "rast",
-  "title": "Maqam Rast, taqsim",
-  "key": "C major",
-  "conf": 0.87,
-  "bpm": 86,
-  "best": "Maqam Rast",
-  "cov": 0.94,
-  "h": "Bilawal thaat",
-  "c": "Mararanjani (Mela 25)",
-  "a": "Maqam Rast",
-  "chords": 18,
-  "qt": 0.16,
-  "drone": 0.72
- },
- {
-  "slug": "hijaz",
-  "title": "Maqam Hijaz, taqsim",
-  "key": "D major",
-  "conf": 0.88,
-  "bpm": 86,
-  "best": "Phrygian dominant",
-  "cov": 0.9,
-  "h": "Bhairav thaat",
-  "c": "Vakulabharanam (Mela 14)",
-  "a": "Maqam Hijaz",
-  "chords": 22,
-  "qt": 0.02,
-  "drone": 0.82
  }
 ]

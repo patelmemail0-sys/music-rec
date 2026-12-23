@@ -1,0 +1,94 @@
+<!doctype html>
+<!--
+  The social share card (og:image), 1200×630, in the landing's obsidian + sage look.
+  Re-render with the installed Chrome, from the repo root (writes share.jpg beside index.html; the build copies it to dist/):
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --hide-scrollbars --allow-file-access-from-files --force-device-scale-factor=2 --window-size=1200,630 --virtual-time-budget=3000 --screenshot=/tmp/share.png "file://$PWD/scripts/landing/share.html" && sips -s format jpeg -s formatOptions 88 -z 630 1200 /tmp/share.png --out share.jpg
+  Fonts and tokens mirror scripts/landing/build-page.mjs (palette block) and src/styles.css; the bars are the first three of landing/data/ode-to-joy.json.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music Rec share card</title>
+<style>
+@font-face { font-family: "Geist"; src: url("../../public/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("../../public/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Space Grotesk"; src: url("../../public/fonts/SpaceGrotesk-Variable-latin.woff2") format("woff2"); font-weight: 300 700; }
+
+:root {
+  --bg: #0a0a0b; --text: #ededee; --text-2: #b9b9bf; --muted: #9a9aa1; --dim: #5e5e65;
+  --panel: rgba(255, 255, 255, 0.035); --panel-2: rgba(255, 255, 255, 0.06);
+  --line: rgba(255, 255, 255, 0.08); --line-2: rgba(255, 255, 255, 0.14); --hi: rgba(255, 255, 255, 0.09);
+  --accent: #8da37f; --accent-text: #a9bd9c; --accent-tint: rgba(141, 163, 127, 0.14);
+  --font: "Geist", system-ui, sans-serif; --display: "Space Grotesk", "Geist", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* ground: a faint sage glow behind the window, a vignette at the edges */
+.glow { position: absolute; inset: 0; background:
+  radial-gradient(560px 420px at 78% 46%, rgba(141, 163, 127, 0.11), transparent 70%),
+  radial-gradient(900px 700px at 20% 30%, rgba(255, 255, 255, 0.02), transparent 70%); }
+.vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.5)); }
+
+/* the words */
+.copy { position: absolute; left: 64px; top: 64px; width: 540px; height: 502px; padding-bottom: 34px; display: flex; flex-direction: column; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 500 22px/1 var(--display); letter-spacing: -0.02em; color: var(--text); }
+.brand svg { width: 24px; height: 24px; color: var(--accent); }
+.kicker { display: inline-flex; align-items: center; gap: 9px; margin-top: auto; font-size: 15px; line-height: 1; color: var(--muted); }
+.kicker i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(141, 163, 127, 0.18); }
+h1 { margin: 18px 0 0; font: 500 76px/0.98 var(--display); letter-spacing: -0.045em; color: var(--text); text-wrap: balance; }
+.lead { margin: 24px 0 0; max-width: 29ch; font-size: 20px; line-height: 1.4; color: var(--muted); }
+
+/* the window: an analysis of Ode to Joy, three bars on the grid */
+.win { position: absolute; left: 648px; top: 50%; transform: translateY(-50%); width: 488px; border-radius: 20px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.028)); border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 0 var(--hi), 0 40px 90px -40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.bar { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
+.dots { display: inline-flex; gap: 6px; margin-right: 6px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
+.crumb { color: var(--muted); } .crumb b { font-weight: 500; color: var(--text); }
+.sp { flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); font-size: 12.5px; font-weight: 500; color: var(--text-2); white-space: nowrap; box-shadow: inset 0 1px 0 var(--hi); font-variant-numeric: tabular-nums; }
+.chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.chip.on { background: var(--accent-tint); border-color: rgba(141, 163, 127, 0.42); color: var(--accent-text); }
+.sys { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.sheet { position: relative; display: grid; gap: 12px; padding: 14px 16px 18px; }
+.m { display: grid; grid-template-columns: 18px minmax(0, 1fr); grid-template-rows: 18px 32px; column-gap: 10px; }
+.m .no { grid-row: 1 / 3; align-self: end; font: 12px/16px var(--mono); color: var(--dim); }
+.m .ch { position: relative; height: 18px; }
+.m .ch span { position: absolute; top: 0; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--text); white-space: nowrap; }
+.m .ch small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 3px; }
+.g { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 0 2px; height: 32px; border-radius: 4px;
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px calc(100% / 4)); }
+.n { display: flex; align-items: center; justify-content: center; height: 30px; margin-top: 1px; border-radius: 6px; background: var(--accent-tint); color: var(--accent-text); font-size: 13px; line-height: 16px; font-weight: 500; box-shadow: inset 0 0 0 1px rgba(141, 163, 127, 0.18); }
+.play { position: absolute; top: 14px; bottom: 18px; left: 236px; width: 2px; border-radius: 1px; background: var(--accent); box-shadow: 0 0 0 1px var(--bg), 0 0 14px rgba(141, 163, 127, 0.55); }
+.foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+.foot div { display: grid; gap: 3px; } .foot dt { font-size: 12px; color: var(--muted); } .foot dd { margin: 0; font-size: 13px; font-weight: 500; color: var(--text); }
+.foot dd small { font-weight: 400; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="vignette"></div>
+
+<div class="copy">
+  <div class="brand"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="2.5" width="20" height="5.5" rx="2.75"/><rect x="2" y="9.25" width="14" height="5.5" rx="2.75"/><rect x="2" y="16" width="8" height="5.5" rx="2.75"/></svg>Music Rec</div>
+  <p class="kicker"><i></i>Analysis runs in your browser</p>
+  <h1>Music notation<br>from any<br>recording</h1>
+  <p class="lead">Key, chords and melody from any audio, written as staff notation and relabelled in four systems.</p>
+</div>
+
+<div class="win">
+  <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">Recordings / <b>Ode to Joy</b></span><span class="sp"></span><span class="chip on"><i></i>D major</span><span class="chip">100 BPM</span></div>
+  <div class="sys"><span class="chip on">Western</span><span class="chip">Sargam</span><span class="chip">Carnatic</span><span class="chip">Solfège</span></div>
+  <div class="sheet">
+    <div class="m"><span class="no">1</span><div class="ch"><span style="left:0">D<small>I</small></span><span style="left:56.25%">Dsus4<small>Isus4</small></span></div><div class="g"><span class="n" style="grid-column:1 / span 8">F♯</span><span class="n" style="grid-column:9 / span 4">G</span><span class="n" style="grid-column:13 / span 4">A</span></div></div>
+    <div class="m"><span class="no">2</span><div class="ch"><span style="left:0">A<small>V</small></span><span style="left:25%">A7<small>V7</small></span><span style="left:56.25%">F♯m<small>iii</small></span></div><div class="g"><span class="n" style="grid-column:1 / span 4">A</span><span class="n" style="grid-column:5 / span 4">G</span><span class="n" style="grid-column:9 / span 4">F♯</span><span class="n" style="grid-column:13 / span 4">E</span></div></div>
+    <div class="m"><span class="no">3</span><div class="ch"><span style="left:0">D<small>I</small></span><span style="left:50%">Dsus2<small>Isus2</small></span></div><div class="g"><span class="n" style="grid-column:1 / span 8">D</span><span class="n" style="grid-column:9 / span 4">E</span><span class="n" style="grid-column:13 / span 4">F♯</span></div></div>
+    <span class="play" aria-hidden="true"></span>
+  </div>
+  <dl class="foot"><div><dt>Key</dt><dd>D major <small>0.90</small></dd></div><div><dt>Scale</dt><dd>Major (Ionian)</dd></div><div><dt>Tempo</dt><dd>100 BPM <small>32 beats</small></dd></div></dl>
+</div>
+</body>
+</html>

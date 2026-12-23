@@ -1,24 +1,45 @@
 import type { KeyEstimate, Mode } from '../theory/key';
+import { relativeKey, keyName } from '../theory/key';
 import type { TempoResult } from '../audio/tempo';
 import type { TraditionFeatures, TraditionScores } from '../audio/features';
 import { formatCents } from '../theory/pitch';
 
-/** The printed part's header: title left, the facts a player reads first on the right. */
-export function SheetHeader({ title, subtitle, keyEst, detected, tempo, tuningOffsetCents, a4Hz, duration }: {
-  title: string; subtitle?: string; keyEst: KeyEstimate; detected: boolean; tempo: TempoResult; tuningOffsetCents: number; a4Hz: number; duration: number;
-}) {
+export function KeyCard({ keys, tonicPc, mode, onPick }: { keys: KeyEstimate[]; tonicPc: number; mode: Mode; onPick: (k: KeyEstimate) => void }) {
+  const current = keys.find((k) => k.tonicPc === tonicPc && k.mode === mode) ?? keys[0];
+  const rel = relativeKey(current);
+  const isDetected = current === keys[0];
+  return (
+    <div className="card">
+      <div className="card-head"><h3>Key</h3>{!isDetected && <span className="chip warm">set by you</span>}</div>
+      <div className="key-display" aria-live="polite"><span className="swap" key={current.name}>{current.name}</span></div>
+      <div className="conf">
+        <span>confidence</span>
+        <div className="conf-bar"><div className="conf-fill" style={{ transform: `scaleX(${Math.max(0.02, keys[0].confidence)})` }} /></div>
+        <span className="mono">{Math.round(keys[0].confidence * 100)}%</span>
+      </div>
+      <div className="hint" style={{ marginTop: 8 }}>Relative: {keyName(rel.tonicPc, rel.mode)} · profile correlation {current.correlation.toFixed(2)}</div>
+      <div className="alt-keys" role="group" aria-label="Alternative keys">
+        {keys.slice(0, 6).map((k) => (
+          <button key={k.name} className={`btn sm ${k.tonicPc === tonicPc && k.mode === mode ? 'active' : ''}`} onClick={() => onPick(k)} title={`correlation ${k.correlation.toFixed(2)}`} aria-pressed={k.tonicPc === tonicPc && k.mode === mode}>
+            {k.name}
+          </button>
+        ))}
+      </div>
+      <div className="hint" style={{ marginTop: 10 }}>Pick another key to change the tonic (Sa / Do) used by every notation.</div>
+    </div>
+  );
+}
+
+export function TempoCard({ tempo, tuningOffsetCents, a4Hz, duration, rmsDb }: { tempo: TempoResult; tuningOffsetCents: number; a4Hz: number; duration: number; rmsDb: number }) {
   const mm = Math.floor(duration / 60), ss = Math.round(duration % 60).toString().padStart(2, '0');
   return (
-    <div className="sheet-head">
-      <div>
-        <h2>{title}</h2>
-        {subtitle && <div className="sub">{subtitle}</div>}
-      </div>
-      <div className="facts">
-        <span><b>{keyEst.name}</b>{detected ? ` · ${Math.round(keyEst.confidence * 100)}%` : ' · set by hand'}</span>
-        <span><b>{Math.round(tempo.bpm)}</b> BPM</span>
-        <span>A4 <b>{a4Hz.toFixed(a4Hz % 1 ? 1 : 0)} Hz</b>{Math.abs(tuningOffsetCents) >= 1 ? ` (${formatCents(tuningOffsetCents)})` : ''}</span>
-        <span><b>{mm}:{ss}</b></span>
+    <div className="card">
+      <div className="card-head"><h3>Tempo and tuning</h3></div>
+      <div className="stats">
+        <div className="stat"><span className="v">{Math.round(tempo.bpm)}<small>BPM</small></span><span className="l">tempo · confidence {Math.round(tempo.confidence * 100)}%</span></div>
+        <div className="stat"><span className="v">{a4Hz.toFixed(1)}<small>Hz</small></span><span className="l">A4 · {formatCents(tuningOffsetCents)} from 440</span></div>
+        <div className="stat"><span className="v">{mm}:{ss}</span><span className="l">analyzed length</span></div>
+        <div className="stat"><span className="v">{rmsDb.toFixed(0)}<small>dB</small></span><span className="l">RMS level</span></div>
       </div>
     </div>
   );
@@ -26,38 +47,36 @@ export function SheetHeader({ title, subtitle, keyEst, detected, tempo, tuningOf
 
 export function FrameworkCard({ scores, features }: { scores: TraditionScores; features: TraditionFeatures }) {
   const rows: Array<[string, number, string]> = [
-    ['Western, harmonic', scores.western, 'chord changes, triadic harmony'],
-    ['Indian classical', scores.indian, 'drone, glides (meend, gamaka), static harmony'],
-    ['Arabic, maqam', scores.arabic, 'quarter-tone (neutral) intervals'],
-    ['East Asian pentatonic', scores.eastAsian, 'five-note pitch sets'],
+    ['Western / harmonic', scores.western, 'chord changes, triadic harmony'],
+    ['Indian classical', scores.indian, 'drone, glides (meend / gamaka), static harmony'],
   ];
   const top = rows.reduce((a, b) => (b[1] > a[1] ? b : a));
   return (
-    <div className="stack">
-      <p>Sounds most like <strong>{top[0]}</strong> <span className="muted">({top[2]})</span>. A heuristic reading of the audio's surface, not a verdict on the music.</p>
+    <div className="card">
+      <div className="card-head"><h3>Musical framework</h3><span className="chip quiet">heuristic</span></div>
+      <div style={{ marginBottom: 12 }}>Sounds most like <strong>{top[0]}</strong> <span className="muted">· {top[2]}</span></div>
       <div className="bars">
         {rows.map(([name, v]) => (
           <div className={`bar-row ${name === top[0] ? 'accent' : ''}`} key={name}>
             <span>{name}</span>
-            <div className="track"><div style={{ width: `${Math.round(v * 100)}%` }} /></div>
-            <span className="v">{Math.round(v * 100)}%</span>
+            <div className="track"><div className="fill" style={{ transform: `scaleX(${Math.max(0.01, v)})` }} /></div>
+            <span className="mono">{Math.round(v * 100)}%</span>
           </div>
         ))}
       </div>
-      <p className="note">
-        Quarter-tone energy {Math.round(features.quarterToneIndex * 100)}% · quarter-tone melody notes {Math.round(features.melodyQuarterToneFraction * 100)}% · glide index {Math.round(features.glideIndex * 100)}% · {features.chordChangeRate.toFixed(0)} chord changes a minute · drone {Math.round(features.droneIndex * 100)}%
-      </p>
+      <div className="hint" style={{ marginTop: 12 }}>
+        glide index {Math.round(features.glideIndex * 100)}% · {features.chordChangeRate.toFixed(0)} chord changes/min · drone {Math.round(features.droneIndex * 100)}%
+      </div>
     </div>
   );
 }
 
-export function ProgressBar({ progress, stage }: { progress: number; stage: string }) {
+export function ProgressBar({ progress, stage }: { progress?: number; stage: string }) {
+  const indeterminate = progress === undefined;
   return (
-    <div className="progress" aria-live="polite">
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>{stage}</span><span className="muted">{Math.round(progress * 100)}%</span></div>
-      <div className="bar"><div style={{ width: `${Math.round(progress * 100)}%` }} /></div>
+    <div className={`panel progress ${indeterminate ? 'indeterminate' : ''}`} aria-live="polite" role="status">
+      <div className="progress-row"><span>{stage}</span>{!indeterminate && <span className="mono">{Math.round(progress * 100)}%</span>}</div>
+      <div className="progress-bar"><div className="progress-fill" style={indeterminate ? undefined : { transform: `scaleX(${Math.max(0.01, progress)})` }} /></div>
     </div>
   );
 }
-
-export type { Mode };

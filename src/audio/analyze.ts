@@ -156,12 +156,8 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
   const spectrum = { binHz, avgLog };
   const spectralPeaks = topSpectralPeaks(spectrum, 14, 40, 4200, keys[0].preferFlats);
 
-  let c24sum = 0, odd = 0;
-  for (let b = 0; b < 24; b++) { c24sum += chroma.chroma24[b]; if (b % 2) odd += chroma.chroma24[b]; }
   let voiced = 0;
   for (let i = 0; i < melodyTrack.midi.length; i++) if (!Number.isNaN(melodyTrack.midi[i])) voiced++;
-  let melDur = 0, melQuarter = 0;
-  for (const n of melody) { const d = n.end - n.start; melDur += d; if (Math.abs(n.cents) >= 30) melQuarter += d; }
 
   const result: AnalysisResult = {
     duration,
@@ -180,12 +176,10 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
     spectrum,
     spectralPeaks,
     features: {
-      quarterToneIndex: c24sum > 0 ? odd / c24sum : 0,
       glideIndex: glideIndex(melodyTrack),
       chordChangeRate,
       triadicity,
       droneIndex: bassVoiced ? bassTonic / bassVoiced : 0,
-      melodyQuarterToneFraction: melDur > 0 ? melQuarter / melDur : 0,
       voicedFraction: melodyTrack.midi.length ? voiced / melodyTrack.midi.length : 0,
     },
     waveform: waveformPeaks(samples, 1200),

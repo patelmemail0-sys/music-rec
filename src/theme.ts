@@ -1,30 +1,30 @@
-/** The modulator-chart world, printed dark, for canvas and SVG drawing (CSS holds the same values as custom properties). */
+/** Colours for canvases and SVGs, matched to the CSS tokens in styles.css (obsidian ground, one sage accent, ochre only for "transposed"). */
+const chordHue = (pc: number) => (100 + pc * 30) % 360;
+
 export const T = {
-  ink: '#f1f2f4',
-  ink2: '#b4bac4',
-  ink3: '#8a919c',
-  ground: '#15181d',
-  shell: '#1d2127',
-  shell2: '#262b33',
-  sheet: '#1f242b',
-  sheet2: '#2a3038',
-  line: 'rgba(241, 242, 244, 0.16)',
-  line2: 'rgba(241, 242, 244, 0.3)',
-  lineSoft: 'rgba(241, 242, 244, 0.08)',
-  /** Fills: white text on them clears 4.5:1. */
-  red: '#cf4028',
-  blue: '#2f6fd0',
-  /** The same two inks as text on the dark surfaces. */
-  redText: '#f0714f',
-  blueText: '#7fb0f5',
-  redTint: '#4a2a26',
-  blueTint: '#243a5c',
-  onColour: '#ffffff',
-  /** The staff and keyboard are printed on paper, whatever the desk colour. */
-  paper: '#fbfaf7',
-  paperInk: '#1a1a1a',
-  keyBlack: '#111317',
-  font: '"Libre Franklin", "Noto Music", system-ui, sans-serif',
-  display: '"Besley", Georgia, "Times New Roman", serif',
-  /** One ink per chord root (C … B), dark enough that light text stays legible on each. */
+  ink: '#ededee',
+  ink2: '#b9b9bf',
+  muted: '#8a8a91',
+  dim: '#5e5e65',
+  bg: '#0a0a0b',
+  surface: '#141416',
+  surface2: '#1c1c1f',
+  card: '#121214',
+  line: 'rgba(255, 255, 255, 0.10)',
+  lineSoft: 'rgba(255, 255, 255, 0.05)',
+  sage: '#8da37f',
+  sageText: '#a9bd9c',
+  ochre: '#d9a054',
+  water: '#7a9cc4',
+  rose: '#d47a6a',
+  /** Ink on a sage or ochre fill. */
+  onColour: '#0d120b',
+  keyWhite: '#e9e7e2',
+  keyWhiteInk: '#2a2a2c',
+  keyBlack: '#141416',
+  font: '"Geist", system-ui, sans-serif',
+  display: '"Space Grotesk", "Geist", system-ui, sans-serif',
+  /** Twelve pitch-class tones at one lightness, dark enough for light labels. */
+  chords: Array.from({ length: 12 }, (_, pc) => `hsl(${chordHue(pc)} 22% 30%)`),
+  chordsActive: Array.from({ length: 12 }, (_, pc) => `hsl(${chordHue(pc)} 30% 42%)`),
 } as const;

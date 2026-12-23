@@ -8,10 +8,8 @@ Music Rec listens to a piece of music and writes it down. It takes an **MP3 / WA
 | Solfège (movable Do) | Do Re Mi… relative to the tonic, with chromatic syllables |
 | Hindustani sargam | S r R g G m M P d D n N (Bhatkhande): komal in lowercase, tivra Ma as M, octave dots |
 | Carnatic sargam | 16 swarasthanas (R1/R2/R3, G1/G2/G3 …) labelled by the best-matching melakarta |
-| Arabic / maqam | Quarter-tone note names (E𝄳 = E half-flat, Sikah; B𝄳 = Awj …) and maqam identification |
-| Jianpu 简谱 | Numbered notation 1–7 with octave dots |
 
-The pitches never change between systems; only the vocabulary and the frame of reference (Sa / Do / 1 / Rast) do. A song in C major is therefore shown at once as *Major (Ionian)*, *Bilawal thaat*, *Dheerasankarabharanam (Mela 29)*, *Maqam Ajam* and *Gong mode*, and a Hindi song is analysed the same way and can be read as Western staff.
+The pitches never change between systems; only the vocabulary and the frame of reference (Sa / Do) do. A song in C major is therefore shown at once as *Major (Ionian)*, *Bilawal thaat* and *Dheerasankarabharanam (Mela 29)*, and a Hindi song is analysed the same way and can be read as Western staff.
 
 Everything runs in the browser. Nothing is uploaded anywhere.
 
@@ -20,8 +18,8 @@ Everything runs in the browser. Nothing is uploaded anywhere.
 - **Three inputs**: drag-and-drop upload, live recording with a real-time tuner readout, or search the iTunes catalog and analyse the 30-second preview.
 - **Key** (Krumhansl–Kessler profile correlation) with confidence and clickable alternatives; the chosen key sets the tonic for every relative notation.
 - **Tempo and tuning**: BPM from a spectral-flux onset envelope; tuning offset from A440 estimated from spectral peaks and used to correct all pitch bins.
-- **Original scale, named in every tradition**: a quarter-tone (24-bin) chroma histogram is fitted against ~170 scales — Western modes and pentatonics, the 10 Hindustani thaats plus common ragas, all 72 Carnatic melakartas (generated) plus janya ragas, 18 Arabic maqamat with neutral intervals, and Chinese/Japanese pentatonic modes.
-- **Musical-framework guess**: a heuristic that uses quarter-tone energy, drone, pitch glides and harmonic rhythm to say whether the audio behaves like Western, Indian classical, Arabic or East-Asian music.
+- **Original scale, named in every tradition**: a quarter-tone (24-bin) chroma histogram is fitted against 123 scales — Western modes and pentatonics, the 10 Hindustani thaats plus common ragas, and all 72 Carnatic melakartas (generated) plus janya ragas.
+- **Musical-framework guess**: a heuristic that uses drone, pitch glides and harmonic rhythm to say whether the audio behaves like Western or Indian classical music.
 - **Key & best-fitting harmonics**: the overtone series of the tonic measured against the averaged spectrum (which partials the recording actually emphasises, and how far natural harmonics 7, 11, 13 sit from piano keys), the strongest spectral peaks, and the share of time spent on tonic / dominant / subdominant functions.
 - **Notation** for the melody (predominant pitch, usually the lead vocal), the bass line, or chords only; 4/4 grid with 16th-note quantization, paginated.
 - **Chord timeline** with roman numerals, synced to playback; click to seek.
@@ -84,7 +82,7 @@ All DSP lives in `src/audio/` and runs in a Web Worker (`src/workers/analysis.wo
 2. **Tuning & chroma** — the circular mean of peak deviations gives the tuning offset; peaks are then binned into 24 quarter-tone chroma bins (global and per frame).
 3. **Key** — correlation of the 12-bin chroma with Krumhansl–Kessler major/minor profiles.
 4. **Chords** — the per-frame chromagram is smoothed (~0.4 s) and matched against major, minor, diminished, augmented, 7th and sus templates by cosine similarity, then segmented and cleaned.
-5. **Melody** — harmonic-summation salience over the stored peaks for each candidate fundamental, decoded with a Viterbi pass that includes an explicit unvoiced state (a compact take on the MELODIA idea). Frames become note events with a median pitch and a cents deviation, which is what makes quarter-tone labelling possible.
+5. **Melody** — harmonic-summation salience over the stored peaks for each candidate fundamental, decoded with a Viterbi pass that includes an explicit unvoiced state (a compact take on the MELODIA idea). Frames become note events with a median pitch and a cents deviation.
 6. **Bass** — YIN (FFT-accelerated) on a low-passed copy of the signal.
 7. **Tempo** — autocorrelation of the detrended onset envelope with a log-normal tempo prior; the beat phase is the grid that captures the most onset energy.
 8. **Scale fit** (`src/theory/scaleFit.ts`) — every scale × tonic is scored by in-scale minus out-of-scale chroma energy, with a tonic/fifth bonus and a penalty for scale degrees that never sound. The top matches per tradition are shown; the tonic is fixed to the detected (or chosen) key so all systems agree on Sa.

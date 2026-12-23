@@ -1,4 +1,4 @@
-// Synthesizes short renderings of public-domain tunes and raga/maqam phrases as 16-bit WAV files,
+// Synthesizes short renderings of public-domain tunes and raga phrases as 16-bit WAV files,
 // so the landing page's analysis data comes from the app's own analyzer run on real music.
 //   node scripts/landing/gen-tracks.mjs            -> landing/tracks/*.wav + landing/tracks/index.json
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -120,17 +120,10 @@ const TRACKS = [
   { slug: 'jingle-bells', title: 'Jingle Bells', by: 'Pierpont', kind: 'song', bpm: 120,
     melody: 'E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4 | F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | E4 D4 D4 E4 | D4:2 G4:2',
     chords: 'C:4 | C:4 | C:4 | C:4 | F:4 | C:4 | G7:4 | G7:2 C:2' },
-  { slug: 'sakura', title: 'Sakura Sakura', by: 'traditional', kind: 'song', bpm: 80,
-    melody: 'A4 A4 B4:2 | A4 A4 B4:2 | A4 B4 C5 B4 | A4:1 B4:0.5 A4:0.5 F4:2 | E4 C4 E4 F4 | E4 E4:0.5 C4:0.5 B3:2 | A4 B4 C5 B4 | A4:1 B4:0.5 A4:0.5 F4:2 | E4 C4 E4 F4 | E4 E4:0.5 C4:0.5 B3:2 | A4 A4 B4:2 | A4 A4 B4:2',
-    chords: 'Am:4 | Am:4 | Am:4 | F:4 | Am:4 | Am:4 | Am:4 | F:4 | Am:4 | Am:4 | Am:4 | Am:4' },
   { slug: 'bhupali', title: 'Raga Bhupali, alap', by: 'phrase on D', kind: 'phrase', tonic: 'D4', holdEvery: 5, glides: [7, 15],
     cents: [0, 200, 400, 700, 900, 700, 400, 200, 0, -300, 0, 200, 400, 200, 0, 700, 900, 1200, 900, 700, 400, 200, 0, 0] },
   { slug: 'yaman', title: 'Raga Yaman, alap', by: 'phrase on C', kind: 'phrase', tonic: 'C4', holdEvery: 6, glides: [3, 11],
     cents: [-100, 200, 400, 200, 400, 600, 700, 600, 400, 200, -100, 200, 0, 400, 600, 900, 1100, 1200, 1100, 900, 700, 600, 400, 200, 0] },
-  { slug: 'rast', title: 'Maqam Rast, taqsim', by: 'phrase on C', kind: 'phrase', tonic: 'C4', holdEvery: 7, glides: [9],
-    cents: [0, 200, 350, 500, 700, 900, 1050, 1200, 1050, 900, 700, 500, 350, 200, 0, 350, 500, 700, 350, 200, 0] },
-  { slug: 'hijaz', title: 'Maqam Hijaz, taqsim', by: 'phrase on D', kind: 'phrase', tonic: 'D4', holdEvery: 6, glides: [4, 12],
-    cents: [0, 100, 400, 500, 700, 800, 1000, 800, 700, 500, 400, 100, 0, 400, 500, 700, 500, 400, 100, 0, -200, 0] },
 ];
 
 const index = [];

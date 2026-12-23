@@ -10,7 +10,7 @@ web
 
 Confirmed (init, 2026-12-23): three primary audiences, in this order.
 
-1. Learners across traditions: students of Hindustani, Carnatic, Arabic and Western music who want a recording written out in the notation they read (sargam, maqam names, solfège, jianpu or staff).
+1. Learners across traditions: students of Hindustani, Carnatic and Western music who want a recording written out in the notation they read (sargam, solfège or staff).
 2. Working musicians: singers and players who need a song's key, chords and a quick transposition before a rehearsal or a gig.
 3. Curious listeners: hobbyists with no notation background who want to see what a song is made of.
 
@@ -20,11 +20,11 @@ Situation: mostly at a desk in the Mac desktop app (confirmed as the main surfac
 
 ## Product Purpose
 
-Music Rec listens to a recording and writes it down. It finds the key, tempo, tuning, chords, melody, bass line and harmonics, names the scale in every tradition that has a name for it, and shows the same music as Western staff, solfège, Hindustani or Carnatic sargam, Arabic maqam names or jianpu. A slider transposes everything together. Success is a user reading a tune in their own notation and trusting the key and chords enough to play from them.
+Music Rec listens to a recording and writes it down. It finds the key, tempo, tuning, chords, melody, bass line and harmonics, names the scale in every tradition that has a name for it, and shows the same music as Western staff, solfège, or Hindustani or Carnatic sargam. A slider transposes everything together. Success is a user reading a tune in their own notation and trusting the key and chords enough to play from them.
 
 ## Positioning
 
-The pitches never change between systems; only the vocabulary and the frame of reference do. One analysis is shown at once as Major (Ionian), Bilawal thaat, Dheerasankarabharanam (Mela 29), Maqam Ajam and Gong mode. Quarter-tone (24-bin) chroma lets it name maqamat that 12-tone tools cannot. Everything runs on the user's device; nothing is uploaded.
+The pitches never change between systems; only the vocabulary and the frame of reference do. One analysis is shown at once as Major (Ionian), Bilawal thaat and Dheerasankarabharanam (Mela 29). Everything runs on the user's device; nothing is uploaded.
 
 ## Operating Context
 
@@ -35,9 +35,9 @@ The pitches never change between systems; only the vocabulary and the frame of r
 
 ## Capabilities and Constraints
 
-Confirmed functionality: key (Krumhansl–Kessler) with confidence and alternatives; tempo and tuning; chord timeline with roman numerals; melody and bass transcription on a 4/4, 16th-note grid; ~170 scales across Western, Hindustani, Carnatic (all 72 melakartas), Arabic (18 maqamat) and East Asian pentatonics; a heuristic "musical framework" score; harmonic series against the measured spectrum; VexFlow staff and letter-grid views; a −12…+12 transposition with keyboard, circle of fifths, voice ranges and a built-in synth for playback.
+Confirmed functionality: key (Krumhansl–Kessler) with confidence and alternatives; tempo and tuning; chord timeline with roman numerals; melody and bass transcription on a 4/4, 16th-note grid; 123 scales across Western, Hindustani and Carnatic (all 72 melakartas); a heuristic "musical framework" score; harmonic series against the measured spectrum; VexFlow staff and letter-grid views; a −12…+12 transposition with keyboard, circle of fifths, voice ranges and a built-in synth for playback.
 
-Constraints: transcription of a full mix is approximate; voices and instruments are not separated; no accounts, no server, no uploads. Terminology: Sa / Do / 1 / Rast are the same tonic; komal/tivra, swarasthanas, maqam names follow the standard conventions in the README.
+Constraints: transcription of a full mix is approximate; voices and instruments are not separated; no accounts, no server, no uploads. Terminology: Sa and Do are the same tonic; komal/tivra and swarasthanas follow the standard conventions in the README.
 
 Confirmed for the redesign (init): advanced parts (harmonics, framework heuristics and similar detail) may move behind tabs or disclosure to simplify the first view; nothing is removed. Both surfaces, the analysis window and the landing page, are in scope.
 
@@ -48,13 +48,13 @@ Confirmed priorities (new-work questions, 2026-12-23):
 
 ## Brand Commitments
 
-Name: Music Rec. The current look (stone ground, sage accent, Geist) is to be replaced on both surfaces; it is evidence, not a commitment. The note-glyph mark in the app header is not confirmed as binding (open).
+Name: Music Rec. Look (chosen 2026-12-22): obsidian glass, a single dark theme, one sage accent (#8da37f) with warm ochre reserved for the transposed state, Space Grotesk for display type over Geist and Geist Mono. Both surfaces share it. The three-bar mark is kept as the favicon; the note-glyph mark in the app header is not confirmed as binding (open).
 
 ## Evidence on Hand
 
-- `landing/data/*.json`: Music Rec's own readings of synthesized renderings of public-domain tunes (Ode to Joy, Greensleeves, Canon in D, Auld Lang Syne, Jingle Bells, God Rest Ye, Sakura) and raga and maqam phrases (Yaman, Bhupali, Rast, Hijaz). Any figure shown is the analyzer's reading of a synthesized rendering, and the page must say so.
+- `landing/data/*.json`: Music Rec's own readings of synthesized renderings of public-domain tunes (Ode to Joy, Greensleeves, Canon in D, Auld Lang Syne, Jingle Bells, God Rest Ye) and raga phrases (Yaman, Bhupali). Any figure shown is the analyzer's reading of a synthesized rendering, and the page must say so.
 - No users, testimonials, press or benchmarks yet; none may be invented.
-- Fonts: Geist and Geist Mono are self-hosted today (SIL OFL); the redesign may replace them.
+- Fonts: Geist, Geist Mono and Space Grotesk are self-hosted (all SIL OFL, licences in public/fonts).
 
 ## Product Principles
 
