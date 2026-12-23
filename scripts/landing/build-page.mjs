@@ -556,11 +556,14 @@ ${NAMES.map(([sys, name, what]) => `        <li><span class="rows__name"><b clas
     </div>
   </section>`;
 
+/** The first notes of a recording as one system writes them, e.g. "Mi Fa Sol": the tiles the tab shows. */
+const opening = (d, sys, n = 3) => d.melody.slice(0, n).map((note) => esc(note.labels[sys])).join('&nbsp;');   // one unbreakable run
+const COUNT = { 5: 'five', 6: 'six', 7: 'seven' };
 const TABS = [
-  { id: 1, label: 'Read sargam', d: bhup, sys: 'hindustani', title: 'Sargam', text: `Raga Bhupali on D reads S R G P D, five notes with Sa on D. Music Rec heard ${esc(bhup.keys[0].name)} and matched ${esc(bhup.scales.hindustani.matches[0].name)} at ${pct(bhup.scales.hindustani.matches[0].coverage)}.`, link: ['#features', 'See the scale matches'] },
+  { id: 1, label: 'Read sargam', d: bhup, sys: 'hindustani', title: 'Sargam', text: `Raga Bhupali on ${esc(bhup.pitchClassLabels.western[tonicIndex(bhup)])} reads ${bhup.pitchClassLabels.hindustani.map(esc).join('&nbsp;')}, ${COUNT[bhup.pitchClassLabels.hindustani.length] ?? bhup.pitchClassLabels.hindustani.length} notes with Sa on ${esc(bhup.pitchClassLabels.western[tonicIndex(bhup)])}. Music Rec heard ${esc(bhup.keys[0].name)} and matched ${esc(bhup.scales.hindustani.matches[0].name)} at ${pct(bhup.scales.hindustani.matches[0].coverage)}.`, link: ['#features', 'See the scale matches'] },
   { id: 2, label: 'Read maqam', d: rast, sys: 'arabic', title: 'Maqam', text: `Maqam Rast on C has a third between E and E♭. The pitch tracker put it ${Math.abs(rast.melody[2].cents)} cents under E and the Arabic system writes it E half-flat.`, link: ['#questions', 'How quarter tones are read'] },
-  { id: 3, label: 'Read solfège', d: ode, sys: 'solfege', title: 'Solfège', text: `Movable Do: Do sits on the tonic, so Ode to Joy in D major opens Mi Fa Sol. Transpose it and the syllables stay the same.`, link: ['#transpose', 'See transposition'] },
-  { id: 4, label: 'Read jianpu', d: sak, sys: 'jianpu', title: 'Jianpu', text: `Numbers 1 to 7 from the tonic with dots for the octave. Sakura in ${esc(sak.keys[0].name)} runs 6 6 7, its scale matched as ${esc(sak.scales['east-asian'].matches[0].name)}.`, link: ['#analysis', 'See the analysis window'] },
+  { id: 3, label: 'Read solfège', d: ode, sys: 'solfege', title: 'Solfège', text: `Movable Do: Do sits on the tonic, so Ode to Joy in ${esc(ode.keys[0].name)} opens ${opening(ode, 'solfege')}. Transpose it and the syllables stay the same.`, link: ['#transpose', 'See transposition'] },
+  { id: 4, label: 'Read jianpu', d: sak, sys: 'jianpu', title: 'Jianpu', text: `Numbers 1 to 7 from the tonic with dots for the octave. Sakura in ${esc(sak.keys[0].name)} runs ${opening(sak, 'jianpu')}, its scale matched as ${esc(sak.scales['east-asian'].matches[0].name)}.`, link: ['#analysis', 'See the analysis window'] },
 ];
 const SCALES = `  <section class="section" id="scales" aria-labelledby="scales-h">
     <div class="wrap grid grid--top">

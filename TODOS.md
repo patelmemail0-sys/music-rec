@@ -4,11 +4,11 @@
 
 ### Derive the worked-example copy from the landing data
 
-**What:** Generate the hardcoded phrases in `scripts/landing/build-page.mjs` from `landing/data/*.json` or assert them at build time.
+**What:** Generate the remaining hardcoded phrases in `scripts/landing/build-page.mjs` from `landing/data/*.json` or assert them at build time.
 
-**Why:** Line 561 says Sakura "runs 6 6 7" while `sakura.json`'s Jianpu labels start `1 2 1`, rendered as tiles on the same screen. Other phrases (BPM, chord names, note runs, recording count) match the data today but nothing checks them, and `landing/tracks/` is gitignored, so a clone cannot re-run the analyzer to re-verify.
+**Why:** The notation-tab sentences used to hardcode their note runs and one of them ("Sakura runs 6 6 7") contradicted the tiles beside it; those now derive from the melody data (fixed 2026-12-23). Other phrases (the hero's BPM and key, the recording count, the Maqam Rast quarter-tone sentence, chord names in the FAQ) still match the data by hand, nothing checks them, and `landing/tracks/` is gitignored, so a clone cannot re-run the analyzer to re-verify.
 
-**Context:** Found by the pre-landing adversarial review (noted). Start with `sak.melody.slice(0, 3).map((n) => n.labels.jianpu).join(' ')` for line 561, then derive or assert the rest (lines 43, 487, 507, 558–560).
+**Context:** Found by the pre-landing adversarial review. The `opening(d, sys)` helper beside `TABS` shows the pattern; apply it, or a build-time assertion, to the phrases that still carry numbers or note names by hand (search the file for `BPM`, `eleven`, `V7`, `half-flat`).
 
 **Effort:** S
 **Priority:** P3
