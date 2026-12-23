@@ -57,7 +57,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 html { background: var(--bg); }
-body { min-height: 100dvh; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+body { min-height: 100dvh; background: var(--bg); color: var(--text); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 500; }
@@ -101,8 +101,6 @@ strong { font-weight: 500; color: var(--text); }
 .brand .mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: var(--accent-text); background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03)); border: 1px solid var(--line-2); box-shadow: var(--shadow-float); }
 .brand .name { font: 500 1.05rem/1 var(--display); letter-spacing: -0.01em; }
 .top-note { display: inline-flex; align-items: center; gap: 9px; font-size: 0.84rem; color: var(--muted); }
-.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); animation: pulse 2.6s ease-in-out infinite; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
 .hero { padding: 48px 0 10px; max-width: 780px; }
 .display { font: 500 clamp(2.3rem, 4.8vw, 3.8rem)/1.02 var(--display); letter-spacing: -0.035em; text-wrap: balance; color: var(--text); }
@@ -200,8 +198,9 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 .tuner-note small { font: 500 0.95rem/1 var(--mono); color: var(--muted); margin-left: 8px; }
 .gauge { position: relative; height: 34px; border-radius: 8px; background: linear-gradient(90deg, transparent, var(--accent-tint) 50%, transparent); }
 .gauge::before { content: ""; position: absolute; left: 50%; top: 5px; bottom: 5px; width: 1px; background: var(--line-2); }
-.gauge-needle { position: absolute; top: 0; bottom: 0; left: calc(50% + var(--c, 0) * 1%); width: 2px; margin-left: -1px; border-radius: 1px; background: var(--warm); transition: left 120ms var(--ease-out), background 120ms var(--ease-out), opacity 120ms; }
-.gauge-needle.in-tune { background: var(--accent); }
+.gauge-needle { position: absolute; inset: 0; pointer-events: none; transform: translateX(calc(var(--c, 0) * 1%)); transition: transform 120ms var(--ease-out), opacity 120ms; }
+.gauge-needle::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--warm); transition: background 120ms var(--ease-out); }
+.gauge-needle.in-tune::before { background: var(--accent); }
 .gauge-needle.silent { opacity: 0.25; }
 .gauge-ticks { display: flex; justify-content: space-between; font: 0.72rem var(--mono); color: var(--dim); margin-top: 6px; }
 .meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
@@ -389,7 +388,7 @@ footer.foot p { max-width: 78ch; text-wrap: pretty; }
 
 /* ------------------------------------------------------------------ reduced motion: keep the fades, drop the movement */
 @media (prefers-reduced-motion: reduce) {
-  .ambient, .live-dot { animation: none; }
+  .ambient { animation: none; }
   .reveal, .swap { animation: fade 200ms ease both; }
   .seg-overlay, .gauge-needle, .fill, .conf-fill, .partial .col i, .progress-fill { transition: none; }
   .dock { transform: translate(-50%, 0); opacity: 0; transition: opacity 200ms ease; }

@@ -11,10 +11,11 @@ interface Props {
   keyName?: string;
   bpm?: number;
   transpose: number;
+  shifted?: boolean;
 }
 
 /** The pinned player: slides up once a recording is loaded, and tracks playback without re-rendering. */
-export function Dock({ player, source, duration, keyName, bpm, transpose }: Props) {
+export function Dock({ player, source, duration, keyName, bpm, transpose, shifted = false }: Props) {
   const scrubRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
@@ -83,7 +84,7 @@ export function Dock({ player, source, duration, keyName, bpm, transpose }: Prop
           </div>
         </>
       )}
-      {transpose !== 0 && <span className="chip warm">{transpose > 0 ? '+' : ''}{transpose} st</span>}
+      {transpose !== 0 && <span className="chip warm">{transpose > 0 ? '+' : ''}{transpose} st{shifted ? ' · audio shifted' : ''}</span>}
     </div>
   );
 }

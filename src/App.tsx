@@ -55,6 +55,7 @@ export default function App() {
   const [system, setSystem] = useState<NotationSystem>('western');
   const [layer, setLayer] = useState<Layer>('melody');
   const [transpose, setTranspose] = useState(0);
+  const [shiftOriginal, setShiftOriginal] = useState(false);
   const [selectedScale, setSelectedScale] = useState<{ id: string; tonicPc: number } | null>(null);
 
   const result = status.state === 'done' ? status.result : null;
@@ -64,11 +65,16 @@ export default function App() {
     if (source?.url.startsWith('blob:')) URL.revokeObjectURL(source.url);
     setSource(s);
     setChooserOpen(false);
-    setKeyOverride(null); setTranspose(0); setSelectedScale(null);
+    setKeyOverride(null); setTranspose(0); setSelectedScale(null); setShiftOriginal(false);
     void analyzeBlob(s.blob);
   };
 
   useEffect(() => { if (result) { setLayer('melody'); setTab('overview'); } }, [result]);
+
+  // Pitch-shifted preview of the original audio (via playback rate, so tempo changes too). Owned here rather than by
+  // the Transpose tab so leaving that tab never strands the player at a shifted rate.
+  const { setRate } = player;
+  useEffect(() => { setRate(shiftOriginal ? Math.pow(2, transpose / 12) : 1, !shiftOriginal); }, [shiftOriginal, transpose, setRate]);
 
   const keyEst = useMemo(() => {
     if (!result) return null;
@@ -144,7 +150,7 @@ export default function App() {
             </span>
             <span className="name">Music Rec</span>
           </a>
-          <div className="top-note"><span className="live-dot" aria-hidden="true" /><span className="txt">Analysis runs on your device</span></div>
+          <div className="top-note"><span className="txt">Analysis runs on your device</span></div>
         </header>
 
         {!source && (
@@ -243,7 +249,7 @@ export default function App() {
 
               {tab === 'transpose' && (
                 <Reveal i={0}>
-                  <TransposePanel result={result} transpose={transpose} onTranspose={setTranspose} keyEst={{ tonicPc: keyEst.tonicPc, mode: keyEst.mode, preferFlats: keyEst.preferFlats }} scalePcs={scalePcs} ctx={ctx} player={player} />
+                  <TransposePanel result={result} transpose={transpose} onTranspose={setTranspose} shiftOriginal={shiftOriginal} onShiftOriginal={setShiftOriginal} keyEst={{ tonicPc: keyEst.tonicPc, mode: keyEst.mode, preferFlats: keyEst.preferFlats }} scalePcs={scalePcs} ctx={ctx} player={player} />
                 </Reveal>
               )}
             </div>
@@ -262,6 +268,7 @@ export default function App() {
         keyName={keyEst?.name}
         bpm={result ? Math.round(result.tempo.bpm) : undefined}
         transpose={transpose}
+        shifted={shiftOriginal}
       />
     </>
   );

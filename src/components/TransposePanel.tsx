@@ -15,6 +15,8 @@ interface Props {
   result: AnalysisResult;
   transpose: number;
   onTranspose: (n: number) => void;
+  shiftOriginal: boolean;
+  onShiftOriginal: (on: boolean) => void;
   keyEst: { tonicPc: number; mode: Mode; preferFlats: boolean };
   scalePcs: number[];
   ctx: NotationContext;
@@ -25,20 +27,14 @@ const VOICE_RANGES: Array<[string, number, number]> = [
   ['Bass', 40, 64], ['Baritone', 43, 67], ['Tenor', 48, 72], ['Alto', 53, 77], ['Mezzo', 57, 81], ['Soprano', 60, 84],
 ];
 
-export function TransposePanel({ result, transpose, onTranspose, keyEst, scalePcs, ctx, player }: Props) {
+export function TransposePanel({ result, transpose, onTranspose, shiftOriginal, onShiftOriginal, keyEst, scalePcs, ctx, player }: Props) {
   const newKey = transposeKey(keyEst, transpose);
   const synthRef = useRef<NoteSynth | null>(null);
   const [synthPlaying, setSynthPlaying] = useState(false);
   const [layers, setLayers] = useState({ melody: true, bass: true, chords: true });
-  const [shiftOriginal, setShiftOriginal] = useState(false);
-  const { setRate, getTime, seek } = player;
+  const { getTime, seek } = player;
 
   useEffect(() => () => synthRef.current?.stop(), []);
-
-  // Pitch-shifted preview of the original audio (via playback rate; tempo changes too).
-  useEffect(() => {
-    setRate(shiftOriginal ? Math.pow(2, transpose / 12) : 1, !shiftOriginal);
-  }, [shiftOriginal, transpose, setRate]);
 
   const origSet = useMemo(() => new Set(scalePcs), [scalePcs]);
   const transSet = useMemo(() => new Set(scalePcs.map((p) => mod(p + transpose, 12))), [scalePcs, transpose]);
@@ -147,7 +143,7 @@ export function TransposePanel({ result, transpose, onTranspose, keyEst, scalePc
           <label><input type="checkbox" checked={layers.bass} onChange={(e) => setLayers({ ...layers, bass: e.target.checked })} /> bass</label>
           <label><input type="checkbox" checked={layers.chords} onChange={(e) => setLayers({ ...layers, chords: e.target.checked })} /> chords</label>
         </div>
-        <label className="checks"><input type="checkbox" checked={shiftOriginal} onChange={(e) => setShiftOriginal(e.target.checked)} /> <span className="muted">pitch-shift the original while it plays (changes speed too)</span></label>
+        <label className="checks"><input type="checkbox" checked={shiftOriginal} onChange={(e) => onShiftOriginal(e.target.checked)} /> <span className="muted">pitch-shift the original while it plays (changes speed too)</span></label>
       </div>
     </section>
   );

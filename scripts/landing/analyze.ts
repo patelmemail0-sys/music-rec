@@ -4,6 +4,8 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { analyze } from '../../src/audio/analyze';
+import { ANALYSIS_RATE } from '../../src/audio/decode';
+import { biquad } from '../../src/audio/filters';
 import { fitScales, bestPerTradition, scalePitchClasses } from '../../src/theory/scaleFit';
 import { melakarta, melakartaForSemitones, TRADITION_LABEL, type Tradition } from '../../src/theory/scales';
 import { labelNote, labelPitchClass, NOTATION_SYSTEMS, type NotationContext, type NotationSystem } from '../../src/theory/notation';
@@ -35,13 +37,34 @@ function readWav(path: string): { samples: Float32Array; sampleRate: number } {
   return { samples, sampleRate };
 }
 
+/**
+ * Bring a rendering to the app's analysis rate, as decodeToMono does in the browser before analyze(), so the page's
+ * baked figures and the window agree for the same audio (analyze() frames by sample count, so the rate matters).
+ */
+function resampleTo(samples: Float32Array, from: number, to: number): Float32Array {
+  if (from === to) return samples;
+  let x = samples;
+  if (from > to) { x = biquad(x, from, 'lowpass', to * 0.45); x = biquad(x, from, 'lowpass', to * 0.45); }
+  const n = Math.round((samples.length * to) / from);
+  const out = new Float32Array(n);
+  const ratio = from / to;
+  for (let i = 0; i < n; i++) {
+    const pos = i * ratio; const j = Math.floor(pos); const t = pos - j;
+    const a = x[j] ?? 0; const b = x[j + 1] ?? a;
+    out[i] = a + (b - a) * t;
+  }
+  return out;
+}
+
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const index = JSON.parse(readFileSync(join(TRACKS, 'index.json'), 'utf8')) as Array<{ slug: string; title: string; by: string; file: string }>;
 const summary: unknown[] = [];
 
 for (const t of index) {
-  const { samples, sampleRate } = readWav(join(TRACKS, t.file));
+  const wav = readWav(join(TRACKS, t.file));
+  const sampleRate = ANALYSIS_RATE;
+  const samples = resampleTo(wav.samples, wav.sampleRate, sampleRate);
   const res = analyze(samples, sampleRate);
   const key = res.keys[0];
   const matches = fitScales(res.chroma24).filter((m) => m.tonicPc === key.tonicPc);

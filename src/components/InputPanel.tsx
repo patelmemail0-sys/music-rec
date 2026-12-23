@@ -131,7 +131,7 @@ function RecordTab({ onSource, busy }: { onSource: (s: AudioSource) => void; bus
 
 function SearchTab({ onSource, busy }: { onSource: (s: AudioSource) => void; busy: boolean }) {
   const [q, setQ] = useState('');
-  const [results, setResults] = useState<SongResult[]>([]);
+  const [results, setResults] = useState<SongResult[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fetching, setFetching] = useState<number | null>(null);
@@ -162,7 +162,8 @@ function SearchTab({ onSource, busy }: { onSource: (s: AudioSource) => void; bus
       </form>
       <div className="hint" style={{ marginTop: 10 }}>Searches the public iTunes catalog and analyzes the official 30-second preview. For a full track, upload the file instead.</div>
       {error && <div className="notice error" role="alert" style={{ marginTop: 10 }}>{error}</div>}
-      {results.length > 0 && (
+      {results && results.length === 0 && <div className="notice" role="status" style={{ marginTop: 10 }}>Nothing found for “{q.trim()}”. Try the artist’s name or a shorter title.</div>}
+      {results && results.length > 0 && (
         <div className="results">
           {results.map((r) => (
             <button key={r.id} className="result" onClick={() => pick(r)} disabled={busy || fetching !== null} aria-busy={fetching === r.id}>
