@@ -83,7 +83,7 @@ for (const t of index) {
     return { system, tonicPc: k.tonicPc, tonicMidiRef: tonicMidiRef + semis, preferFlats: keyPrefersFlats(k.tonicPc, key.mode), melakarta: mela };
   };
   const systems = NOTATION_SYSTEMS.map((s) => s.id);
-  const scores = traditionScores(res.features);
+  const scores = traditionScores(res.features, res.duration);
   const f0 = tonicFundamental(res.spectrum, key.tonicPc, res.spectralPeaks);
   const partials = harmonicSeries(res.spectrum, f0, 16, key.mode);
   const measures = trimEmptyMeasures(buildMeasures(res.melody, res.chords, res.tempo, res.duration));

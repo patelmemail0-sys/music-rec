@@ -29,7 +29,7 @@ The pitches never change between systems; only the vocabulary and the frame of r
 ## Operating Context
 
 - Mac desktop app (Electron window over the local build) is the main surface; the browser build and a phone browser are secondary but required.
-- Inputs: drag-and-drop audio file (MP3, WAV, M4A, OGG, FLAC), live microphone with a tuner readout, or an iTunes catalogue search that analyses the 30-second preview.
+- Inputs: drag-and-drop audio file (MP3, WAV, M4A, OGG, FLAC), live microphone with a tuner readout, or an iTunes catalogue search that analyses the preview (usually 90 seconds in the Mac app, 30 in a browser). With under a minute of music, no raga is named and everything else is marked as a rough guess.
 - One recording at a time; analysis takes seconds in a Web Worker with a progress stage; results stay on screen while the user plays, seeks and transposes.
 - A public landing page (index.html) introduces the product and opens the analysis window (app.html).
 
@@ -53,16 +53,22 @@ Name: Music Rec. Look (chosen 2026-12-22): obsidian glass, a single dark theme, 
 ## Evidence on Hand
 
 - `landing/data/*.json`: Music Rec's own readings of synthesized renderings of public-domain tunes (Ode to Joy, Greensleeves, Canon in D, Auld Lang Syne, Jingle Bells, God Rest Ye) and raga phrases (Yaman, Bhupali). Any figure shown is the analyzer's reading of a synthesized rendering, and the page must say so.
-- Raga recognition, measured on 2026-12-23 on Saraga 1.5 Hindustani (first ten minutes of each concert, audio in, nothing else given). The figures may be quoted with these conditions:
-  - **The top match is right for 47 of 64 concerts (73%)** and the raga is in the top three for 53 (83%). These are the concerts whose raga is one of the app's 41; they cover 30 of them.
-  - How the app hears a concert was tuned on every other album. On the 37 concerts from albums not used for that, it is 29 (78%), against 16 (43%) before the tuning. Over all 64 it was 27 (42%) before.
-  - Sa is found in 80 of 103 concerts (78%), judged by the dataset's own tonic, which looks wrong for a few recordings.
+- Raga recognition, measured on 2026-12-24 on Saraga 1.5 Hindustani (first ten minutes of each concert, audio in, nothing else given). The figures may be quoted with these conditions:
+  - **The top match is right for 52 of 64 concerts (81%)** and the raga is in the top three for 58 (91%). These are the concerts whose raga is one of the app's 41; they cover 30 of them. Before Sa was read from the tanpura it was 47 and 53.
+  - How the app hears a concert was tuned on every other album. On the 37 concerts from albums not used for that, it is 31 (84%), against 29 before the tanpura and 16 before any tuning. Those albums have been scored after each round of work, so they are not untouched.
+  - Sa is found in 99 of 103 concerts (96%), judged by the dataset's own tonic, against 80 before the tanpura. On the albums not used for tuning it is 47 of 49.
   - Given the dataset's pitch tracks and tonic for the same ten minutes, so without the app's own listening, the same engine names 53 of 64 (83%). Matching note sets, the method it replaced, names 34 (53%).
-  - When the card says "clear" or "likely" and the raga is one the app knows, it was right 18 times of 19. For 39 concerts in ragas the app does not know, it still said so 6 times, each time naming another raga (for example Paraj as Puriya Dhanashree). The rest were marked "nearest match, not certain".
-  - Misses: Malkauns as Bhimpalasi, Bhimpalasi as Kafi (twice), Dhani as Pilu and as Bhairavi, Abhogi as Kafi, Bageshree as Jhinjhoti, Bhairav as Bihag, Bhairavi as Kirwani, Bihag as Rageshri, Bilaskhani Todi as Bhairavi, Des as Kedar, Hamir as Bhairavi, Miyan ki Todi as Shree, Miyan Malhar as Jog, Multani as Lalit, Yaman as Darbari Kanada.
+  - The card said "clear" or "likely" for 17 of the 64 and was right each time. For 39 concerts in ragas the app does not know, it still said so 4 times, each time naming another raga. The rest were marked "nearest match, not certain".
+  - Misses: Malkauns as Bhimpalasi and as Dhani, Bhimpalasi as Kafi (twice), Abhogi as Deshkar and as Kafi, Bhairav as Bihag, Bihag as Bhairavi, Bilaskhani Todi as Bhairavi, Des as Kedar, Dhani as Pilu, Miyan ki Todi as Shree.
+- The same from short clips, measured on 2026-12-24, because a song search only has a preview to go on. The figures may be quoted with these conditions:
+  - **From the middle 90 seconds of each concert the top match is right for 45 of 64 (70%)** and in the top three for 56 (88%). On the 37 concerts from albums not used for tuning it is 28 (76%) and 34 (92%). Sa is right in 97 of 103, and in 48 of the 49 from those albums.
+  - **On one Apple preview for each of the 41 ragas, the top match was right for 27 (66%)** and in the top three for 33 (80%). Each is the first song in an iTunes search whose title names the raga, so the title is the only proof of the raga. Nothing was tuned on them.
+  - The card said "clear" or "likely" for 10 of the 64 concerts and 4 of the 41 previews, and was right each time. It also said so for 5 of the 39 concerts in ragas the app does not know. Everything else was marked "nearest match, not certain".
+  - Of eight recordings of Hansadhwani, three were named, three had it in the top three, and two were taken for close relatives (Shuddha Kalyan and Yaman).
+  - From 90 seconds the Indian-or-Western guess is right for 92 of 103 concerts and 74 of 92 songs; on the half not used for tuning, 44 of 49 and 33 of 46. About one Western song in five is taken for Indian.
 - The Indian-or-Western guess, measured on 2026-12-24 on the same 103 concerts and on 92 Western songs from the Free Music Archive (`scripts/ragas/western.json`; one song per artist, picked by rule across rock, pop, electronic, hip-hop, folk, classical, jazz, country, soul, blues, old recordings and Celtic, choral, ambient and drone music). The figures may be quoted with these conditions:
-  - **On the half it was not adjusted on, it is right for 48 of 49 concerts (98%) and 41 of 46 songs (89%).** Over everything it is 97 of 103 concerts and 84 of 92 songs. The guess it replaced was right for 0 and 43 on the same half.
-  - That half was scored once before the last change (35 concerts and 45 songs); the change itself was chosen on the other half only.
+  - **On the half it was not adjusted on, it is right for 48 of 49 concerts (98%) and 41 of 46 songs (89%).** Over everything it is 98 of 103 concerts and 84 of 92 songs. The guess it replaced was right for 0 and 43 on the same half.
+  - That half was scored once before the last change (35 concerts and 45 songs); the change itself was chosen on the other half only. A looser setting for short clips was then tried on whole recordings too; it cost 7 songs on this half and won no concerts, so whole recordings (three minutes or more) went back to the setting they had.
   - All the Indian recordings are Hindustani concerts from one collection. Carnatic music, film songs, bhajans and other music from outside the West have not been tried. A Western tune over a long pedal note can pass for Indian.
   - The listener can correct the guess in either direction.
 - The two synthesised raga recordings are named correctly and kept apart from the ragas that share their notes. The percentages beside raga names are the engine's belief, not an accuracy, and no accuracy may be claimed from them.

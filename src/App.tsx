@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { AudioSource, Layer } from './types';
+import { MIN_SAMPLE_SECONDS, type AudioSource, type Layer } from './types';
 import { InputPanel } from './components/InputPanel';
 import { Waveform } from './components/Waveform';
 import { KeyCard, TempoCard, FrameworkCard, ProgressBar } from './components/Overview';
@@ -15,7 +15,7 @@ import { Icon } from './components/Icon';
 import { Reveal } from './components/Reveal';
 import { useAnalysis } from './hooks/useAnalysis';
 import { useAudioPlayer } from './hooks/useAudioPlayer';
-import type { KeyEstimate, Mode } from './theory/key';
+import type { Mode } from './theory/key';
 import type { NotationContext, NotationSystem } from './theory/notation';
 import { fitScales, bestPerTradition, scalePitchClasses, type ScaleMatch } from './theory/scaleFit';
 import { melakarta, melakartaForSemitones } from './theory/scales';
@@ -82,13 +82,23 @@ export default function App() {
   const { setRate } = player;
   useEffect(() => { setRate(shiftOriginal ? Math.pow(2, transpose / 12) : 1, !shiftOriginal); }, [shiftOriginal, transpose, setRate]);
 
-  const keyEst = useMemo(() => {
+  const autoRagaFit = useMemo(() => (result ? readRaga(result, RAGA_MODEL) : null), [result]);
+  const scores = useMemo(() => (result && autoRagaFit ? traditionScores(result.features, result.duration, phraseEvidence(autoRagaFit, RAGA_MODEL)) : null), [result, autoRagaFit]);
+  const indian = asRaga ?? (scores !== null && scores.indian > scores.western);
+  // Half a second of leeway, because a clip sold as a minute may be a few frames short of it.
+  const short = result !== null && result.duration < MIN_SAMPLE_SECONDS - 0.5;
+
+  // Raga music often avoids or weakens its own tonic, which misleads a key finder, so for Indian music Sa is read from the tanpura.
+  const autoKey = useMemo(() => {
     if (!result) return null;
-    const base: KeyEstimate = keyOverride
-      ? (result.keys.find((k) => k.tonicPc === keyOverride.tonicPc && k.mode === keyOverride.mode) ?? result.keys[0])
-      : result.keys[0];
-    return base;
-  }, [result, keyOverride]);
+    return (indian && autoRagaFit && result.keys.find((k) => k.tonicPc === autoRagaFit.saPc)) || result.keys[0];
+  }, [result, indian, autoRagaFit]);
+  const keyEst = useMemo(() => {
+    if (!result || !keyOverride) return autoKey;
+    return result.keys.find((k) => k.tonicPc === keyOverride.tonicPc && k.mode === keyOverride.mode) ?? autoKey;
+  }, [result, keyOverride, autoKey]);
+  const saPc = keyOverride?.tonicPc;
+  const ragaFit = useMemo(() => (result && saPc !== undefined ? readRaga(result, RAGA_MODEL, saPc) : autoRagaFit), [result, saPc, autoRagaFit]);
 
   const matches = useMemo(() => {
     if (!result || !keyEst) return [];
@@ -104,15 +114,6 @@ export default function App() {
     return matches[0];
   }, [matches, selectedScale]);
   const scalePcs = useMemo(() => (selected ? scalePitchClasses(selected.scale, selected.tonicPc) : []), [selected]);
-
-  // Raga music often avoids or weakens its own tonic, which misleads a key finder, so the drone and the melody count too.
-  const autoRagaFit = useMemo(() => (result ? readRaga(result, RAGA_MODEL) : null), [result]);
-
-  const scores = useMemo(() => (result && autoRagaFit ? traditionScores(result.features, phraseEvidence(autoRagaFit, RAGA_MODEL)) : null), [result, autoRagaFit]);
-
-  const indian = asRaga ?? (scores !== null && scores.indian > scores.western);
-  const saPc = keyOverride?.tonicPc;
-  const ragaFit = useMemo(() => (result && saPc !== undefined ? readRaga(result, RAGA_MODEL, saPc) : autoRagaFit), [result, saPc, autoRagaFit]);
 
   // Middle octave = the tonic octave that holds the most melody time.
   const tonicMidiRef = useMemo(() => {
@@ -179,7 +180,7 @@ export default function App() {
                 : <div className="source-art" aria-hidden="true"><Icon name={source.kind === 'recording' ? 'mic' : 'waveform'} size={20} /></div>}
               <div className="source-meta">
                 <div className="name">{source.name}</div>
-                <div className="sub">{source.subtitle}</div>
+                <div className="sub">{source.subtitle}{source.kind === 'search' && result && ` · ${Math.round(result.duration)} s preview`}</div>
               </div>
               {result && keyEst && <span className="chip accent">{keyEst.name}</span>}
               {result && <span className="chip quiet">{Math.round(result.tempo.bpm)} BPM</span>}
@@ -199,7 +200,13 @@ export default function App() {
         {status.state === 'analyzing' && <ProgressBar progress={status.progress} stage={status.stage} />}
         {status.state === 'error' && <div className="notice error" role="alert">{status.message}</div>}
 
-        {result && keyEst && scores && ctx && transposedKey && (
+        {short && (
+          <div className="notice" role="status" style={{ marginBottom: 16 }}>
+            This is only {Math.round(result.duration)} seconds of music, too little to judge a piece by. Take the key, scale and tempo as a rough guess. {source?.kind === 'recording' ? 'Record for at least a minute' : 'Use at least a minute, such as an upload of the full track,'} for a real answer.
+          </div>
+        )}
+
+        {result && keyEst && autoKey && autoRagaFit && scores && ctx && transposedKey && (
           <>
             <div className="tabs-anchor" ref={tabsAnchor} aria-hidden="true" />
             <div className="tabs-bar">
@@ -216,13 +223,13 @@ export default function App() {
                         <span className="sub">Key, tempo, tuning and the musical framework the recording behaves like.</span>
                       </div>
                       <div className="grid overview">
-                        <KeyCard keys={result.keys} tonicPc={keyEst.tonicPc} mode={keyEst.mode} onPick={(k) => { setKeyOverride(k === result.keys[0] ? null : { tonicPc: k.tonicPc, mode: k.mode }); setSelectedScale(null); }} />
+                        <KeyCard keys={result.keys} auto={autoKey} saBelief={indian && autoRagaFit.matches.length > 0 ? autoRagaFit.matches.reduce((a, m) => a + m.share, 0) : null} tonicPc={keyEst.tonicPc} mode={keyEst.mode} onPick={(k) => { setKeyOverride(k === autoKey ? null : { tonicPc: k.tonicPc, mode: k.mode }); setSelectedScale(null); }} />
                         <TempoCard tempo={result.tempo} tuningOffsetCents={result.tuningOffsetCents} a4Hz={result.a4Hz} duration={result.duration} rmsDb={result.rmsDb} />
                         <FrameworkCard scores={scores} features={result.features} asRaga={asRaga} onAsRaga={setAsRaga} />
                       </div>
                     </section>
                   </Reveal>
-                  {indian && ragaFit && ragaFit.matches.length > 0 && (
+                  {indian && !short && ragaFit && ragaFit.matches.length > 0 && (
                     <Reveal i={1}><RagaSummary fit={ragaFit} model={RAGA_MODEL} preferFlats={keyEst.preferFlats} onOpen={() => onTab('scales')} /></Reveal>
                   )}
                   <Reveal i={2}>
@@ -234,7 +241,7 @@ export default function App() {
               {tab === 'scales' && ragaFit && (() => {
                 const raga = (
                   <RagaCard
-                    fit={ragaFit} model={RAGA_MODEL} trained={LEARNED !== null} indian={indian} toldSo={asRaga !== null} onAsRaga={() => setAsRaga(true)} preferFlats={keyEst.preferFlats} notationSa={keyEst.tonicPc}
+                    fit={ragaFit} short={short} model={RAGA_MODEL} trained={LEARNED !== null} indian={indian} toldSo={asRaga !== null} onAsRaga={() => setAsRaga(true)} preferFlats={keyEst.preferFlats} notationSa={keyEst.tonicPc}
                     saChosen={keyOverride !== null}
                     onUseSa={(pc) => { setKeyOverride(pc === null ? null : { tonicPc: pc, mode: result.keys.find((k) => k.tonicPc === pc)?.mode ?? keyEst.mode }); setSelectedScale(null); }}
                     onSeek={player.seek} recordedNow={source?.kind === 'recording'}

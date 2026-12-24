@@ -39,7 +39,7 @@ const share = (name: string, id: string) => results[name].fit.matches.find((m) =
 describe('landing recordings', () => {
   it('are each taken for the tradition they come from', () => {
     for (const name of ALL) {
-      const s = traditionScores(results[name].result.features, phraseEvidence(results[name].fit, RAGA_MODEL));
+      const s = traditionScores(results[name].result.features, results[name].result.duration, phraseEvidence(results[name].fit, RAGA_MODEL));
       expect(s.indian > s.western, `${name}: ${Math.round(100 * s.indian)}% Indian`).toBe(!WESTERN.includes(name));
     }
   });

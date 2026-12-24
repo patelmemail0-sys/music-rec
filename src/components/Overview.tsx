@@ -2,24 +2,36 @@ import type { KeyEstimate, Mode } from '../theory/key';
 import { relativeKey, keyName } from '../theory/key';
 import type { TempoResult } from '../audio/tempo';
 import type { TraditionFeatures, TraditionScores } from '../audio/features';
-import { formatCents } from '../theory/pitch';
+import { formatCents, pcName } from '../theory/pitch';
 
-export function KeyCard({ keys, tonicPc, mode, onPick }: { keys: KeyEstimate[]; tonicPc: number; mode: Mode; onPick: (k: KeyEstimate) => void }) {
-  const current = keys.find((k) => k.tonicPc === tonicPc && k.mode === mode) ?? keys[0];
+interface KeyCardProps {
+  keys: KeyEstimate[];
+  /** What the app chose by itself. */
+  auto: KeyEstimate;
+  /** How sure the app is of Sa, when it was read from the tanpura and the melody and not by the key finder. */
+  saBelief: number | null;
+  tonicPc: number;
+  mode: Mode;
+  onPick: (k: KeyEstimate) => void;
+}
+
+export function KeyCard({ keys, auto, saBelief, tonicPc, mode, onPick }: KeyCardProps) {
+  const current = keys.find((k) => k.tonicPc === tonicPc && k.mode === mode) ?? auto;
   const rel = relativeKey(current);
-  const isDetected = current === keys[0];
+  const isDetected = current === auto, confidence = saBelief ?? keys[0].confidence;
+  const offered = keys.slice(0, 6).includes(auto) ? keys.slice(0, 6) : [auto, ...keys.slice(0, 5)];
   return (
     <div className="card">
       <div className="card-head"><h3>Key</h3>{!isDetected && <span className="chip warm">set by you</span>}</div>
       <div className="key-display" aria-live="polite"><span className="swap" key={current.name}>{current.name}</span></div>
       <div className="conf">
         <span>confidence</span>
-        <div className="conf-bar"><div className="conf-fill" style={{ transform: `scaleX(${Math.max(0.02, keys[0].confidence)})` }} /></div>
-        <span className="mono">{Math.round(keys[0].confidence * 100)}%</span>
+        <div className="conf-bar"><div className="conf-fill" style={{ transform: `scaleX(${Math.max(0.02, confidence)})` }} /></div>
+        <span className="mono">{Math.round(confidence * 100)}%</span>
       </div>
-      <div className="hint" style={{ marginTop: 8 }}>Relative: {keyName(rel.tonicPc, rel.mode)} · profile correlation {current.correlation.toFixed(2)}</div>
+      <div className="hint" style={{ marginTop: 8 }}>{saBelief === null ? <>Relative: {keyName(rel.tonicPc, rel.mode)} · profile correlation {current.correlation.toFixed(2)}</> : `Sa = ${pcName(auto.tonicPc, auto.preferFlats)}, read from the drone and the melody`}</div>
       <div className="alt-keys" role="group" aria-label="Alternative keys">
-        {keys.slice(0, 6).map((k) => (
+        {offered.map((k) => (
           <button key={k.name} className={`btn sm ${k.tonicPc === tonicPc && k.mode === mode ? 'active' : ''}`} onClick={() => onPick(k)} title={`correlation ${k.correlation.toFixed(2)}`} aria-pressed={k.tonicPc === tonicPc && k.mode === mode}>
             {k.name}
           </button>

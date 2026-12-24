@@ -25,6 +25,8 @@ export interface AnalysisResult {
   melodyCurve: PitchCurve;
   /** The lead voice with any drone taken out first: what the raga is read from. */
   leadCurve: PitchCurve;
+  /** How well a tanpura on each pitch class explains the steady sound, see tanpuraSa(). */
+  tanpura: number[];
   tempo: TempoResult;
   spectrum: AvgSpectrum;
   spectralPeaks: SpectralPeak[];

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { analyze } from '../../src/audio/analyze';
-import { findDrone, removeDrone } from '../../src/audio/drone';
+import { findDrone, removeDrone, tanpuraSa } from '../../src/audio/drone';
 import { traditionScores } from '../../src/audio/features';
 import { PeakCollector } from '../../src/audio/chroma';
 import { readRaga } from '../../src/theory/readRaga';
@@ -52,6 +52,28 @@ describe('the drone', () => {
   });
 });
 
+describe('the Sa of a tanpura', () => {
+  // Four plucked strings, Pa Sa Sa and the low Sa, each with overtones that ring on as they do over a flat bridge.
+  const tanpura = (sa: number, first: number, pa = 0.05) => mix(...[[first, pa], [0, 0.04], [0, 0.04], [-12, 0.04]].map(([s, level]) => tone(midiHz(sa + s), 9.6, SR, level, Array.from({ length: 14 }, (_, h) => 0.9 ** h))),
+    // Someone sings Re, Ga, Pa and Ni over it and never Sa.
+    concat(...[14, 16, 19, 16, 14, 11, 14, 16, 19, 23, 19, 16].map((s) => tone(midiHz(sa + s), 0.8, SR, 0.3))));
+  const heard = (x: Float32Array) => analyze(x, SR).tanpura;
+  const best = (fit: number[]) => fit.indexOf(Math.max(...fit));
+
+  for (const [who, sa, first] of [['a low voice, with the first string on Pa', 49, -5], ['a middle one, on Ma', 54, -7], ['a high one, on Ni', 58, -1]] as const) {
+    it(`is found for ${who}`, () => expect(best(heard(tanpura(sa, first)))).toBe(sa % 12));
+  }
+  it('is not taken for Pa when the Pa string is the loudest', () => {
+    expect(best(heard(tanpura(50, -5, 0.09)))).toBe(2);
+  });
+  it('is found between two piano keys', () => {
+    for (const cents of [-0.45, 0.45]) { const fit = heard(tanpura(50 + cents, -5)); expect([1, 2, 3].map((pc) => fit[pc]).indexOf(1), `${cents}`).toBe(1); }
+  });
+  it('is anywhere when nothing is held', () => {
+    expect(tanpuraSa(new Float32Array(450), 0)).toEqual(Array(12).fill(1));
+  });
+});
+
 describe('a voice with no drone', () => {
   // Someone practising alone dwells on Sa for most of the time; none of it is accompaniment.
   for (const [who, sa] of [['a high voice', 60], ['a low voice', 46]] as const) {
@@ -69,7 +91,7 @@ describe('a voice with no drone', () => {
 describe('the tradition guess', () => {
   const tune = [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62, 62];
   const melody = () => concat(...tune.map((m) => tone(midiHz(m), 0.6, SR, 0.3)));
-  const guess = (x: Float32Array) => { const f = analyze(x, SR).features, s = traditionScores(f); return { ...f, indian: s.indian > s.western }; };
+  const guess = (x: Float32Array) => { const f = analyze(x, SR).features, s = traditionScores(f, x.length / SR); return { ...f, indian: s.indian > s.western }; };
 
   it('takes a tune over a drone for Indian music', () => {
     const g = guess(overDrone(tune, 0.6, 0));
@@ -81,6 +103,11 @@ describe('the tradition guess', () => {
     const g = guess(mix(melody(), concat(chord([48, 52, 55]), chord([43, 47, 50]), chord([45, 48, 52]), chord([43, 47, 50]))));
     expect(g.accompaniment).toBeGreaterThan(0.2);
     expect(g.indian).toBe(false);
+  });
+  it('allows for more beside the melody in a 90-second preview than in a whole piece', () => {
+    const indian = (seconds: number) => traditionScores({ accompaniment: 0.525, drone: 0.2, triads: 0.5, chordChangeRate: 60 }, seconds).indian;
+    expect(indian(90)).toBeGreaterThan(0.5);
+    expect(indian(300)).toBeLessThan(0.5);
   });
   it('does not take the hum of a room for a drone', () => {
     const hum = tone(120, tune.length * 0.6, SR, 0.02, [1]);

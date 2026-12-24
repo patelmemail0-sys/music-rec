@@ -251,12 +251,15 @@ export const RECORD_MODEL: RagaModel = { grammars: RECORD_GRAMMARS, weights: DEF
 export interface RagaMatch {
   raga: Raga;
   score: number;
-  /** Share of belief among all ragas in the corpus, 0 to 1. */
+  /** Share of belief among all ragas in the corpus, 0 to 1. Unless Sa was given, doubt about Sa takes its part of it. */
   share: number;
   clues: ClueValues;
   /** The phrases clue without straight scale runs: what was heard that only a raga explains. */
   telling: number;
 }
+
+/** Turns differences between scores into belief, set so that the shares shown are about as often right as they say. */
+const SURENESS = 0.6;
 
 export function rankRagas(m: MelodySummary, model: RagaModel): RagaMatch[] {
   const out = model.grammars.map((g) => {
@@ -264,8 +267,8 @@ export function rankRagas(m: MelodySummary, model: RagaModel): RagaMatch[] {
     return { raga: g.raga, clues, telling: phraseScore(hits.filter((h) => !h.run), m), score: CLUES.reduce((a, c) => a + model.weights[c] * clues[c], 0), share: 0 };
   });
   out.sort((a, b) => b.score - a.score);
-  const top = out[0].score, total = out.reduce((a, r) => a + Math.exp(r.score - top), 0);
-  for (const r of out) r.share = Math.exp(r.score - top) / total;
+  const top = out[0].score, total = out.reduce((a, r) => a + Math.exp(SURENESS * (r.score - top)), 0);
+  for (const r of out) r.share = Math.exp(SURENESS * (r.score - top)) / total;
   return out;
 }
 
@@ -325,22 +328,6 @@ export function evidenceFor(m: MelodySummary, raga: Raga, model: RagaModel = REC
   };
 }
 
-/**
- * How steadily each pitch class sounds under everything else: the level it keeps for 80% of the piece. A tanpura or
- * shruti box never stops, so Sa and its partner stand out here even when the singer avoids them.
- */
-export function dronePresence(chromagram: { frames: number; data: Float32Array }): number[] {
-  const { frames, data } = chromagram;
-  const every = Math.max(1, Math.floor(frames / 4000));
-  const levels = Array.from({ length: 12 }, () => [] as number[]);
-  for (let f = 0; f < frames; f += every) {
-    let sum = 0;
-    for (let k = 0; k < 12; k++) sum += data[f * 12 + k];
-    if (sum > 1e-6) for (let k = 0; k < 12; k++) levels[k].push(data[f * 12 + k] / sum);
-  }
-  return normalize(levels.map((l) => { l.sort((a, b) => a - b); return l[Math.floor(l.length * 0.2)] ?? 0; }));
-}
-
 /** 0 to 1: how strongly the melody speaks in the phrases of one raga. Notes alone never count, since any tune fits some scale. */
 export function phraseEvidence(fit: RagaFit, model: RagaModel): number {
   const top = fit.matches[0];
@@ -358,14 +345,18 @@ export function middleSa(curve: PitchCurve, saPc: number): number {
   return best;
 }
 
-/** Weights of the drone and of the key finder's correlation against the melody when choosing Sa. */
-const DRONE_WEIGHT = 1.5, KEY_WEIGHT = 2;
+/**
+ * How much the tanpura and the key finder count beside the raga scores when choosing Sa. The key finder only matters where
+ * nothing is held, since a raga may avoid its own Sa.
+ */
+const TANPURA_WEIGHT = 14, KEY_WEIGHT = 1;
 
 /**
- * Finds Sa and the ragas that fit. Every pitch class is tried as Sa: the right one is where the drone stands and where
- * some raga explains the melody well. `key` is the key finder's correlation for each tonic.
+ * Finds Sa and the ragas that fit. Every pitch class is tried as Sa and every raga on it; the right pair is where a tanpura
+ * would be tuned and where some raga explains the melody. `tanpura` comes from tanpuraSa(), `key` is the key finder's correlation
+ * for each tonic. Doubt about Sa lowers every share, because a raga named from the wrong Sa is wrong.
  */
-export function fitRagas(curve: PitchCurve, opts: { saPc?: number; drone?: number[]; key?: number[]; model?: RagaModel } = {}): RagaFit {
+export function fitRagas(curve: PitchCurve, opts: { saPc?: number; tanpura?: number[]; key?: number[]; model?: RagaModel } = {}): RagaFit {
   const model = opts.model ?? RECORD_MODEL;
   const at = (saPc: number): RagaFit => {
     const summary = summarizeMelody(segmentSwaras(curve, middleSa(curve, saPc)));
@@ -373,11 +364,9 @@ export function fitRagas(curve: PitchCurve, opts: { saPc?: number; drone?: numbe
     return { saPc, summary, matches: enough ? rankRagas(summary, model) : [] };
   };
   if (opts.saPc !== undefined) return at(opts.saPc);
-  let best: RagaFit | null = null, bestScore = -Infinity;
-  for (let pc = 0; pc < 12; pc++) {
-    const fit = at(pc);
-    const score = (fit.matches[0]?.score ?? 0) + (opts.drone ? DRONE_WEIGHT * Math.log(opts.drone[pc] + 0.01) : 0) + (opts.key ? KEY_WEIGHT * opts.key[pc] : 0);
-    if (score > bestScore) { bestScore = score; best = fit; }
-  }
-  return best!;
+  const fits = Array.from({ length: 12 }, (_, pc) => at(pc));
+  const belief = fits.map((f, pc) => TANPURA_WEIGHT * (opts.tanpura?.[pc] ?? 0) + KEY_WEIGHT * (opts.key?.[pc] ?? 0)
+    + (f.matches.length ? SURENESS * f.matches[0].score - Math.log(f.matches[0].share) : 0));
+  const top = Math.max(...belief), total = belief.reduce((a, b) => a + Math.exp(b - top), 0), best = fits[belief.indexOf(top)];
+  return { ...best, matches: best.matches.map((m) => ({ ...m, share: m.share / total })) };
 }

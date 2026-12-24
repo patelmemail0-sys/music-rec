@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { RAGAS, ragaById } from '../../src/theory/ragas';
 import type { Raga } from '../../src/theory/ragas/schema';
-import { RECORD_GRAMMARS, RECORD_MODEL, confidenceOf, dronePresence, evidenceFor, fitRagas, phraseEvidence, rankRagas, summarizeMelody } from '../../src/theory/ragaFit';
+import { RECORD_GRAMMARS, RECORD_MODEL, confidenceOf, evidenceFor, fitRagas, phraseEvidence, rankRagas, summarizeMelody } from '../../src/theory/ragaFit';
 import { segmentSwaras } from '../../src/audio/swara';
 import { traditionScores } from '../../src/audio/features';
 import { sing } from './sing';
@@ -38,12 +38,30 @@ describe('the corpus as a whole', () => {
   it('recognises every raga from its own phrases', () => {
     for (const r of RAGAS) expect(names(performance(r))[0], r.name).toBe(r.id);
   });
-  it('finds Sa from the melody and a drone', () => {
+  it('finds Sa from the melody and a tanpura', () => {
     for (const r of RAGAS) for (const sa of [0, 5]) {
-      const drone = Array.from({ length: 12 }, (_, pc) => (pc === sa ? 0.3 : pc === (sa + 7) % 12 ? 0.2 : 0.05));
-      const fit = fitRagas(sing(performance(r), { sa: 60 + sa }), { drone });
+      const tanpura = Array.from({ length: 12 }, (_, pc) => (pc === sa ? 1 : pc === (sa + 7) % 12 ? 0.8 : 0.5));
+      const fit = fitRagas(sing(performance(r), { sa: 60 + sa }), { tanpura });
       expect([fit.saPc, fit.matches[0].raga.id], r.name).toEqual([sa, r.id]);
     }
+  });
+});
+
+describe('doubt about Sa', () => {
+  // A santoor in D once played mostly Re, Ga, Pa and Ni of Hansadhwani. In A the same notes are Pa, Dha, Sa and Ga of Deshkar.
+  const line = sing(['R G P N-', "P N R'- , N P-", 'G P R-', 'N. R G P-', 'P G R- , N. R-', 'G P N- , P G R-'], { sa: 62 });
+  const strings = (loudest: number, next: number, level: number) => Array.from({ length: 12 }, (_, pc) => (pc === loudest ? 1 : pc === next ? level : 0.5));
+
+  it('goes where the tanpura is, though the melody never touches Sa', () => {
+    const fit = fitRagas(line, { tanpura: strings(2, 9, 0.75) });
+    expect([fit.saPc, fit.matches[0].raga.id]).toEqual([2, 'hansadhwani']);
+  });
+  it('lowers every share when the tanpura could be on either of two notes', () => {
+    const sure = fitRagas(line, { tanpura: strings(2, 9, 0.5) }), unsure = fitRagas(line, { tanpura: strings(2, 9, 1) }), told = fitRagas(line, { saPc: 2 });
+    const all = (f: typeof sure) => f.matches.reduce((a, m) => a + m.share, 0);
+    expect(all(told)).toBeCloseTo(1);
+    expect(all(sure)).toBeGreaterThan(0.9);
+    expect(all(unsure)).toBeLessThan(0.9);
   });
 });
 
@@ -110,7 +128,7 @@ describe('knowing when not to claim a raga', () => {
   it('lets raga phrases, and nothing less, tip the tradition guess', () => {
     const features = { accompaniment: 0.1, drone: 0, triads: 0.5, chordChangeRate: 60 }; // one voice, nothing else
     const fit = fitRagas(sing(performance(raga('yaman'))), { saPc: 0 });
-    const before = traditionScores(features), after = traditionScores(features, phraseEvidence(fit, RECORD_MODEL));
+    const before = traditionScores(features, 90), after = traditionScores(features, 90, phraseEvidence(fit, RECORD_MODEL));
     expect(before.western).toBeGreaterThan(before.indian);
     expect(after.indian).toBeGreaterThan(after.western);
     expect(after.indian + after.western).toBeCloseTo(1);
@@ -131,18 +149,5 @@ describe('scores', () => {
       for (let a = 0; a < 12; a++) expect(g.steps.slice(a * 24, a * 24 + 24).reduce((x, y) => x + y, 0), `${g.raga.id} from ${a}`).toBeCloseTo(1);
       expect(Math.min(...g.hist, ...g.rests, ...g.steps)).toBeGreaterThan(0);
     }
-  });
-});
-
-describe('dronePresence', () => {
-  it('finds the note that never stops under a moving melody', () => {
-    const frames = 1200, data = new Float32Array(frames * 12);
-    for (let f = 0; f < frames; f++) {
-      data[f * 12 + 2] = 0.4; data[f * 12 + 9] = 0.25;
-      data[f * 12 + [4, 6, 7, 11][Math.floor(f / 30) % 4]] += 1;
-    }
-    const d = dronePresence({ frames, data });
-    expect(d.indexOf(Math.max(...d))).toBe(2);
-    expect(d[4]).toBeLessThan(0.02);
   });
 });
