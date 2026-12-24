@@ -18,6 +18,9 @@ export interface MelodyOptions {
   jumpPenalty?: number;
   /** Fraction of the 90th-percentile salience below which a frame is unvoiced. */
   voicingRatio?: number;
+  /** Centre and spread (MIDI) of the mild preference for where a lead voice usually sits. */
+  voiceCentre?: number;
+  voiceSpread?: number;
   /** Semitones to subtract so that A4 = tuning-corrected 440. */
   tuningSemis?: number;
 }
@@ -28,6 +31,7 @@ export function extractMelody(peaks: PeakStore, frames: number, o: MelodyOptions
   const nH = o.harmonics ?? 6;
   const jump = o.jumpPenalty ?? 0.12;
   const tuning = o.tuningSemis ?? 0;
+  const centre = o.voiceCentre ?? 68, spread = o.voiceSpread ?? 14; // ~G3–C6
   const hRatio = new Float64Array(nH);
   const hWeight = new Float64Array(nH);
   for (let h = 0; h < nH; h++) { hRatio[h] = 12 * Math.log2(h + 1); hWeight[h] = Math.pow(0.65, h); }
@@ -53,8 +57,7 @@ export function extractMelody(peaks: PeakStore, frames: number, o: MelodyOptions
         }
         sal += best * hWeight[h];
       }
-      // Mild preference for the vocal sweet spot (~G3–C6).
-      const prior = Math.exp(-0.5 * Math.pow((m - 68) / 14, 2));
+      const prior = Math.exp(-0.5 * Math.pow((m - centre) / spread, 2));
       sal *= 0.6 + 0.4 * prior;
       cm.push(m); cs.push(sal);
     }

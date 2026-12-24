@@ -52,17 +52,49 @@
 
 ## Raga recognition
 
-### Measure accuracy on Saraga and train on it
+### Recognise concerts as Indian music
 
-**What:** Get the Saraga data, run `scripts/ragas/evaluate.ts`, put the accuracy and the confusion pairs in `PRODUCT.md`, then run `scripts/ragas/train.ts` and commit `src/theory/ragas/learned.json`.
+**What:** Fix the Indian-or-Western guess in `src/audio/features.ts`, and check it on real recordings of both kinds.
 
-**Why:** Nobody knows yet how often the top raga is right on a real concert. The engine, the training and the album-held-out evaluation are written and have run on made-up data only.
+**Why:** It called 1 of 103 Saraga concerts Indian, so the raga card starts at the bottom of the Scales tab and is missing from Overview until the listener presses "This is a raga performance". It also calls the synthesised Jingle Bells Indian, because its bass stays on the tonic.
 
-**Context:** On 2026-12-23 Zenodo restricted this network after too many quick requests. A person can lift that by opening <https://zenodo.org/records/4301737> in a browser, or can download the zip there and pass it with `--zip`. The dataset is non-commercial (CC BY-NC-SA 4.0), and so is a model trained on it. Check the 12 audio recordings end to end as well, including whether Sa is found.
+**Context:** The guess relies on a droning bass on the key's tonic and on glides, and concerts show little of either (median 19% and 12%). Chord clarity and glide separate the concerts from the synthesised landing tunes, but those are not real songs, so a threshold set on them could mislabel real Western music. It needs a few dozen real Western recordings, vocal pop included. `scripts/ragas/evaluate-audio.ts` already stores the features of every concert in `data/saraga/heard/`.
+
+**Effort:** M
+**Priority:** P1
+**Depends on:** Western test recordings
+
+### Show the drone-free melody in the notation of a concert
+
+**What:** Use `leadCurve` for the notes and the pitch line when the recording is a raga performance.
+
+**Why:** The raga card reads a melody without the tanpura, while the Notation tab still writes the older one, which holds drone notes through the singer's breaths.
 
 **Effort:** S
-**Priority:** P1
-**Depends on:** The download
+**Priority:** P2
+**Depends on:** Recognise concerts as Indian music
+
+### Add the ragas that get confident wrong names
+
+**What:** Records for Paraj, Sohani, Poorva (Purvi), Gauri, Bahar and Sawani.
+
+**Why:** Of 39 concerts in ragas the app does not know, these six were named confidently as another raga (Puriya Dhanashree, Puriya, Lalit, Jog, Bilaskhani Todi).
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** None
+
+### Train on more recordings per raga
+
+**What:** Collect three or more recordings of each raga, from different artists, and try `scripts/ragas/train.ts` again.
+
+**Why:** Training on Saraga made recognition worse, so no trained file is included. On 2026-12-23, on albums it had not seen, the trained model named 72% of 64 concerts correctly and the written records alone 83%. No blend strength or weight setting tried did clearly better than the records. Saraga has a single recording for 9 of the 30 ragas it shares with the app, too few to learn from.
+
+**Context:** `scripts/ragas/evaluate.ts` prints both numbers side by side. The CompMusic Hindustani raga dataset (300 recordings, 30 ragas, on request from Universitat Pompeu Fabra) is the likely source. A model trained on Saraga would be non-commercial (CC BY-NC-SA 4.0).
+
+**Effort:** M
+**Priority:** P3
+**Depends on:** The data
 
 ### Have a musician check the raga records
 

@@ -72,4 +72,4 @@ Song titles were also checked on SG (bandish pages), baithak.org, raag-hindustan
 
 ## Recordings
 
-Training and measurement use **Saraga 1.5, Hindustani** (Music Technology Group, Universitat Pompeu Fabra, <https://doi.org/10.5281/zenodo.4301737>), licensed CC BY-NC-SA 4.0: attribution, non-commercial use only, share alike. No recording or pitch track is stored in this repository. A `learned.json` made from it would carry the same non-commercial terms.
+Measurement uses **Saraga 1.5, Hindustani** (Music Technology Group, Universitat Pompeu Fabra, <https://doi.org/10.5281/zenodo.4301737>), licensed CC BY-NC-SA 4.0: attribution, non-commercial use only, share alike. No recording or pitch track is stored in this repository. No trained file is included; a `learned.json` made from Saraga would carry the same non-commercial terms. Half of its albums were used to choose the settings of the listening step (how the drone is removed, the voice range, when a frame counts as silent, and the weight of the key finder); no raga record was changed because of it.

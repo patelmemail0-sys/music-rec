@@ -358,14 +358,14 @@ export function middleSa(curve: PitchCurve, saPc: number): number {
   return best;
 }
 
-/** Weight of the drone against the melody when choosing Sa. */
-const DRONE_WEIGHT = 1.5;
+/** Weights of the drone and of the key finder's correlation against the melody when choosing Sa. */
+const DRONE_WEIGHT = 1.5, KEY_WEIGHT = 2;
 
 /**
  * Finds Sa and the ragas that fit. Every pitch class is tried as Sa: the right one is where the drone stands and where
- * some raga explains the melody well.
+ * some raga explains the melody well. `key` is the key finder's correlation for each tonic.
  */
-export function fitRagas(curve: PitchCurve, opts: { saPc?: number; drone?: number[]; model?: RagaModel } = {}): RagaFit {
+export function fitRagas(curve: PitchCurve, opts: { saPc?: number; drone?: number[]; key?: number[]; model?: RagaModel } = {}): RagaFit {
   const model = opts.model ?? RECORD_MODEL;
   const at = (saPc: number): RagaFit => {
     const summary = summarizeMelody(segmentSwaras(curve, middleSa(curve, saPc)));
@@ -376,7 +376,7 @@ export function fitRagas(curve: PitchCurve, opts: { saPc?: number; drone?: numbe
   let best: RagaFit | null = null, bestScore = -Infinity;
   for (let pc = 0; pc < 12; pc++) {
     const fit = at(pc);
-    const score = (fit.matches[0]?.score ?? 0) + (opts.drone ? DRONE_WEIGHT * Math.log(opts.drone[pc] + 0.01) : 0);
+    const score = (fit.matches[0]?.score ?? 0) + (opts.drone ? DRONE_WEIGHT * Math.log(opts.drone[pc] + 0.01) : 0) + (opts.key ? KEY_WEIGHT * opts.key[pc] : 0);
     if (score > bestScore) { bestScore = score; best = fit; }
   }
   return best!;

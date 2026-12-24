@@ -1,22 +1,27 @@
-// Accuracy on real concerts. The recordings are not in git and scoring them all is slow, so this is skipped, and says so,
-// unless it is asked for:
+// Accuracy on real concerts. The recordings are not in git, so this is skipped, and says so, until all are fetched:
 //   node scripts/ragas/fetch-saraga.mjs
-//   SARAGA=1 bunx vitest run tests/ragas/saraga.test.ts
 import { describe, it, expect } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { RAGAS } from '../../src/theory/ragas';
-import { ragaSwaras, swaraPc } from '../../src/theory/ragas/schema';
-import { accuracy, heldOut, loadLabelled, prepare, type Scored } from '../../scripts/ragas/saraga';
-import { PRIOR } from '../../scripts/ragas/prior';
+import { RECORD_MODEL, rankRagas } from '../../src/theory/ragaFit';
+import { DATA, loadLabelled, noteSetScores, summarize } from '../../scripts/ragas/saraga';
+
+// A download that stopped halfway is not a fair sample, so all 108 recordings have to be there.
+const manifest = join(DATA, 'manifest.json'), complete = existsSync(manifest) && JSON.parse(readFileSync(manifest, 'utf8')).length >= 108;
 
 describe('Saraga Hindustani', () => {
-  it.skipIf(!process.env.SARAGA)('names more concerts correctly than matching note sets does, on albums it never saw', async () => {
-    const items = prepare(loadLabelled().tracks);
-    expect(items.length).toBeGreaterThan(40);
-    const sets = RAGAS.map((r) => new Set(ragaSwaras(r).map(swaraPc)));
-    const byNotes: Scored[] = items.map(({ track, test }) => {
-      const shares = sets.map((s) => test.hist.reduce((a, v, pc) => a + (s.has(pc) ? v : -v), 0) - 0.004 * s.size);
-      return { track, shares, order: shares.map((_, i) => i).sort((a, b) => shares[b] - shares[a]) };
-    });
-    expect(accuracy(await heldOut(items, PRIOR))).toBeGreaterThan(accuracy(byNotes));
-  }, 300_000);
+  it.skipIf(!complete)('names concerts correctly far more often than matching note sets does', () => {
+    const { tracks } = loadLabelled();
+    expect(tracks.length).toBeGreaterThan(40);
+    let engine = 0, noteSets = 0;
+    for (const t of tracks) {
+      const m = summarize(t), z = noteSetScores(m.hist);
+      if (rankRagas(m, RECORD_MODEL)[0].raga === RAGAS[t.answer]) engine++;
+      if (z.indexOf(Math.max(...z)) === t.answer) noteSets++;
+    }
+    // First measured on 2026-12-23: 53 of 64, against 33 for note sets (whole recordings). A drop below three in four means a change broke something.
+    expect(engine / tracks.length).toBeGreaterThan(0.75);
+    expect(engine).toBeGreaterThan(noteSets + 10);
+  }, 60_000);
 });

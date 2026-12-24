@@ -1,0 +1,61 @@
+/**
+ * Finds a tanpura in the spectral peaks and takes it out. Its strings never stop, so whatever keeps sounding
+ * at one pitch while the voice is elsewhere is accompaniment, and what is left above that level is the voice or instrument
+ * on top. Without this the melody tracker follows the drone through every breath, and a raga is known by where its
+ * phrases end.
+ */
+import type { PeakStore } from './chroma';
+
+const LOW = 30, PER_SEMITONE = 5, BINS = 90 * PER_SEMITONE, STEPS = 200;
+/** A level counts as constant when it is reached in this share of the frames that can tell. */
+const CONSTANCY = 0.5;
+/** With fewer frames than this share to judge by, a pitch is not called a drone. */
+const MIN_EVIDENCE = 0.05;
+const bin = (midi: number) => Math.round((midi - LOW) * PER_SEMITONE);
+/** The partials of a voice, and of one an octave lower in case the melody was heard an octave too high. */
+const PARTIALS = Array.from({ length: 12 }, (_, h) => 12 * Math.log2(h + 1) - 12);
+
+/**
+ * The loudness that is always there at each fifth of a semitone from MIDI 30. `voice` is the melody in the same pitch
+ * units as the peaks. While the voice is on a note, that note and its partials say nothing about a drone, so those frames
+ * are left out: a singer without a tanpura who dwells on Sa is not accompanied by Sa.
+ */
+export function findDrone(peaks: PeakStore, frames: number, voice: ArrayLike<number>): Float32Array {
+  const level = new Float32Array(BINS);
+  let top = 0;
+  for (let i = 0; i < peaks.count; i++) if (peaks.weight[i] > top) top = peaks.weight[i];
+  if (!top || !frames) return level;
+  // For every pitch, how often each loudness was heard. A partial wanders by a bin, so its neighbours count too.
+  const heard = new Uint32Array(BINS * STEPS), now = new Float32Array(BINS), canTell = new Uint32Array(BINS).fill(frames), own = new Int32Array(BINS).fill(-1);
+  for (let f = 0; f < frames; f++) {
+    if (!Number.isNaN(voice[f])) {
+      for (const p of PARTIALS) for (let b = bin(voice[f] + p) - 3, k = 0; k < 7; k++, b++) if (b >= 0 && b < BINS && own[b] !== f) { own[b] = f; canTell[b]--; }
+    }
+    const s = peaks.offsets[f], e = peaks.offsets[f + 1];
+    for (let i = s; i < e; i++) for (let b = bin(peaks.midi[i]) - 1, k = 0; k < 3; k++, b++) if (b >= 0 && b < BINS && own[b] !== f && peaks.weight[i] > now[b]) now[b] = peaks.weight[i];
+    for (let i = s; i < e; i++) for (let b = bin(peaks.midi[i]) - 1, k = 0; k < 3; k++, b++) {
+      if (b >= 0 && b < BINS && now[b] > 0) { heard[b * STEPS + Math.min(STEPS - 1, Math.floor((now[b] / top) * STEPS))]++; now[b] = 0; }
+    }
+  }
+  for (let b = 0; b < BINS; b++) {
+    if (canTell[b] < MIN_EVIDENCE * frames) continue;
+    let n = 0;
+    for (let l = STEPS - 1; l >= 0; l--) { n += heard[b * STEPS + l]; if (n >= CONSTANCY * canTell[b]) { level[b] = ((l + 0.5) / STEPS) * top; break; } }
+  }
+  return level;
+}
+
+/** The same peaks with the constant level subtracted at every pitch. */
+export function removeDrone(peaks: PeakStore, frames: number, level: Float32Array): PeakStore {
+  const midi = new Float32Array(peaks.count), weight = new Float32Array(peaks.count), offsets = new Uint32Array(peaks.offsets.length);
+  let count = 0;
+  for (let f = 0; f < frames; f++) {
+    for (let i = peaks.offsets[f]; i < peaks.offsets[f + 1]; i++) {
+      const w = peaks.weight[i] - (level[bin(peaks.midi[i])] ?? 0);
+      if (w > 0) { midi[count] = peaks.midi[i]; weight[count] = w; count++; }
+    }
+    offsets[f + 1] = count;
+  }
+  offsets.fill(count, frames + 1);
+  return { midi: midi.subarray(0, count), weight: weight.subarray(0, count), offsets, count };
+}

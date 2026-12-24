@@ -19,7 +19,8 @@ import type { KeyEstimate, Mode } from './theory/key';
 import type { NotationContext, NotationSystem } from './theory/notation';
 import { fitScales, bestPerTradition, scalePitchClasses, type ScaleMatch, pentatonicCoverage } from './theory/scaleFit';
 import { melakarta, melakartaForSemitones } from './theory/scales';
-import { dronePresence, fitRagas, phraseEvidence } from './theory/ragaFit';
+import { phraseEvidence } from './theory/ragaFit';
+import { readRaga } from './theory/readRaga';
 import { LEARNED, RAGA_MODEL } from './theory/ragas/model';
 import { traditionScores } from './audio/features';
 import { transposeKey } from './theory/transpose';
@@ -59,6 +60,8 @@ export default function App() {
   const [layer, setLayer] = useState<Layer>('melody');
   const [transpose, setTranspose] = useState(0);
   const [shiftOriginal, setShiftOriginal] = useState(false);
+  /** The listener's word on whether this is a raga performance, which overrules the app's guess. */
+  const [asRaga, setAsRaga] = useState<boolean | null>(null);
   const [selectedScale, setSelectedScale] = useState<{ id: string; tonicPc: number } | null>(null);
 
   const result = status.state === 'done' ? status.result : null;
@@ -68,7 +71,7 @@ export default function App() {
     if (source?.url.startsWith('blob:')) URL.revokeObjectURL(source.url);
     setSource(s);
     setChooserOpen(false);
-    setKeyOverride(null); setTranspose(0); setSelectedScale(null); setShiftOriginal(false);
+    setKeyOverride(null); setTranspose(0); setSelectedScale(null); setShiftOriginal(false); setAsRaga(null);
     void analyzeBlob(s.blob);
   };
 
@@ -102,21 +105,19 @@ export default function App() {
   }, [matches, selectedScale]);
   const scalePcs = useMemo(() => (selected ? scalePitchClasses(selected.scale, selected.tonicPc) : []), [selected]);
 
-  // Raga music often avoids or weakens its own tonic, which misleads a Western key finder, so Sa is first looked for in
-  // the drone and the melody without the key's help.
-  const freeRagaFit = useMemo(() => (result ? fitRagas(result.melodyCurve, { drone: dronePresence(result.chromagram), model: RAGA_MODEL }) : null), [result]);
+  // Raga music often avoids or weakens its own tonic, which misleads a key finder, so the drone and the melody count too.
+  const autoRagaFit = useMemo(() => (result ? readRaga(result, RAGA_MODEL) : null), [result]);
 
   const scores = useMemo(() => {
     if (!result) return null;
     const pent = pentatonicCoverage(matches);
     const pentWestern = perTradition.western[0]?.scale.degrees.length === 5 ? 1 : 0;
-    return traditionScores(result.features, Math.max(0, pent - 0.15) * (0.6 + 0.4 * pentWestern), freeRagaFit ? phraseEvidence(freeRagaFit, RAGA_MODEL) : 0);
-  }, [result, matches, perTradition, freeRagaFit]);
+    return traditionScores(result.features, Math.max(0, pent - 0.15) * (0.6 + 0.4 * pentWestern), autoRagaFit ? phraseEvidence(autoRagaFit, RAGA_MODEL) : 0);
+  }, [result, matches, perTradition, autoRagaFit]);
 
-  // A tonic the user picked wins, and a recording that behaves like Western music keeps the key's tonic.
-  const indian = scores !== null && scores.indian > scores.western;
-  const saPc = keyOverride?.tonicPc ?? (indian ? undefined : keyEst?.tonicPc);
-  const ragaFit = useMemo(() => (result && saPc !== undefined ? fitRagas(result.melodyCurve, { saPc, model: RAGA_MODEL }) : freeRagaFit), [result, saPc, freeRagaFit]);
+  const indian = asRaga ?? (scores !== null && scores.indian > scores.western);
+  const saPc = keyOverride?.tonicPc;
+  const ragaFit = useMemo(() => (result && saPc !== undefined ? readRaga(result, RAGA_MODEL, saPc) : autoRagaFit), [result, saPc, autoRagaFit]);
 
   // Middle octave = the tonic octave that holds the most melody time.
   const tonicMidiRef = useMemo(() => {
@@ -222,7 +223,7 @@ export default function App() {
                       <div className="grid overview">
                         <KeyCard keys={result.keys} tonicPc={keyEst.tonicPc} mode={keyEst.mode} onPick={(k) => { setKeyOverride(k === result.keys[0] ? null : { tonicPc: k.tonicPc, mode: k.mode }); setSelectedScale(null); }} />
                         <TempoCard tempo={result.tempo} tuningOffsetCents={result.tuningOffsetCents} a4Hz={result.a4Hz} duration={result.duration} rmsDb={result.rmsDb} />
-                        <FrameworkCard scores={scores} features={result.features} />
+                        <FrameworkCard scores={scores} features={result.features} asRaga={asRaga} onAsRaga={setAsRaga} />
                       </div>
                     </section>
                   </Reveal>
@@ -238,20 +239,16 @@ export default function App() {
               {tab === 'scales' && ragaFit && (() => {
                 const raga = (
                   <RagaCard
-                    fit={ragaFit} model={RAGA_MODEL} trained={LEARNED !== null} indian={indian} preferFlats={keyEst.preferFlats} notationSa={keyEst.tonicPc}
-                    autoSa={keyOverride ? (indian ? freeRagaFit?.saPc ?? ragaFit.saPc : result.keys[0].tonicPc) : ragaFit.saPc}
+                    fit={ragaFit} model={RAGA_MODEL} trained={LEARNED !== null} indian={indian} toldSo={asRaga !== null} onAsRaga={() => setAsRaga(true)} preferFlats={keyEst.preferFlats} notationSa={keyEst.tonicPc}
+                    saChosen={keyOverride !== null}
                     onUseSa={(pc) => { setKeyOverride(pc === null ? null : { tonicPc: pc, mode: result.keys.find((k) => k.tonicPc === pc)?.mode ?? keyEst.mode }); setSelectedScale(null); }}
                     onSeek={player.seek} recordedNow={source?.kind === 'recording'}
                   />
                 );
                 const scales = <ScaleMatches perTradition={perTradition} selected={selected} onSelect={(m) => setSelectedScale({ id: m.scale.id, tonicPc: m.tonicPc })} preferFlats={keyEst.preferFlats} tonicMidiRef={tonicMidiRef} />;
                 // The raga leads when the music is Indian classical; otherwise the scale names do.
-                return (
-                  <>
-                    <Reveal i={0}>{indian ? raga : scales}</Reveal>
-                    <Reveal i={1}>{indian ? scales : raga}</Reveal>
-                  </>
-                );
+                const cards = [<Reveal key="raga" i={indian ? 0 : 1}>{raga}</Reveal>, <Reveal key="scales" i={indian ? 1 : 0}>{scales}</Reveal>];
+                return <>{indian ? cards : cards.reverse()}</>;
               })()}
 
               {tab === 'notation' && (
@@ -266,7 +263,7 @@ export default function App() {
                       ctx={ctx}
                       keyEst={{ tonicPc: transposedKey.tonicPc, mode: keyEst.mode, preferFlats: transposedKey.preferFlats }}
                       transpose={transpose}
-                      chordsLikely={scores.western >= scores.indian}
+                      chordsLikely={!indian}
                     />
                   </Reveal>
                   <Reveal i={1}>

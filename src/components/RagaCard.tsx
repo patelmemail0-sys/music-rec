@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { confidenceOf, evidenceFor, type RagaFit, type RagaMatch, type RagaModel } from '../theory/ragaFit';
 import { JATI_LABEL, PRAHAR_LABEL, absentDegrees, arohaSwaras, avarohaSwaras, jatiOf, praharOfHour, varjit, type Raga, type Swara } from '../theory/ragas/schema';
 import { RAGAS, ragaById } from '../theory/ragas';
@@ -19,7 +19,7 @@ function Sources({ raga, trained }: { raga: Raga; trained: boolean }) {
           <ul>{raga.disputed.map((d) => <li key={d}>{d}</li>)}</ul>
         </details>
       )}
-      <p>Percentages compare the {RAGAS.length} ragas in this app with each other, so a raga outside that list appears as its nearest neighbour.{!trained && ' How often the top match is right has not been measured on concert recordings.'}</p>
+      <p>Percentages compare the {RAGAS.length} ragas in this app with each other, so a raga outside that list appears as its nearest neighbour.{!trained && ' In a test on 64 concerts in these ragas, the top match was right for 47. The settings had been adjusted on 27 of them.'}</p>
       <p>Raga details are compiled from references and not yet checked by a musician.</p>
     </div>
   );
@@ -28,15 +28,18 @@ function Sources({ raga, trained }: { raga: Raga; trained: boolean }) {
 interface Props {
   fit: RagaFit;
   model: RagaModel;
-  /** Whether the model was trained and measured on concert recordings. */
+  /** Whether learned.json is in use; the measured accuracy is for the written records without it. */
   trained: boolean;
-  /** Whether the recording behaves like Indian classical music at all. */
+  /** Whether the recording counts as Indian classical music, by its sound or because the listener said so. */
   indian: boolean;
+  /** Whether that is the listener's word and not the app's guess. */
+  toldSo: boolean;
+  onAsRaga: () => void;
   preferFlats: boolean;
   /** Tonic the rest of the app is using. */
   notationSa: number;
-  /** The Sa the app finds by itself. Differs from the fit's when the user chose another. */
-  autoSa: number;
+  /** Whether the listener picked the key or Sa, here or in the key card. */
+  saChosen: boolean;
   /** Sets Sa for the whole app; null goes back to the automatic one. */
   onUseSa: (pc: number | null) => void;
   onSeek: (seconds: number) => void;
@@ -44,11 +47,14 @@ interface Props {
   recordedNow: boolean;
 }
 
-export function RagaCard({ fit, model, trained, indian, preferFlats, notationSa, autoSa, onUseSa, onSeek, recordedNow }: Props) {
+export function RagaCard({ fit, model, trained, indian, toldSo, onAsRaga, preferFlats, notationSa, saChosen, onUseSa, onSeek, recordedNow }: Props) {
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [phrase, setPhrase] = useState<string | null>(null);
   // Some buttons disappear when pressed; focus then moves to the heading above what changed, not to the page.
   const nameRef = useRef<HTMLDivElement>(null), ladderRef = useRef<HTMLHeadingElement>(null);
+  // Saying "this is a raga performance" moves the card to the top of the page; focus goes along.
+  const wasIndian = useRef(indian);
+  useEffect(() => { if (indian && !wasIndian.current) nameRef.current?.focus(); wasIndian.current = indian; }, [indian]);
   const top = fit.matches[0];
   if (!top) {
     return (
@@ -84,7 +90,12 @@ export function RagaCard({ fit, model, trained, indian, preferFlats, notationSa,
         <h2>Raga</h2>
         <span className="sub">Judged by phrases, resting notes and direction, not only by which notes occur.</span>
       </div>
-      {!indian && <div className="notice">This recording behaves more like Western music than a raga performance. The nearest raga is shown for comparison only.</div>}
+      {!indian && (
+        <div className="notice raga-ask">
+          <span>{toldSo ? 'You said this is not a raga performance, so the raga is only the nearest match.' : 'This sounds like Western music to the app, so the raga is only the nearest match. The app often says that about real concerts too.'}</span>
+          <button className="btn sm" onClick={onAsRaga}>This is a raga performance</button>
+        </div>
+      )}
 
       <div className="raga-top">
         <div>
@@ -98,7 +109,7 @@ export function RagaCard({ fit, model, trained, indian, preferFlats, notationSa,
                 <button className="btn ghost sm" onClick={() => chooseSa(notationSa)}>Try {keySa} as Sa</button>
               </>
             )}
-            {fit.saPc !== autoSa && <button className="btn ghost sm" onClick={() => chooseSa(null)}>Back to automatic Sa</button>}
+            {saChosen && <button className="btn ghost sm" onClick={() => chooseSa(null)}>Back to automatic Sa</button>}
           </div>
           <p className="raga-feeling">{raga.feeling}</p>
         </div>

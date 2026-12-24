@@ -222,6 +222,8 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 }
 
 .notice { padding: 12px 16px; border-radius: var(--r); background: var(--panel-2); border: 1px solid var(--line); color: var(--text-2); font-size: 0.9rem; }
+.notice.raga-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.notice.raga-ask span { flex: 1 1 320px; }
 .notice.error { background: var(--rose-tint); border-color: rgba(212, 122, 106, 0.35); color: var(--rose-text); }
 
 /* ------------------------------------------------------------------ progress */

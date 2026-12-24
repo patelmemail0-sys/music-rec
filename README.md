@@ -87,7 +87,7 @@ All DSP lives in `src/audio/` and runs in a Web Worker (`src/workers/analysis.wo
 6. **Bass** — YIN (FFT-accelerated) on a low-passed copy of the signal.
 7. **Tempo** — autocorrelation of the detrended onset envelope with a log-normal tempo prior; the beat phase is the grid that captures the most onset energy.
 8. **Scale fit** (`src/theory/scaleFit.ts`) — every scale × tonic is scored by in-scale minus out-of-scale chroma energy, with a tonic/fifth bonus and a penalty for scale degrees that never sound. The top matches per tradition are shown; the tonic is fixed to the detected (or chosen) key so all systems agree on Sa.
-9. **Raga fit** (`src/theory/ragaFit.ts`) — the melody curve is split into held notes and slides (`src/audio/swara.ts`), then every raga in `src/theory/ragas/` is scored on six clues: note balance, note-to-note movement, signature phrases, resting notes, register, and steps that break its ascent or descent. Sa is found from the drone and the melody together. A match is called clear only when the raga's own turns of phrase were heard; straight runs along its scale do not count, since any music in those notes has them. Time of day is shown, never scored.
+9. **Raga fit** (`src/theory/ragaFit.ts`) — whatever keeps sounding at one pitch while the voice is elsewhere is taken out as the drone (`src/audio/drone.ts`), the melody left over is split into held notes and slides (`src/audio/swara.ts`), then every raga in `src/theory/ragas/` is scored on six clues: note balance, note-to-note movement, signature phrases, resting notes, register, and steps that break its ascent or descent. Sa is where the melody, the drone and the key finder best agree. A match is called clear only when the raga's own turns of phrase were heard; straight runs along its scale do not count, since any music in those notes has them. Time of day is shown, never scored.
 
 The notation layer (`src/notation/quantize.ts`) snaps note events to a 16th-note grid, fills rests, splits notes across bar lines with ties, and feeds either VexFlow (staff) or a Bhatkhande-style text grid.
 
@@ -97,7 +97,7 @@ The notation layer (`src/notation/quantize.ts`) snaps note events to a 16th-note
 - Transcription is **approximate**: expect wrong octaves on fast passages, missed grace notes, and the occasional neighbouring-semitone glitch on heavy vibrato or slides. Use it as a starting point.
 - The meter is assumed to be 4/4 and the tempo constant.
 - The "musical framework" is a heuristic, not a classifier trained on data.
-- Raga recognition has **not been measured on concert recordings yet**. It is tested on two synthesised recordings and on phrases rendered from the records. It knows 41 ragas and shows the nearest one for anything else. The raga details are compiled from references and not yet checked by a musician; see `src/theory/ragas/SOURCES.md`.
+- Raga recognition names the right raga for **47 of 64 concert recordings (73%)** in ragas it knows; `PRODUCT.md` has the conditions and the misses. It knows 41 ragas and shows the nearest one for anything else, sometimes confidently. Real concerts are nearly always guessed to be Western music, so press "This is a raga performance" to correct that. The raga details are compiled from references and not yet checked by a musician; see `src/theory/ragas/SOURCES.md`.
 - Song search uses the public iTunes Search API (no key). Preview audio must be downloadable cross-origin; if a preview cannot be fetched for analysis, upload the file instead. The dev server proxies `/api/itunes` to avoid CORS; the production build falls back to direct fetch and JSONP.
 - Pitch-shifting the original recording uses the browser's playback rate, so the tempo changes with the pitch. The synth playback of the transcription is pitch-accurate.
 
@@ -107,12 +107,14 @@ The test set is [Saraga 1.5 Hindustani](https://doi.org/10.5281/zenodo.4301737) 
 
 ```bash
 node scripts/ragas/fetch-saraga.mjs --audio 12   # pitch tracks and 12 recordings, at the pace Zenodo asks for
-bun scripts/ragas/evaluate.ts                    # accuracy on albums the model never saw, and what gets confused
+bun scripts/ragas/evaluate-audio.ts path/to/saraga1.5_hindustani  # the whole app, from audio; needs ffmpeg and the unpacked dataset
+bun scripts/ragas/evaluate.ts                    # the engine alone, from the dataset's pitch tracks, and what gets confused
 bun scripts/ragas/train.ts                       # writes src/theory/ragas/learned.json
-SARAGA=1 bunx vitest run tests/ragas/saraga.test.ts  # fails if it does no better than matching note sets
 ```
 
-If Zenodo refuses the fetcher, download `saraga1.5_hindustani.zip` (4.1 GB) in a browser and add `--zip path/to/file.zip`. The app runs on the written records until `learned.json` exists. That file carries the dataset's non-commercial terms.
+If Zenodo refuses the fetcher, download `saraga1.5_hindustani.zip` (4.1 GB) in a browser and add `--zip path/to/file.zip`, or `--dir path/to/folder` if your browser unpacked it. `bun run test` includes an accuracy check whenever the data is there.
+
+The app runs on the written records alone. A trained `learned.json` would be picked up automatically, but on albums it had not seen it named 72% of concerts against 83% for the records, so none is included. It would also carry the dataset's non-commercial terms.
 
 ## Project layout
 

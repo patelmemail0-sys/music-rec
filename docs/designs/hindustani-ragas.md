@@ -16,7 +16,7 @@ Music Rec can tell which notes a recording uses. Ragas are more than their notes
 | What a raga is | An unordered set of notes | Ascent, descent, key phrases, resting notes, mood, time, look-alikes |
 | Bhupali or Deshkar | Listed as aliases of each other | Told apart, with the reason shown |
 | Tonic (Sa) | Whatever the Western key finder says | Estimated from the drone and the melody together, still editable |
-| Proof | None | Accuracy on Saraga, always on albums the model never saw |
+| Proof | None | 47 of 64 Saraga concerts named correctly from audio (73%) |
 
 ## Why it matters
 
@@ -52,9 +52,9 @@ The problem is that recognition sees notes but not melody. The one idea is to de
 4. **Training**, `scripts/ragas/`: `fetch-saraga.mjs`, `train.ts`, `evaluate.ts`. Whole albums are held out, so two tracks from one concert never sit on both sides.
 5. **Card**: full in the Scales tab, short in Overview. If the recording behaves like Western music, the card says so instead of naming a raga confidently.
 
-**What can fail, and what happens:** a wrong Sa (the card names its Sa and the user can change it); a raga outside the list (its nearest neighbour is shown, tentative unless the melody also turns the way that neighbour does, so a confident wrong name is still possible); too little melody (the card says it needs a longer phrase); a noisy transcription (scores fall together, so confidence falls).
+**What can fail, and what happens:** a wrong Sa (the card names its Sa and the user can change it); a raga outside the list (its nearest neighbour is shown, tentative unless the melody also turns the way that neighbour does, so a confident wrong name is still possible: 6 of 39 in the measurement); too little melody (the card says it needs a longer phrase); a noisy transcription (scores fall together, so confidence falls).
 
-**Tests:** every record against the schema and its thaat; parser and segmenter units; Bhupali over Deshkar and Yaman over Shuddha Kalyan on the landing recordings; the reverse direction on synthesized Deshkar and Shuddha Kalyan phrases, so the engine cannot pass by always answering Bhupali; Saraga accuracy against plain note-set matching, run on request because it is slow.
+**Tests:** every record against the schema and its thaat; parser and segmenter units; Bhupali over Deshkar and Yaman over Shuddha Kalyan on the landing recordings; the reverse direction on synthesized Deshkar and Shuddha Kalyan phrases, so the engine cannot pass by always answering Bhupali; Saraga accuracy against plain note-set matching, whenever the data is present.
 
 ### Alternatives
 
@@ -70,11 +70,17 @@ The rules cost accuracy against a large trained model and buy an explanation. Fo
 
 Nothing: it is all code and data in a pull request, and no dataset file is published.
 
+### What measuring changed (2026-12-23)
+
+- **Premise 1 was wrong for real concerts.** The melody the app extracted followed the tanpura through every breath: it had a pitch in 94% of the frames where nobody sang. From audio, 27 of 64 concerts were named correctly, against 53 from the dataset's pitch tracks. `src/audio/drone.ts` now takes out whatever keeps sounding at one pitch while the voice is on another note, and the raga is read from what is left (`leadCurve`). The ordinary melody is unchanged. The first version took out anything that sounded half the time, which deleted the long Sa of someone singing without a tanpura; the review caught it.
+- **Premise 2 held.** Sa now comes from the melody, the drone and the key finder together, whichever tradition the recording was guessed to be. Result: 47 of 64.
+- **Training did not help.** On held-out albums the trained model named 72% and the records alone 83%. No other blend strength or weight setting was clearly better than the records. No `learned.json` is included; the code stays for when there is more data.
+- **The Western-or-Indian guess fails on concerts**, 102 of 103 times. It was not retuned, because the only Western recordings at hand are clean synthesised ones. The listener can correct it instead.
+
 ### What's still uncertain
 
-- Accuracy on real concerts, until it is measured.
-- Whether the trained part beats hand-set weights on held-out albums. Both numbers are reported.
-- How well the app hears a voice over tabla and harmonium. The 12 recordings test this.
+- How often a real Western recording is guessed to be Indian, or gets a confident raga name.
+- Whether the records are right in detail: no musician has checked them.
 
 ## Review record
 

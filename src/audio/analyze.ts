@@ -4,6 +4,7 @@ import { biquad, rms, dbfs, waveformPeaks } from './filters';
 import { PeakCollector, pickPeaks, estimateTuning, buildChroma, smoothChromagram } from './chroma';
 import { trackPitch } from './pitch';
 import { extractMelody } from './melody';
+import { findDrone, removeDrone } from './drone';
 import { segmentNotes, glideIndex } from './notes';
 import { estimateTempo } from './tempo';
 import { topSpectralPeaks } from './harmonics';
@@ -126,6 +127,12 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
   const melody = segmentNotes(melodyTrack, { minDuration: 0.08 });
   if (melody.length && melody[0].start < 0.1) melody[0].start = 0; // window edge effect at t = 0
 
+  // Raga is judged on phrases and on where they end, so it gets its own reading: no drone, and a singer's range.
+  report(0.72, 'Separating the voice from the drone');
+  const lead = extractMelody(removeDrone(peakStore, frames, findDrone(peakStore, frames, melodyTrack.midi.map((v) => v + tuningOffsetCents / 100))), frames, {
+    hop: HOP, frameSize: FRAME, sampleRate, tuningSemis: tuningOffsetCents / 100, minMidi: 45, voiceCentre: 60, voiceSpread: 10, voicingRatio: 0.3,
+  });
+
   // ---------------------------------------------------------------- Bass
   report(0.82, 'Tracking bass line');
   const lp = biquad(biquad(samples, sampleRate, 'lowpass', 260), sampleRate, 'lowpass', 260);
@@ -172,6 +179,7 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
     melody,
     bass,
     melodyCurve: { times: melodyTrack.times, midi: melodyTrack.midi },
+    leadCurve: { times: lead.times, midi: lead.midi },
     tempo,
     spectrum,
     spectralPeaks,

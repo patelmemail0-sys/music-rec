@@ -4,15 +4,16 @@
 //   node scripts/ragas/fetch-saraga.mjs             pitch tracks, tonics and labels (about 185 MB over the wire)
 //   node scripts/ragas/fetch-saraga.mjs --audio 12  also the 12 smallest labelled recordings, one per raga
 //   node scripts/ragas/fetch-saraga.mjs --zip FILE  read a zip you downloaded yourself instead of Zenodo
+//   node scripts/ragas/fetch-saraga.mjs --dir FOLDER  the same, already unpacked (Safari unpacks zips by itself)
 //
 // Zenodo asks automated clients to wait 10 seconds between requests and restricts networks that do not, so this runs
 // one request at a time at that pace and merges neighbouring files into one request. Expect it to take a while; it
-// resumes where it stopped. If Zenodo answers 403, stop: open the record in a browser, download the zip, use --zip.
+// resumes where it stopped. If Zenodo answers 403, stop: open the record in a browser, download the zip, use --zip or --dir.
 //
 // Dataset: Saraga 1.5, Music Technology Group, Universitat Pompeu Fabra, https://doi.org/10.5281/zenodo.4301737,
 // CC BY-NC-SA 4.0. Nothing downloaded here is committed or shipped.
-import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, inflateRawSync } from 'node:zlib';
 
@@ -31,6 +32,8 @@ const audioArg = process.argv.indexOf('--audio');
 const audioCount = audioArg > 0 ? Number(process.argv[audioArg + 1]) : 0;
 const zipArg = process.argv.indexOf('--zip');
 const localZip = zipArg > 0 ? openSync(process.argv[zipArg + 1], 'r') : null;
+const dirArg = process.argv.indexOf('--dir');
+const localDir = dirArg > 0 ? resolve(process.argv[dirArg + 1]) : null;
 if (!Number.isInteger(audioCount) || audioCount < 0) throw new Error('--audio takes a whole number of recordings');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -91,11 +94,20 @@ async function listZip() {
   return entries.filter((e) => !e.name.startsWith('__MACOSX') && !e.name.endsWith('/') && !/(^|\/)\._/.test(e.name));
 }
 
+/** The same list from an unpacked copy, with the names the archive uses. */
+function listDir() {
+  return readdirSync(localDir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && !e.name.startsWith('.')).map((e) => {
+    const path = join(e.parentPath, e.name), size = statSync(path).size;
+    return { name: [basename(localDir), ...path.slice(localDir.length + 1).split(sep)].join('/'), path, size, csize: size };
+  });
+}
+
 /** Upper bound on an entry's end: header, name, extra field (never above 512 bytes here) and data. */
 const endOf = (e) => e.offset + 30 + Buffer.byteLength(e.name) + 512 + e.csize;
 
 /** Reads several entries, merging neighbours into single requests. Returns a map from entry name to its bytes. */
 async function readEntries(list) {
+  if (localDir) return new Map(list.map((e) => [e.name, readFileSync(e.path)]));
   const out = new Map(), runs = [];
   for (const e of [...list].sort((x, y) => x.offset - y.offset)) {
     const run = runs[runs.length - 1];
@@ -144,7 +156,7 @@ const slugify = (s) => s.normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-
 
 mkdirSync(join(OUT, 'pitch'), { recursive: true });
 mkdirSync(join(OUT, 'audio'), { recursive: true });
-const entries = await listZip();
+const entries = localDir ? listDir() : await listZip();
 const byName = new Map(entries.map((e) => [e.name, e]));
 const stems = entries.filter((e) => e.name.endsWith('.pitch.txt')).map((e) => e.name.slice(0, -'.pitch.txt'.length)).sort();
 console.log(`${stems.length} tracks in the archive`);

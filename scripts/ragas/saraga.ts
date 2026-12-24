@@ -4,11 +4,12 @@ import { join } from 'node:path';
 import type { PitchCurve } from '../../src/audio/types';
 import { segmentSwaras } from '../../src/audio/swara';
 import { RAGAS, ragaByName } from '../../src/theory/ragas';
+import { ragaSwaras, swaraPc } from '../../src/theory/ragas/schema';
 import { CLUES, DEFAULT_WEIGHTS, RECORD_GRAMMARS, balanceClues, clueValues, summarizeMelody, type Clue, type Grammar, type MelodySummary, type Weights } from '../../src/theory/ragaFit';
 import { addObserved, adjust, emptyObserved, fitWeights, observe, type Example, type Observed } from '../../src/theory/ragaLearn';
 
 export const DATA = join(import.meta.dirname, '..', '..', 'data', 'saraga');
-export interface Track { slug: string; file: string; hop: number; tonicHz: number; album: string; title: string; raags: string[]; artists: string[]; audio?: string }
+export interface Track { stem: string; slug: string; file: string; hop: number; tonicHz: number; album: string; title: string; raags: string[]; artists: string[]; audio?: string }
 export interface Labelled extends Track { answer: number; group: string; curve: PitchCurve }
 
 export function loadManifest(): Track[] {
@@ -17,15 +18,24 @@ export function loadManifest(): Track[] {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
+/** Saraga leaves some raga fields empty although the title names the raga ("Raag Kedar"). */
+export const labelOf = (t: Track): string | null => (t.raags.length === 1 ? t.raags[0] : /^raa?ga?\s/i.test(t.title) ? t.title : null);
+
+/** How the app hears concerts was tuned on every other album, so only the rest are a fair test of it. */
+export const usedForTuning = (t: Track, all: Track[] = loadManifest()): boolean => [...new Set(all.map((x) => x.album))].sort().indexOf(t.album) % 2 === 0;
+
+const NOTE_SETS = RAGAS.map((r) => new Set(ragaSwaras(r).map(swaraPc)));
+/** What the app did before (fitScales): how well each raga's bare note set covers the histogram, blind to order. */
+export const noteSetScores = (hist: number[]): number[] =>
+  NOTE_SETS.map((s) => hist.reduce((a, v, pc) => a + (s.has(pc) ? v : -v), 0) - 0.04 * [...s].filter((pc) => hist[pc] < 0.015).length - 0.004 * s.size);
+
 /** Middle Sa is MIDI 60 here, because the stored cents are already relative to each recording's tonic. */
 export const SA = 60;
 
 export function loadLabelled(): { tracks: Labelled[]; skipped: string[] } {
   const skipped: string[] = [], tracks: Labelled[] = [];
   for (const t of loadManifest()) {
-    // Saraga leaves some raga fields empty although the title names the raga ("Raag Kedar").
-    const label = t.raags.length === 1 ? t.raags[0] : /^raa?ga?\s/i.test(t.title) ? t.title : null;
-    const raga = label && ragaByName(label);
+    const label = labelOf(t), raga = label && ragaByName(label);
     if (!raga) { skipped.push(label ?? `(${t.title})`); continue; }
     const b = readFileSync(join(DATA, t.file));
     const cents = new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));

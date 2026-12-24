@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { analyze } from '../../src/audio/analyze';
 import { biquad } from '../../src/audio/filters';
 import type { AnalysisResult } from '../../src/audio/types';
-import { confidenceOf, dronePresence, fitRagas, type RagaFit } from '../../src/theory/ragaFit';
+import { confidenceOf, type RagaFit } from '../../src/theory/ragaFit';
+import { readRaga } from '../../src/theory/readRaga';
 import { RAGA_MODEL } from '../../src/theory/ragas/model';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -27,7 +28,7 @@ beforeAll(() => {
   if (!['bhupali', 'yaman', 'canon-in-d'].every((n) => existsSync(path(n)))) execFileSync('node', ['scripts/landing/gen-tracks.mjs'], { cwd: root });
   for (const name of ['bhupali', 'yaman', 'canon-in-d']) {
     const result = analyze(load(name), 22050);
-    results[name] = { result, fit: fitRagas(result.melodyCurve, { drone: dronePresence(result.chromagram), model: RAGA_MODEL }) };
+    results[name] = { result, fit: readRaga(result, RAGA_MODEL) };
   }
 }, 120_000);
 
@@ -52,7 +53,7 @@ describe('landing recordings', () => {
       const detuned = Float32Array.from({ length: Math.floor((x.length - 1) / rate) }, (_, i) => { const p = i * rate, k = Math.floor(p); return x[k] + (p - k) * (x[k + 1] - x[k]); });
       const r = analyze(detuned, 22050);
       expect(r.tuningOffsetCents).toBeCloseTo(cents, -1);
-      const [top] = fitRagas(r.melodyCurve, { drone: dronePresence(r.chromagram), model: RAGA_MODEL }).matches;
+      const [top] = readRaga(r, RAGA_MODEL).matches;
       expect([top.raga.id, confidenceOf(top)]).toEqual(['yaman', 'clear']);
     }
   }, 60_000);

@@ -53,7 +53,15 @@ Name: Music Rec. Look (chosen 2026-12-22): obsidian glass, a single dark theme, 
 ## Evidence on Hand
 
 - `landing/data/*.json`: Music Rec's own readings of synthesized renderings of public-domain tunes (Ode to Joy, Greensleeves, Canon in D, Auld Lang Syne, Jingle Bells, God Rest Ye) and raga phrases (Yaman, Bhupali). Any figure shown is the analyzer's reading of a synthesized rendering, and the page must say so.
-- Raga recognition: **accuracy on concert recordings is not measured yet**, because the test set (Saraga Hindustani) could not be downloaded. The evaluation is ready to run (`scripts/ragas/evaluate.ts`, held out by album). What is known: the two synthesised raga recordings are named correctly and kept apart from the ragas that share their notes (Bhupali 85%, Deshkar 11%; Yaman above 99%, Shuddha Kalyan below 1%). Those percentages are the engine's belief, not an accuracy, and no accuracy may be claimed from them.
+- Raga recognition, measured on 2026-12-23 on Saraga 1.5 Hindustani (first ten minutes of each concert, audio in, nothing else given). The figures may be quoted with these conditions:
+  - **The top match is right for 47 of 64 concerts (73%)** and the raga is in the top three for 53 (83%). These are the concerts whose raga is one of the app's 41; they cover 30 of them.
+  - How the app hears a concert was tuned on every other album. On the 37 concerts from albums not used for that, it is 29 (78%), against 16 (43%) before the tuning. Over all 64 it was 27 (42%) before.
+  - Sa is found in 80 of 103 concerts (78%), judged by the dataset's own tonic, which looks wrong for a few recordings.
+  - Given the dataset's pitch tracks and tonic for the same ten minutes, so without the app's own listening, the same engine names 53 of 64 (83%). Matching note sets, the method it replaced, names 34 (53%).
+  - When the card says "clear" or "likely" and the raga is one the app knows, it was right 18 times of 19. For 39 concerts in ragas the app does not know, it still said so 6 times, each time naming another raga (for example Paraj as Puriya Dhanashree). The rest were marked "nearest match, not certain".
+  - Misses: Malkauns as Bhimpalasi, Bhimpalasi as Kafi (twice), Dhani as Pilu and as Bhairavi, Abhogi as Kafi, Bageshree as Jhinjhoti, Bhairav as Bihag, Bhairavi as Kirwani, Bihag as Rageshri, Bilaskhani Todi as Bhairavi, Des as Kedar, Hamir as Bhairavi, Miyan ki Todi as Shree, Miyan Malhar as Jog, Multani as Lalit, Yaman as Darbari Kanada.
+  - **The Indian-or-Western guess does not work on concerts:** it called 1 of 103 Indian. The app says it is often wrong and lets the listener correct it, in either direction. How it does on real Western recordings is not measured.
+- The two synthesised raga recordings are named correctly and kept apart from the ragas that share their notes. The percentages beside raga names are the engine's belief, not an accuracy, and no accuracy may be claimed from them.
 - Raga details are compiled from references and not yet checked by a musician (`src/theory/ragas/SOURCES.md`). The app says so on the card.
 - No users, testimonials, press or benchmarks yet; none may be invented.
 - Fonts: Geist, Geist Mono and Space Grotesk are self-hosted (all SIL OFL, licences in public/fonts).

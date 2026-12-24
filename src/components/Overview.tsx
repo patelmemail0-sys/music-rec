@@ -45,12 +45,13 @@ export function TempoCard({ tempo, tuningOffsetCents, a4Hz, duration, rmsDb }: {
   );
 }
 
-export function FrameworkCard({ scores, features }: { scores: TraditionScores; features: TraditionFeatures }) {
+export function FrameworkCard({ scores, features, asRaga, onAsRaga }: { scores: TraditionScores; features: TraditionFeatures; asRaga: boolean | null; onAsRaga: (raga: boolean | null) => void }) {
   const rows: Array<[string, number, string]> = [
     ['Western / harmonic', scores.western, 'chord changes, triadic harmony'],
     ['Indian classical', scores.indian, 'drone, glides (meend / gamaka), raga phrases, static harmony'],
   ];
   const top = rows.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const other = scores.indian <= scores.western;
   return (
     <div className="card">
       <div className="card-head"><h3>Musical framework</h3><span className="chip quiet">heuristic</span></div>
@@ -67,6 +68,9 @@ export function FrameworkCard({ scores, features }: { scores: TraditionScores; f
       <div className="hint" style={{ marginTop: 12 }}>
         glide index {Math.round(features.glideIndex * 100)}% · {features.chordChangeRate.toFixed(0)} chord changes/min · drone {Math.round(features.droneIndex * 100)}%
       </div>
+      <button className={`btn sm ${asRaga === other ? 'active' : ''}`} style={{ marginTop: 12 }} aria-pressed={asRaga === other} onClick={() => onAsRaga(asRaga === other ? null : other)}>
+        {other ? 'This is a raga performance' : 'This is not a raga performance'}
+      </button>
     </div>
   );
 }
