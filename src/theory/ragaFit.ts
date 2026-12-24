@@ -3,14 +3,15 @@
  *
  * Ragas that share every note cannot be separated by a histogram, so each record is turned into a small grammar and the
  * melody is scored on six clues: note balance, note-to-note movement, signature phrases, resting notes, register, and
- * how often it breaks the raga's rules. The records are the starting belief; learned.json (trained on Saraga by
- * scripts/ragas/train.ts) adjusts both the grammars and how much each clue counts. Without it the records stand alone.
+ * how often it breaks the raga's rules. For ragas with recordings to learn from, how performers really move through the
+ * raga counts as well (ragaMelody.ts); the others stand on their written record alone.
  */
 import type { PitchCurve } from '../audio/types';
 import { segmentSwaras, type SwaraNote } from '../audio/swara';
 import { RAGAS } from './ragas';
 import { SWARAS, arohaSwaras, avarohaSwaras, parsePhrase, ragaSwaras, swaraPc, type Raga, type Swara } from './ragas/schema';
 import { mod } from './pitch';
+import { melodyEvidence, melodyMap, ragaOdds, turnMap, type Melodies } from './ragaMelody';
 
 // ------------------------------------------------------------------ what was sung
 /** Index of a step from one pitch class to another, going up or down. */
@@ -242,11 +243,17 @@ export function clueValues(m: MelodySummary, g: Grammar, hits = phraseHits(m, g)
 
 // ------------------------------------------------------------------ ranking
 export type Weights = Record<Clue, number>;
-/** Used when there is no trained file. */
 export const DEFAULT_WEIGHTS: Weights = { notes: 4, movement: 4, phrases: 1, rests: 1.5, register: 1, rules: 4 };
 
-export interface RagaModel { grammars: readonly Grammar[]; weights: Weights }
-export const RECORD_MODEL: RagaModel = { grammars: RECORD_GRAMMARS, weights: DEFAULT_WEIGHTS };
+export interface RagaModel {
+  grammars: readonly Grammar[];
+  weights: Weights;
+  /** Turns differences between scores into belief, set so that the shares shown are about as often right as they say. */
+  sureness: number;
+  /** What recorded performances sound like, for the ragas that have some. */
+  melodies?: Melodies;
+}
+export const RECORD_MODEL: RagaModel = { grammars: RECORD_GRAMMARS, weights: DEFAULT_WEIGHTS, sureness: 0.6 };
 
 export interface RagaMatch {
   raga: Raga;
@@ -256,36 +263,42 @@ export interface RagaMatch {
   clues: ClueValues;
   /** The phrases clue without straight scale runs: what was heard that only a raga explains. */
   telling: number;
+  /** Log-odds from recorded performances of this raga; null when it has none or there is too little melody. */
+  odds: number | null;
 }
 
-/** Turns differences between scores into belief, set so that the shares shown are about as often right as they say. */
-const SURENESS = 0.6;
-
-export function rankRagas(m: MelodySummary, model: RagaModel): RagaMatch[] {
+/** `odds` comes from ragaOdds() for the same Sa. */
+export function rankRagas(m: MelodySummary, model: RagaModel, odds?: Map<string, number>): RagaMatch[] {
   const out = model.grammars.map((g) => {
     const hits = phraseHits(m, g), clues = clueValues(m, g, hits);
-    return { raga: g.raga, clues, telling: phraseScore(hits.filter((h) => !h.run), m), score: CLUES.reduce((a, c) => a + model.weights[c] * clues[c], 0), share: 0 };
+    const heard = odds?.get(g.raga.id) ?? null;
+    const score = CLUES.reduce((a, c) => a + model.weights[c] * clues[c], 0) + (heard === null ? 0 : melodyEvidence(heard));
+    return { raga: g.raga, clues, telling: phraseScore(hits.filter((h) => !h.run), m), odds: heard, score, share: 0 };
   });
   out.sort((a, b) => b.score - a.score);
-  const top = out[0].score, total = out.reduce((a, r) => a + Math.exp(SURENESS * (r.score - top)), 0);
-  for (const r of out) r.share = Math.exp(SURENESS * (r.score - top)) / total;
+  const top = out[0].score, total = out.reduce((a, r) => a + Math.exp(model.sureness * (r.score - top)), 0);
+  for (const r of out) r.share = Math.exp(model.sureness * (r.score - top)) / total;
   return out;
 }
 
 export type Confidence = 'clear' | 'likely' | 'tentative' | 'unclear';
 /**
- * Below this share the top raga is not worth announcing. On 90-second clips of concerts, among them ragas the app does
- * not know, it was right for 10 of 83, and being well ahead of the second raga did not make it more reliable.
+ * Below this share the top raga is not worth announcing. On 90-second clips of concerts, judged by the written records
+ * alone and with ragas the app does not know among them, it was right for 10 of 83, and being well ahead of the second
+ * raga did not make it more reliable.
  */
 export const NAMEABLE_SHARE = 0.3;
 /**
  * A big share only says the other ragas fit worse, which is also true of a tune that is in no raga at all. Hearing the
- * raga's own phrases, beyond runs along its scale, is what separates the two, so without them the answer stays tentative.
+ * raga's own phrases, beyond runs along its scale, separates the two, and so do recorded performances of the raga: the
+ * answer stays tentative unless one of them speaks for it, and a melody unlike every recording of its raga is not named.
  */
 export function confidenceOf(m: RagaMatch): Confidence {
-  if (m.share >= 0.7 && m.telling >= 1) return 'clear';
-  if (m.share >= 0.4 && m.telling >= 0.3) return 'likely';
-  return m.share >= NAMEABLE_SHARE ? 'tentative' : 'unclear';
+  const odds = m.odds ?? NaN, unlike = odds < -2;
+  if (m.share < NAMEABLE_SHARE || (unlike && m.share < 0.7)) return 'unclear';
+  if (!unlike && m.share >= 0.7 && (m.telling >= 1 || odds >= 2)) return 'clear';
+  if (!unlike && m.share >= 0.5 && (m.telling >= 0.3 || odds >= 0)) return 'likely';
+  return 'tentative';
 }
 
 // ------------------------------------------------------------------ the whole answer for one recording
@@ -363,16 +376,16 @@ const TANPURA_WEIGHT = 14, KEY_WEIGHT = 1;
  * for each tonic. Doubt about Sa lowers every share, because a raga named from the wrong Sa is wrong.
  */
 export function fitRagas(curve: PitchCurve, opts: { saPc?: number; tanpura?: number[]; key?: number[]; model?: RagaModel } = {}): RagaFit {
-  const model = opts.model ?? RECORD_MODEL;
+  const model = opts.model ?? RECORD_MODEL, map = model.melodies ? melodyMap(curve) : null;
   const at = (saPc: number): RagaFit => {
     const summary = summarizeMelody(segmentSwaras(curve, middleSa(curve, saPc)));
     const enough = summary.seconds >= MIN_MELODY_SECONDS && summary.stepCount >= MIN_STEPS;
-    return { saPc, summary, matches: enough ? rankRagas(summary, model) : [] };
+    return { saPc, summary, matches: enough ? rankRagas(summary, model, map && model.melodies ? ragaOdds(turnMap(map, saPc), model.melodies) : undefined) : [] };
   };
   if (opts.saPc !== undefined) return at(opts.saPc);
   const fits = Array.from({ length: 12 }, (_, pc) => at(pc));
   const belief = fits.map((f, pc) => TANPURA_WEIGHT * (opts.tanpura?.[pc] ?? 0) + KEY_WEIGHT * (opts.key?.[pc] ?? 0)
-    + (f.matches.length ? SURENESS * f.matches[0].score - Math.log(f.matches[0].share) : 0));
+    + (f.matches.length ? model.sureness * f.matches[0].score - Math.log(f.matches[0].share) : 0));
   const top = Math.max(...belief), total = belief.reduce((a, b) => a + Math.exp(b - top), 0), best = fits[belief.indexOf(top)];
   return { ...best, matches: best.matches.map((m) => ({ ...m, share: m.share / total })) };
 }

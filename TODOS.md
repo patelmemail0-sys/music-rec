@@ -84,17 +84,17 @@
 **Priority:** P2
 **Depends on:** None
 
-### Train on more recordings per raga
+### Recordings for the 18 ragas the app has not heard
 
-**What:** Collect three or more recordings of each raga, from different artists, and try `scripts/ragas/train.ts` again.
+**What:** Several recordings each, from different performers, of Bahar, Bhairavi, Bhimpalasi, Charukeshi, Deshkar, Dhani, Durga, Hamir, Jaunpuri, Jhinjhoti, Kafi, Kirwani, Multani, Patdeep, Pilu, Puriya, Shuddha Kalyan and Tilak Kamod, then `scripts/ragas/train.ts` again. Khamaj has only two performers and needs more too.
 
-**Why:** Training on Saraga made recognition worse, so no trained file is included. On 2026-12-23, on albums it had not seen, the trained model named 72% of 64 concerts correctly and the written records alone 83%. No blend strength or weight setting tried did clearly better than the records. Saraga has a single recording for 9 of the 30 ragas it shares with the app, too few to learn from.
+**Why:** On iTunes previews these ragas are right 58% of the time, against 76% for the 30 the app has recordings of. Letting a raga borrow from its nearest recorded relative was tried and made no clear difference.
 
-**Context:** `scripts/ragas/evaluate.ts` prints both numbers side by side. The CompMusic Hindustani raga dataset (300 recordings, 30 ragas, on request from Universitat Pompeu Fabra) is the likely source. A model trained on Saraga would be non-commercial (CC BY-NC-SA 4.0).
+**Context:** In an experiment that also learned from the melody lines of iTunes previews (tested on other performers), previews went from 121 to 136 right of 174. Nothing from it is in the app: whether to learn from Apple's previews is a decision for the owner.
 
 **Effort:** M
-**Priority:** P3
-**Depends on:** The data
+**Priority:** P1
+**Depends on:** The recordings
 
 ### Have a musician check the raga records
 

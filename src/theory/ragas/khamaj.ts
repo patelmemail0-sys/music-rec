@@ -13,6 +13,8 @@ export const KHAMAJ: Raga[] = [
     confusables: [
       { id: 'des', name: 'Des', tell: 'Des climbs through Re and Ma and always comes to rest on Re. Khamaj climbs through Ga and rests there.' },
       { id: 'jhinjhoti', name: 'Jhinjhoti', tell: 'Jhinjhoti works low in the voice, around the low Dha and Pa, and uses mostly komal Ni.' },
+      { id: 'alhaiya-bilawal', name: 'Alhaiya Bilawal', tell: 'Same notes. Alhaiya Bilawal skips Ma going up and touches komal Ni only between two Dhas. Khamaj climbs through Ma and comes straight down through komal Ni.' },
+      { id: 'gaud-malhar', name: 'Gaud Malhar', tell: 'Same notes. Gaud Malhar rests on Ma and turns back to Re before it leaps to Pa. Khamaj climbs straight through Ga and Ma and rests on Ga.' },
     ],
     bandish: [{ title: 'Vaishnav jan to', form: 'bhajan, as commonly sung' }],
     disputed: ['Performers mix in other notes freely, especially in thumri.'],
@@ -30,6 +32,8 @@ export const KHAMAJ: Raga[] = [
       { id: 'tilak-kamod', name: 'Tilak Kamod', tell: 'Tilak Kamod uses mostly natural Ni and twists back to the low Ni. Des brings in komal Ni coming down and rests on Re.' },
       { name: 'Sorath', tell: 'Sorath hides Ga inside a slide from Ma to Re. In Des the Ga is heard clearly.' },
       { id: 'khamaj', name: 'Khamaj', tell: 'Khamaj climbs through Ga and rests there. Des climbs through Re and Ma, and rests on Re.' },
+      { id: 'alhaiya-bilawal', name: 'Alhaiya Bilawal', tell: 'Same notes. Alhaiya Bilawal climbs through Ga, skips Ma, and rests on Pa and Ga. Des climbs through Re and Ma and rests on Re.' },
+      { id: 'gaud-malhar', name: 'Gaud Malhar', tell: 'Same notes. Gaud Malhar climbs through Ga and rests on Ma. Des leaves Ga out of the climb and rests on Re.' },
     ],
     bandish: [{ title: 'Piya kar dhar dekho', form: 'khayal' }],
     disputed: ['Some reverse the dominant pair to Pa and Re.'],

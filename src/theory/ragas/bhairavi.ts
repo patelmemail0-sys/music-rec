@@ -30,6 +30,7 @@ export const BHAIRAVI: Raga[] = [
     confusables: [
       { name: 'Chandrakauns', tell: 'Chandrakauns raises Ni to natural, which pulls sharply up to Sa. In Malkauns the Ni is komal and relaxed.' },
       { id: 'dhani', name: 'Dhani', tell: 'Dhani has Pa where Malkauns has komal Dha, and is far lighter.' },
+      { id: 'madhukauns', name: 'Madhukauns', tell: 'Both slide from komal Ga to Sa. Madhukauns has tivra Ma and Pa. Malkauns has natural Ma and komal Dha, and no Pa.' },
     ],
     bandish: [{ title: 'Mukh mor mor muskat jaat', form: 'khayal, fast' }],
   },

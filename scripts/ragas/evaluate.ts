@@ -1,39 +1,40 @@
-// Raga identification accuracy on Saraga (known tonic, pitch tracks), with the confusion pairs.
+// Raga identification from the datasets' own pitch tracks and tonics, so without what the app loses by listening for itself.
 //   bun scripts/ragas/evaluate.ts
-import { RAGAS } from '../../src/theory/ragas';
-import { DEFAULT_WEIGHTS, RECORD_MODEL, confidenceOf, rankRagas } from '../../src/theory/ragaFit';
-import { PRIOR } from './prior';
-import { accuracy, heldOut, loadLabelled, noteSetScores, prepare, rank, type Item, type Scored } from './saraga';
+// The 300 concerts the app learns from are judged by models that never heard their performer. Saraga is never learned from.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { RAGAS, ragaById, type Raga } from '../../src/theory/ragas';
+import type { PitchCurve } from '../../src/audio/types';
+import { RECORD_MODEL, confidenceOf, fitRagas, type RagaModel } from '../../src/theory/ragaFit';
+import { RAGA_MODEL, modelFrom } from '../../src/theory/ragas/model';
+import { COMPMUSIC, FOLDS, curveOf, dealPerformers, lengthOf, loadConcerts } from './compmusic';
+import { loadLabelled, noteSetScores } from './saraga';
 
-const { tracks, skipped } = loadLabelled();
-const pct = (v: number) => `${(100 * v).toFixed(0)}%`;
-const ragas = new Set(tracks.map((t) => t.answer)), albums = new Set(tracks.map((t) => t.group));
-console.log(`${tracks.length} recordings, ${ragas.size} ragas, ${albums.size} albums; ${skipped.length} skipped (raga not in the corpus or no label)`);
-console.log(`Guessing the commonest raga would score ${pct(Math.max(...[...ragas].map((r) => tracks.filter((t) => t.answer === r).length)) / tracks.length)}.\n`);
+const concerts = loadConcerts(), { foldOf, heardIn } = dealPerformers(concerts), folds = Array.from({ length: FOLDS }, (_, i) => modelFrom(JSON.parse(readFileSync(join(COMPMUSIC, `fold-${i}.json`), 'utf8'))));
+interface Test { raga: Raga; length: number; cut: (from: number, seconds: number) => PitchCurve; model: RagaModel }
+const learnedFrom: Test[] = concerts.map((c) => ({ raga: ragaById(c.raga)!, length: lengthOf(c), cut: (from, seconds) => curveOf(c, from, seconds), model: folds[foldOf.get(c.artist)!] }));
+const saraga: Test[] = loadLabelled().tracks.map((t) => {
+  const f = heardIn(`${t.artists.join(' ')} ${t.album}`), at = (s: number) => Math.round(s / t.hop);
+  return { raga: RAGAS[t.answer], length: t.curve.midi.length * t.hop, cut: (from, seconds) => ({ midi: t.curve.midi.slice(at(from), at(from + seconds)), times: t.curve.times.slice(0, at(seconds)) }), model: f.length ? folds[f[0]] : RAGA_MODEL };
+});
+const pct = (n: number, all: number) => `${n}/${all} (${((100 * n) / all).toFixed(0)}%)`;
 
-function noteSets(items: Item[]): Scored[] {
-  return items.map((x) => {
-    const z = noteSetScores(x.test.hist);
-    return { track: x.track, order: z.map((_, i) => i).sort((a, b) => z[b] - z[a]), shares: z };
-  });
+console.log(`${RAGAS.length} ragas to choose from; Sa is given`);
+for (const [name, tests] of [['the 300 concerts, by models that never heard the performer', learnedFrom], ['Saraga, never learned from', saraga]] as const) {
+  console.log(`\n${name}`);
+  for (const [length, seconds] of [['first 10 minutes', 600], ['90 s from the middle', 90]] as const) {
+    const misses = new Map<string, number>(), labels = new Map<string, [number, number]>();
+    let note = 0, written = 0, first = 0, three = 0;
+    for (const x of tests) {
+      const curve = x.cut(seconds === 90 ? Math.max(0, x.length / 2 - 45) : 0, seconds), is = (r?: Raga) => Number(r === x.raga);
+      const byRecord = fitRagas(curve, { saPc: 0, model: RECORD_MODEL }), fit = fitRagas(curve, { saPc: 0, model: x.model }), z = noteSetScores(fit.summary.hist), [top] = fit.matches;
+      note += is(RAGAS[z.indexOf(Math.max(...z))]); written += is(byRecord.matches[0]?.raga); first += is(top?.raga); three += Number(fit.matches.slice(0, 3).some((m) => m.raga === x.raga));
+      if (!top) continue;
+      const l = labels.get(confidenceOf(top)) ?? [0, 0]; l[top.raga === x.raga ? 0 : 1]++; labels.set(confidenceOf(top), l);
+      if (top.raga !== x.raga) { const k = `${x.raga.name} as ${top.raga.name}`; misses.set(k, (misses.get(k) ?? 0) + 1); }
+    }
+    console.log(`  ${length.padEnd(21)} note sets ${pct(note, tests.length)}   written records ${pct(written, tests.length)}   with recordings ${pct(first, tests.length)}, in the top three ${pct(three, tests.length)}`);
+    console.log(`    label, right and wrong: ${['clear', 'likely', 'tentative', 'unclear'].map((c) => `${c} ${(labels.get(c) ?? [0, 0]).join(' and ')}`).join(', ')}`);
+    console.log(`    misses: ${[...misses].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => (n > 1 ? `${k} ${n}` : k)).join(', ')}`);
+  }
 }
-
-const rows: string[] = [];
-let shipped: Scored[] = [], whole: Item[] = [];
-for (const [name, seconds] of [['whole recording', undefined], ['10 minutes', 600], ['3 minutes', 180], ['1 minute', 60]] as const) {
-  const items = prepare(tracks, seconds);
-  const byRecords = items.map((x) => ({ track: x.track, ...rank(x.base, DEFAULT_WEIGHTS) }));
-  if (!seconds) { shipped = byRecords; whole = items; }
-  for (const [method, s] of [['note sets (before)', noteSets(items)], ['records only', byRecords], ['records + training, held-out albums', await heldOut(items, PRIOR)]] as const)
-    rows.push(`${name.padEnd(16)} ${method.padEnd(36)} top-1 ${pct(accuracy(s)).padStart(4)}   top-3 ${pct(accuracy(s, 3)).padStart(4)}   top-5 ${pct(accuracy(s, 5)).padStart(4)}`);
-}
-console.log(rows.join('\n'));
-
-const wrong = shipped.filter((s) => s.order[0] !== s.track.answer);
-console.log(`\nMisses (whole recording, records only): ${wrong.length} of ${shipped.length}`);
-for (const s of wrong) console.log(`  ${RAGAS[s.track.answer].name} heard as ${RAGAS[s.order[0]].name}, true raga ranked ${s.order.indexOf(s.track.answer) + 1}  [${s.track.title}]`);
-
-// When the card says "likely", how often is it right?
-console.log('\nLabel on the card: right, wrong');
-const labels = whole.map((x) => { const top = rankRagas(x.full, RECORD_MODEL)[0]; return { label: confidenceOf(top), right: top.raga === RAGAS[x.track.answer] }; });
-for (const l of ['clear', 'likely', 'tentative', 'unclear']) { const b = labels.filter((x) => x.label === l); console.log(`  ${l.padEnd(10)} ${b.filter((x) => x.right).length}, ${b.filter((x) => !x.right).length}`); }

@@ -21,7 +21,7 @@ import { fitScales, bestPerTradition, scalePitchClasses, type ScaleMatch } from 
 import { melakarta, melakartaForSemitones } from './theory/scales';
 import { phraseEvidence } from './theory/ragaFit';
 import { readRaga } from './theory/readRaga';
-import { LEARNED, RAGA_MODEL } from './theory/ragas/model';
+import { RAGA_MODEL } from './theory/ragas/model';
 import { traditionScores } from './audio/features';
 import { transposeKey } from './theory/transpose';
 import { mod, keyPrefersFlats } from './theory/pitch';
@@ -241,7 +241,7 @@ export default function App() {
               {tab === 'scales' && ragaFit && (() => {
                 const raga = (
                   <RagaCard
-                    fit={ragaFit} short={short} model={RAGA_MODEL} trained={LEARNED !== null} indian={indian} toldSo={asRaga !== null} onAsRaga={() => setAsRaga(true)} preferFlats={keyEst.preferFlats} notationSa={keyEst.tonicPc}
+                    fit={ragaFit} short={short} model={RAGA_MODEL} indian={indian} toldSo={asRaga !== null} onAsRaga={() => setAsRaga(true)} preferFlats={keyEst.preferFlats} notationSa={keyEst.tonicPc}
                     saChosen={keyOverride !== null}
                     onUseSa={(pc) => { setKeyOverride(pc === null ? null : { tonicPc: pc, mode: result.keys.find((k) => k.tonicPc === pc)?.mode ?? keyEst.mode }); setSelectedScale(null); }}
                     onSeek={player.seek} recordedNow={source?.kind === 'recording'}

@@ -12,7 +12,15 @@ const long = (s: Swara) => HINDUSTANI_LONG[HINDUSTANI_SHORT.indexOf(s)];
 const sure = (m: RagaMatch) => ['clear', 'likely'].includes(confidenceOf(m));
 const UNKNOWN_RAGA = `The app knows ${RAGAS.length} ragas, so this may be one it does not know.`;
 
-function Sources({ raga, trained }: { raga: Raga | null; trained: boolean }) {
+/** What the recordings the app learned from say about a match, in words. */
+function likeRecordings({ raga, odds }: RagaMatch, model: RagaModel): string {
+  const performers = model.melodies?.ragas.get(raga.id)?.performers;
+  if (!performers || odds === null) return `The app has no recordings of ${raga.name} to compare with, so this rests on its written description.`;
+  const how = odds >= 2 ? 'closely matches' : odds >= 0 ? 'resembles' : odds >= -2 ? 'only partly resembles' : 'does not resemble';
+  return `The way the melody moves ${how} the recordings of ${raga.name} the app learned from, by ${performers} performers.`;
+}
+
+function Sources({ raga }: { raga: Raga | null }) {
   return (
     <div className="hint raga-sources">
       {raga?.disputed && (
@@ -21,8 +29,8 @@ function Sources({ raga, trained }: { raga: Raga | null; trained: boolean }) {
           <ul>{raga.disputed.map((d) => <li key={d}>{d}</li>)}</ul>
         </details>
       )}
-      <p>Percentages compare the {RAGAS.length} ragas in this app with each other, so a raga outside that list appears as its nearest neighbour.{!trained && ' In a test on 66 concerts in these ragas, the top match was right for 54 after ten minutes and for 47 from 90 seconds. The settings had been adjusted on 29 of them.'}</p>
-      <p>Raga details are compiled from references and not yet checked by a musician.</p>
+      <p>Percentages compare the {RAGAS.length} ragas in this app with each other, so a raga outside that list appears as its nearest neighbour. In a test on 71 concerts in these ragas, the top match was right for 64 after ten minutes and for 60 from 90 seconds. On song previews it is right about seven times in ten.</p>
+      <p>Raga details are compiled from references and not yet checked by a musician. The melodies of 30 of the ragas were learned from the Indian Art Music Raga Recognition Dataset (Music Technology Group, Universitat Pompeu Fabra).</p>
     </div>
   );
 }
@@ -32,8 +40,6 @@ interface Props {
   /** Whether the recording is too short to name a raga from. */
   short: boolean;
   model: RagaModel;
-  /** Whether learned.json is in use; the measured accuracy is for the written records without it. */
-  trained: boolean;
   /** Whether the recording counts as Indian classical music, by its sound or because the listener said so. */
   indian: boolean;
   /** Whether that is the listener's word and not the app's guess. */
@@ -51,7 +57,7 @@ interface Props {
   recordedNow: boolean;
 }
 
-export function RagaCard({ fit, short, model, trained, indian, toldSo, onAsRaga, preferFlats, notationSa, saChosen, onUseSa, onSeek, recordedNow }: Props) {
+export function RagaCard({ fit, short, model, indian, toldSo, onAsRaga, preferFlats, notationSa, saChosen, onUseSa, onSeek, recordedNow }: Props) {
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [phrase, setPhrase] = useState<string | null>(null);
   // Some buttons disappear when pressed; focus then moves to the heading above what changed, not to the page.
@@ -157,7 +163,7 @@ export function RagaCard({ fit, short, model, trained, indian, toldSo, onAsRaga,
           <h3>Why it matched</h3>
           <div className="why">
             <h4>Phrases heard</h4>
-            {ev.phrases.length === 0 && <p className="hint">None of its known phrases were heard, so this rests on the notes and their direction.</p>}
+            {ev.phrases.length === 0 && <p className="hint">None of its known phrases were heard, so this rests on the notes{match.odds === null ? ' and their direction' : ', their direction and the comparison below'}.</p>}
             {ev.phrases.length > 0 && ev.phrases.every((p) => p.run) && <p className="hint">Only straight runs along its scale were heard. Other music in the same notes has those too, so they prove little.</p>}
             <div className="phrases">
               {ev.phrases.slice(0, 5).map((p) => (
@@ -167,6 +173,8 @@ export function RagaCard({ fit, short, model, trained, indian, toldSo, onAsRaga,
                 </button>
               ))}
             </div>
+            <h4>Compared with recordings</h4>
+            <p>{likeRecordings(match, model)}</p>
             <h4>Resting notes</h4>
             <div className="bars">
               {ev.resting.slice(0, 5).map((r) => (
@@ -209,7 +217,7 @@ export function RagaCard({ fit, short, model, trained, indian, toldSo, onAsRaga,
         </div>
       </div>
       {raga.ornaments && <p className="hint">{raga.ornaments.join(' ')}</p>}</>}
-      <Sources raga={undecided ? null : raga} trained={trained} />
+      <Sources raga={undecided ? null : raga} />
     </section>
   );
 }

@@ -13,6 +13,7 @@ export const POORVI: Raga[] = [
     confusables: [
       { id: 'shree', name: 'Shree', tell: 'Shree leaps between Re and Pa and rests on Re. Puriya Dhanashree moves by step and rests on Pa and Ga.' },
       { name: 'Poorvi', tell: 'Poorvi adds natural Ma beside Ga. Here there is only tivra Ma.' },
+      { id: 'basant', name: 'Basant', tell: 'Same notes. Basant skips Re going up and lives around the upper Sa. Puriya Dhanashree climbs from the low Ni through Re.' },
     ],
     bandish: [{ title: 'Payaliya jhankar mori', form: 'khayal' }],
     disputed: ['The second dominant note is given as Re or as Sa.'],
@@ -29,6 +30,7 @@ export const POORVI: Raga[] = [
     confusables: [
       { id: 'puriya-dhanashree', name: 'Puriya Dhanashree', tell: 'If the line steps up through Ga to Pa, it is Puriya Dhanashree. Shree jumps from Re.' },
       { name: 'Gauri', tell: 'Gauri is close to Shree but turns around the low Ni. Shree is known by the leap from Re to Pa.' },
+      { id: 'basant', name: 'Basant', tell: 'Same notes, and both fall from high Re to Pa. Shree dwells on Re. Basant only touches it and rests on Ga, Pa and the upper Sa.' },
     ],
     bandish: [{ title: 'Hari ke charan kamal', form: 'song by Bhatkhande' }],
     disputed: ['Placed at sunset, or just after it.'],
@@ -48,5 +50,22 @@ export const POORVI: Raga[] = [
     ],
     bandish: [{ title: 'Rain ka sapna', form: 'khayal' }],
     disputed: ['Bhatkhande gives natural Dha and Marwa thaat, and Gwalior and dhrupad singers still sing it that way. Komal Dha, more common today, is followed here.', 'Placed before dawn by most and after sunrise by some.'],
+  },
+  {
+    id: 'basant', name: 'Basant', aliases: ['Vasant'], thaat: 'Poorvi',
+    aroha: "S G M d N S'", avaroha: "S' N d P , M G , M G r S",
+    vadi: 'S', samvadi: 'P', nyas: ['S', 'P', 'G'], passing: ['m'], emphasis: 'uttarang',
+    pakad: ["M d r' S'-", "r' N d P-", 'P M G M- G-', 'M d G M G-'],
+    chalan: ["N S' r' N d P-", 'G M d N M G-', 'P M G M G r S', 'S m , m G-', 'M d G M G , M G r S'],
+    ornaments: ['Long slides join the notes.', 'In the turn Ma Ga Ma Ga after Pa, the second Ma is held.', 'Natural Ma is optional. It comes in a short turn from Sa to Ga.'],
+    prahar: [6, 7], season: 'spring', rasa: ['shringar (love)', 'virah (longing)'],
+    feeling: 'Spring in a serious voice. It stays high, around the upper Sa, and sinks from there in long slides to Pa and Ga, so even its songs about the season sound weighty.',
+    confusables: [
+      { name: 'Paraj', tell: 'Same notes. Paraj is lighter and quicker and keeps returning to a long Ni just under the upper Sa. Basant is slower, slides more, and falls from high Re to Pa.' },
+      { id: 'shree', name: 'Shree', tell: 'Same notes, and both fall from high Re to Pa. Shree dwells on Re and leaps between Re and Pa. Basant only touches Re and rests on Ga, Pa and the upper Sa.' },
+      { id: 'puriya-dhanashree', name: 'Puriya Dhanashree', tell: 'Same notes. Puriya Dhanashree climbs from the low Ni through Re. Basant skips Re going up and lives in the upper half.' },
+    ],
+    bandish: [{ title: 'Phagwa Brij dekhan ko chalo ri', form: 'khayal, Teental' }],
+    disputed: ['Some leave Ni out of the ascent and reach the upper Sa from Re above it.', 'Placed before midnight by some and after it by others. In spring it may be sung at any hour.', 'Natural Ma is used in a small turn by many artists and left out by others.'],
   },
 ];

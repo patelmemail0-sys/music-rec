@@ -14,11 +14,12 @@ import { dirname, join, resolve } from 'node:path';
 import { analyze } from '../../src/audio/analyze';
 import { traditionScores, type TraditionFeatures } from '../../src/audio/features';
 import { RAGAS, ragaByName } from '../../src/theory/ragas';
-import { confidenceOf, phraseEvidence } from '../../src/theory/ragaFit';
-import { modelFrom } from '../../src/theory/ragaLearn';
+import { confidenceOf, phraseEvidence, type RagaModel } from '../../src/theory/ragaFit';
+import { RAGA_MODEL, modelFrom } from '../../src/theory/ragas/model';
 import { readRaga } from '../../src/theory/readRaga';
 import type { KeyEstimate } from '../../src/theory/key';
-import { DATA, labelOf, loadManifest, usedForTuning } from './saraga';
+import { COMPMUSIC, FOLDS, dealPerformers, loadConcerts } from './compmusic';
+import { DATA, labelOf, loadManifest, usedForTuning, type Track } from './saraga';
 
 const RATE = 22050;
 const [folder, seconds, part] = process.argv.slice(2), excerpt = Number(seconds ?? 0);
@@ -26,9 +27,9 @@ const [folder, seconds, part] = process.argv.slice(2), excerpt = Number(seconds 
 const SECONDS = excerpt || 600, HEARD = excerpt ? `heard-${excerpt}` : 'heard';
 const WORKERS = 5;
 const WESTERN = join(DATA, '..', 'western');
-// The same choice src/theory/ragas/model.ts makes: the written records, plus learned.json when there is one.
-const LEARNED = join(import.meta.dirname, '..', '..', 'src', 'theory', 'ragas', 'learned.json');
-const MODEL = modelFrom(existsSync(LEARNED) ? JSON.parse(readFileSync(LEARNED, 'utf8')) : null);
+// Each concert is judged by the model that never heard its performer: the fold without them, or the app's own when they are not in it.
+const read = (f: string) => modelFrom(JSON.parse(readFileSync(f, 'utf8'))), folds = Array.from({ length: FOLDS }, (_, i) => read(join(COMPMUSIC, `fold-${i}.json`))), { heardIn } = dealPerformers(loadConcerts());
+const modelFor = (t: Track): RagaModel => { const f = heardIn(`${t.artists.join(' ')} ${t.album}`); return f.length ? folds[f[0]] : RAGA_MODEL; };
 
 // Marks what was heard with the code that heard it. The rule in features.ts judges what was heard and does not change it.
 const AUDIO = join(import.meta.dirname, '..', '..', 'src', 'audio'), CODE = createHash('sha1').update(readdirSync(AUDIO).filter((f) => f !== 'features.ts').sort().map((f) => readFileSync(join(AUDIO, f), 'utf8')).join()).digest('hex').slice(0, 12);
@@ -75,20 +76,20 @@ if (todo.length) {
 }
 
 // ------------------------------------------------------------------ what the app would show, decided as App.tsx does
-function show(r: Recording) {
+function show(r: Recording, model = RAGA_MODEL) {
   const h: Heard = JSON.parse(readFileSync(r.heard, 'utf8')), midi = Float32Array.from(h.midi, (v) => (v < 0 ? NaN : v));
-  const fit = readRaga({ leadCurve: { midi, times: midi.map((_, i) => i * h.hop) }, tanpura: h.tanpura, keys: h.keys }, MODEL), s = traditionScores(h.features, midi.length * h.hop, phraseEvidence(fit, MODEL));
+  const fit = readRaga({ leadCurve: { midi, times: midi.map((_, i) => i * h.hop) }, tanpura: h.tanpura, keys: h.keys }, model), s = traditionScores(h.features, midi.length * h.hop, phraseEvidence(fit, model));
   return { h, fit, indian: s.indian > s.western };
 }
 const rows = concerts.map((c) => {
-  const { t } = c, { h, fit, indian } = show(c), top = fit.matches[0], truth = ragaByName(labelOf(t)!), keyPc = h.keys[0].tonicPc;
+  const { t } = c, { h, fit, indian } = show(c, modelFor(t)), top = fit.matches[0], truth = ragaByName(labelOf(t)!), keyPc = h.keys[0].tonicPc;
   const sa = 69 + 12 * Math.log2(t.tonicHz / 440) - h.tuning / 100, near = (pc: number) => { const d = (((pc - sa) % 12) + 12) % 12; return Math.min(d, 12 - d) < 0.6; };
   const rank = truth ? fit.matches.findIndex((m) => m.raga === truth) : -1;
   return { t, truth, top, rank, indian, saRight: near(fit.saPc), keyRight: near(keyPc), confidence: top ? confidenceOf(top) : 'none', tuned: usedForTuning(t) };
 });
 const of = (n: number, all: number) => `${n} of ${all} (${Math.round((100 * n) / all)}%)`;
 const count = <T,>(xs: T[], f: (x: T) => boolean) => xs.filter(f).length;
-console.log(`${excerpt ? `${SECONDS} seconds from the middle` : `The first ${SECONDS / 60} minutes`} of ${rows.length} concerts, against ${RAGAS.length} ragas, ${existsSync(LEARNED) ? 'with learned.json' : 'written records only'}`);
+console.log(`${excerpt ? `${SECONDS} seconds from the middle` : `The first ${SECONDS / 60} minutes`} of ${rows.length} concerts, against ${RAGAS.length} ragas`);
 const guessed = withSongs ? songs.map((x) => ({ ...x, indian: show(x).indian })) : [];
 if (!withSongs) console.log('Without the Western songs: fetch-western.mjs gets them.');
 for (const [name, set] of [['albums never used for tuning', rows.filter((r) => !r.tuned)], ['albums used for tuning', rows.filter((r) => r.tuned)], ['all', rows]] as const) {
