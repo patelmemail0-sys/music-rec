@@ -1,21 +1,20 @@
 // Raga identification from the datasets' own pitch tracks and tonics, so without what the app loses by listening for itself.
 //   bun scripts/ragas/evaluate.ts
 // The 300 concerts the app learns from are judged by models that never heard their performer. Saraga is never learned from.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { RAGAS, ragaById, type Raga } from '../../src/theory/ragas';
+import { RAGAS, ragaById } from '../../src/theory/ragas';
+import type { Raga } from '../../src/theory/ragas/schema';
 import type { PitchCurve } from '../../src/audio/types';
 import { RECORD_MODEL, confidenceOf, fitRagas, type RagaModel } from '../../src/theory/ragaFit';
-import { RAGA_MODEL, modelFrom } from '../../src/theory/ragas/model';
-import { COMPMUSIC, FOLDS, curveOf, dealPerformers, lengthOf, loadConcerts } from './compmusic';
+import { curveOf, lengthOf, loadConcerts } from './compmusic';
+import { modelsByPerformer } from './performers';
 import { loadLabelled, noteSetScores } from './saraga';
 
-const concerts = loadConcerts(), { foldOf, heardIn } = dealPerformers(concerts), folds = Array.from({ length: FOLDS }, (_, i) => modelFrom(JSON.parse(readFileSync(join(COMPMUSIC, `fold-${i}.json`), 'utf8'))));
+const { modelFor } = modelsByPerformer();
 interface Test { raga: Raga; length: number; cut: (from: number, seconds: number) => PitchCurve; model: RagaModel }
-const learnedFrom: Test[] = concerts.map((c) => ({ raga: ragaById(c.raga)!, length: lengthOf(c), cut: (from, seconds) => curveOf(c, from, seconds), model: folds[foldOf.get(c.artist)!] }));
+const learnedFrom: Test[] = loadConcerts().map((c) => ({ raga: ragaById(c.raga)!, length: lengthOf(c), cut: (from, seconds) => curveOf(c, from, seconds), model: modelFor(c.artist) }));
 const saraga: Test[] = loadLabelled().tracks.map((t) => {
-  const f = heardIn(`${t.artists.join(' ')} ${t.album}`), at = (s: number) => Math.round(s / t.hop);
-  return { raga: RAGAS[t.answer], length: t.curve.midi.length * t.hop, cut: (from, seconds) => ({ midi: t.curve.midi.slice(at(from), at(from + seconds)), times: t.curve.times.slice(0, at(seconds)) }), model: f.length ? folds[f[0]] : RAGA_MODEL };
+  const at = (s: number) => Math.round(s / t.hop);
+  return { raga: RAGAS[t.answer], length: t.curve.midi.length * t.hop, cut: (from, seconds) => ({ midi: t.curve.midi.slice(at(from), at(from + seconds)), times: t.curve.times.slice(0, at(seconds)) }), model: modelFor(t.artists.join(', ')) };
 });
 const pct = (n: number, all: number) => `${n}/${all} (${((100 * n) / all).toFixed(0)}%)`;
 

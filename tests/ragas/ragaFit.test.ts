@@ -125,16 +125,14 @@ describe('knowing when not to claim a raga', () => {
     const fit = fitRagas(sing(["S m- , P m g m-", "m n D N S'-", "S' n P m- , P g m R S", "n D N S'- , n P m-"], { sa: 62 }), { tanpura });
     expect([fit.matches[0].raga.id, fit.saPc]).toEqual(['bahar', 2]);
   });
-  it('still calls every raga clear from its own phrases', () => {
-    for (const r of RAGAS) expect(confidenceOf(rankRagas(summary(performance(r)), RECORD_MODEL)[0]), r.name).toBe('clear');
-  });
-  it('needs heard phrases, however far ahead the top raga is', () => {
+  it('needs a melody like the recordings of the raga, however far ahead the top raga is', () => {
     const [top] = rankRagas(summary(performance(raga('yaman'))), RECORD_MODEL);
-    expect(confidenceOf(top)).toBe('clear');
-    expect(confidenceOf({ ...top, share: 0.99, telling: 0 })).toBe('tentative');
-    expect(confidenceOf({ ...top, share: 0.5 })).toBe('likely');
-    expect(confidenceOf({ ...top, share: 0.35 })).toBe('tentative');
-    expect(confidenceOf({ ...top, share: 0.29 })).toBe('unclear');
+    expect(confidenceOf({ ...top, share: 0.99, odds: 2 })).toBe('clear');
+    expect(confidenceOf({ ...top, share: 0.99, odds: null })).toBe('tentative');
+    expect(confidenceOf({ ...top, share: 0.99, odds: -2 })).toBe('tentative');
+    expect(confidenceOf({ ...top, share: 0.75, odds: 2 })).toBe('likely');
+    expect(confidenceOf({ ...top, share: 0.35, odds: 2 })).toBe('tentative');
+    expect(confidenceOf({ ...top, share: 0.29, odds: 2 })).toBe('unclear');
   });
   it('lets raga phrases, and nothing less, tip the tradition guess', () => {
     const features = { accompaniment: 0.1, drone: 0, triads: 0.5, chordChangeRate: 60 }; // one voice, nothing else

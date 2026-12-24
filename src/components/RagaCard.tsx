@@ -15,7 +15,7 @@ const UNKNOWN_RAGA = `The app knows ${RAGAS.length} ragas, so this may be one it
 /** What the recordings the app learned from say about a match, in words. */
 function likeRecordings({ raga, odds }: RagaMatch, model: RagaModel): string {
   const performers = model.melodies?.ragas.get(raga.id)?.performers;
-  if (!performers || odds === null) return `The app has no recordings of ${raga.name} to compare with, so this rests on its written description.`;
+  if (!performers || odds === null) return `There was too little to compare with recordings of ${raga.name}, so this rests on its written description.`;
   const how = odds >= 2 ? 'closely matches' : odds >= 0 ? 'resembles' : odds >= -2 ? 'only partly resembles' : 'does not resemble';
   return `The way the melody moves ${how} the recordings of ${raga.name} the app learned from, by ${performers} performers.`;
 }
@@ -29,8 +29,8 @@ function Sources({ raga }: { raga: Raga | null }) {
           <ul>{raga.disputed.map((d) => <li key={d}>{d}</li>)}</ul>
         </details>
       )}
-      <p>Percentages compare the {RAGAS.length} ragas in this app with each other, so a raga outside that list appears as its nearest neighbour. In a test on 71 concerts in these ragas, the top match was right for 64 after ten minutes and for 60 from 90 seconds. On song previews it is right about seven times in ten.</p>
-      <p>Raga details are compiled from references and not yet checked by a musician. The melodies of 30 of the ragas were learned from the Indian Art Music Raga Recognition Dataset (Music Technology Group, Universitat Pompeu Fabra).</p>
+      <p>Percentages compare the {RAGAS.length} ragas in this app with each other, so a raga outside that list appears as its nearest neighbour. In a test on 71 concerts in these ragas, the top match was right for 67 after ten minutes and for 64 from 90 seconds. On song previews it is right about four times in five.</p>
+      <p>Raga details are compiled from references and not yet checked by a musician. How performers move through each raga was learned from concerts in the Indian Art Music Raga Recognition Dataset (Music Technology Group, Universitat Pompeu Fabra) and from song previews.</p>
     </div>
   );
 }

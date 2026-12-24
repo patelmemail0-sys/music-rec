@@ -282,22 +282,18 @@ export function rankRagas(m: MelodySummary, model: RagaModel, odds?: Map<string,
 }
 
 export type Confidence = 'clear' | 'likely' | 'tentative' | 'unclear';
-/**
- * Below this share the top raga is not worth announcing. On 90-second clips of concerts, judged by the written records
- * alone and with ragas the app does not know among them, it was right for 10 of 83, and being well ahead of the second
- * raga did not make it more reliable.
- */
+/** Below this share the top raga is not worth announcing. On the songs used to choose it, it was right for 6 of 20 there. */
 export const NAMEABLE_SHARE = 0.3;
 /**
- * A big share only says the other ragas fit worse, which is also true of a tune that is in no raga at all. Hearing the
- * raga's own phrases, beyond runs along its scale, separates the two, and so do recorded performances of the raga: the
- * answer stays tentative unless one of them speaks for it, and a melody unlike every recording of its raga is not named.
+ * A big share only says the other ragas fit worse, which is also true of a tune in a raga the app does not know. How much the
+ * melody sounds like recorded performances of the raga separates the two, so a word stronger than "tentative" needs both.
+ * Without enough melody to compare with recordings there is no stronger word.
  */
 export function confidenceOf(m: RagaMatch): Confidence {
-  const odds = m.odds ?? NaN, unlike = odds < -2;
-  if (m.share < NAMEABLE_SHARE || (unlike && m.share < 0.7)) return 'unclear';
-  if (!unlike && m.share >= 0.7 && (m.telling >= 1 || odds >= 2)) return 'clear';
-  if (!unlike && m.share >= 0.5 && (m.telling >= 0.3 || odds >= 0)) return 'likely';
+  const odds = m.odds ?? NaN;
+  if (m.share < NAMEABLE_SHARE || (odds < -3 && m.share < 0.7)) return 'unclear';
+  if (m.share >= 0.9 && odds >= 1) return 'clear';
+  if (m.share >= 0.7 && odds >= -1) return 'likely';
   return 'tentative';
 }
 
@@ -368,7 +364,7 @@ export function middleSa(curve: PitchCurve, saPc: number): number {
  * How much the tanpura and the key finder count beside the raga scores when choosing Sa. The key finder only matters where
  * nothing is held, since a raga may avoid its own Sa.
  */
-const TANPURA_WEIGHT = 14, KEY_WEIGHT = 1;
+export const TANPURA_WEIGHT = 14, KEY_WEIGHT = 1;
 
 /**
  * Finds Sa and the ragas that fit. Every pitch class is tried as Sa and every raga on it; the right pair is where a tanpura

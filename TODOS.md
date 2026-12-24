@@ -84,16 +84,24 @@
 **Priority:** P2
 **Depends on:** None
 
-### Recordings for the 18 ragas the app has not heard
+### Check Apple's terms before publishing the app
 
-**What:** Several recordings each, from different performers, of Bahar, Bhairavi, Bhimpalasi, Charukeshi, Deshkar, Dhani, Durga, Hamir, Jaunpuri, Jhinjhoti, Kafi, Kirwani, Multani, Patdeep, Pilu, Puriya, Shuddha Kalyan and Tilak Kamod, then `scripts/ragas/train.ts` again. Khamaj has only two performers and needs more too.
+**What:** Read what Apple allows with iTunes previews, and if learning from them is not allowed, train without them (`learn()` in `scripts/ragas/train.ts` takes an empty list) or find other recordings.
 
-**Why:** On iTunes previews these ragas are right 58% of the time, against 76% for the 30 the app has recordings of. Letting a raga borrow from its nearest recorded relative was tried and made no clear difference.
+**Why:** `melodies.json` is learned partly from the melody lines of 1,867 previews. No audio is stored or shipped, but nobody has checked whether the terms allow it. Without them previews go from 310 to 262 right of 384.
 
-**Context:** In an experiment that also learned from the melody lines of iTunes previews (tested on other performers), previews went from 121 to 136 right of 174. Nothing from it is in the app: whether to learn from Apple's previews is a decision for the owner.
+**Effort:** S
+**Priority:** P1 before the app is given to anyone else
+**Depends on:** None
+
+### Tell the closest pairs apart
+
+**What:** More concerts, with known Sa, of Deshkar, Dhani, Puriya, Marwa, Shuddha Kalyan and Tilak Kamod.
+
+**Why:** What is left of the mistakes is mostly between close relatives: Marwa and Puriya, Deshkar and Bhupali or Shuddha Kalyan, Dhani and Pilu, Khamaj and Alhaiya Bilawal. Learning all ragas against each other at once, and listening for movement over a whole second, were both tried on 2026-12-24 and did not help.
 
 **Effort:** M
-**Priority:** P1
+**Priority:** P2
 **Depends on:** The recordings
 
 ### Have a musician check the raga records

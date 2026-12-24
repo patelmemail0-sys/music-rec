@@ -33,20 +33,6 @@ export function curveOf(c: Concert, from = 0, seconds = Infinity): PitchCurve {
 }
 export const lengthOf = (c: Concert): number => (readFileSync(join(COMPMUSIC, c.file)).length / 2) * c.hop;
 
-// ------------------------------------------------------------------ testing on performers the model never heard
-export const FOLDS = 5;
-const TOO_COMMON = new Set(['pandit', 'ustad', 'vidushi', 'shri', 'khan', 'kumar', 'sharma', 'singh', 'joshi', 'mishra', 'misra', 'ravi', 'chaurasia', 'various', 'artists', 'chakrabarty', 'chakraborty']);
-const words = (s: string) => new Set(plain(s).toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3 && !TOO_COMMON.has(w)));
-
-/** Deals performers into FOLDS groups of about equal size. A song is judged by the model trained without its performer's group. */
-export function dealPerformers(concerts: Concert[]): { foldOf: Map<string, number>; /** Groups holding anyone credited here. */ heardIn: (credit: string) => number[] } {
-  const count = new Map<string, number>(), load = new Array<number>(FOLDS).fill(0), foldOf = new Map<string, number>();
-  for (const c of concerts) count.set(c.artist, (count.get(c.artist) ?? 0) + 1);
-  for (const [artist, n] of [...count].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) { const f = load.indexOf(Math.min(...load)); foldOf.set(artist, f); load[f] += n; }
-  const known = [...foldOf].map(([a, fold]) => ({ fold, name: [...words(a)] })).filter((k) => k.name.length);
-  return { foldOf, heardIn: (credit) => { const w = words(credit); return [...new Set(known.filter((k) => k.name.every((x) => w.has(x))).map((k) => k.fold))]; } };
-}
-
 // ------------------------------------------------------------------ reading the download
 const WORKERS = 5;
 interface Source { file: string; pitch: string; tonic: string; raga: string; artist: string; album: string }

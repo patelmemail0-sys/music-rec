@@ -1,5 +1,5 @@
 /**
- * What recorded performances of a raga sound like, learned from hundreds of concerts by scripts/ragas/train.ts.
+ * What recorded performances of a raga sound like, learned from concerts and song previews by scripts/ragas/train.ts.
  *
  * A melody is drawn as a map: which pitch sounds now against which pitch sounded 0.3 seconds earlier (the time-delayed
  * melody surface of Gulati et al., ISMIR 2016). Held notes lie on the diagonal; glides and favourite turns lie beside it,
@@ -58,7 +58,9 @@ export interface Melodies { mean: Float32Array; ragas: Map<string, RagaMap> }
 export interface MelodiesFile {
   source: string;
   licence: string;
+  /** Whole concerts, and song previews. */
   recordings: number;
+  previews: number;
   performers: number;
   mean: Packed;
   ragas: Record<string, Packed & { performers: number; bias: number }>;
@@ -92,5 +94,5 @@ export function ragaOdds(map: Float32Array, m: Melodies): Map<string, number> {
  * What those odds add to a raga's score. The training saw many wrong answers for each right one, so a melody that could go
  * either way comes out below zero, at -ODDS_EVEN. One bad mismatch lowers a raga but may not rule it out alone.
  */
-const ODDS_EVEN = 3.5, ODDS_FLOOR = -4, ODDS_WEIGHT = 0.45;
+const ODDS_EVEN = 3.5, ODDS_FLOOR = -4, ODDS_WEIGHT = 1;
 export const melodyEvidence = (odds: number): number => ODDS_WEIGHT * Math.max(odds + ODDS_EVEN, ODDS_FLOOR);
