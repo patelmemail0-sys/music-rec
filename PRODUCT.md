@@ -35,7 +35,7 @@ The pitches never change between systems; only the vocabulary and the frame of r
 
 ## Capabilities and Constraints
 
-Confirmed functionality: key (Krumhansl–Kessler) with confidence and alternatives; tempo and tuning; chord timeline with roman numerals; melody and bass transcription on a 4/4, 16th-note grid; 123 scales across Western, Hindustani and Carnatic (all 72 melakartas); a heuristic "musical framework" score; harmonic series against the measured spectrum; VexFlow staff and letter-grid views; a −12…+12 transposition with keyboard, circle of fifths, voice ranges and a built-in synth for playback.
+Confirmed functionality: key (Krumhansl–Kessler) with confidence and alternatives; tempo and tuning; chord timeline with roman numerals; melody and bass transcription on a 4/4, 16th-note grid; 123 scales across Western, Hindustani and Carnatic (all 72 melakartas); a heuristic "musical framework" score; Hindustani raga recognition over 41 ragas with its evidence (phrases heard and when, resting notes, direction), look-alikes and how to hear the difference, time and mood; harmonic series against the measured spectrum; VexFlow staff and letter-grid views; a −12…+12 transposition with keyboard, circle of fifths, voice ranges and a built-in synth for playback.
 
 Constraints: transcription of a full mix is approximate; voices and instruments are not separated; no accounts, no server, no uploads. Terminology: Sa and Do are the same tonic; komal/tivra and swarasthanas follow the standard conventions in the README.
 
@@ -53,6 +53,20 @@ Name: Music Rec. Look (chosen 2026-12-22): obsidian glass, a single dark theme, 
 ## Evidence on Hand
 
 - `landing/data/*.json`: Music Rec's own readings of synthesized renderings of public-domain tunes (Ode to Joy, Greensleeves, Canon in D, Auld Lang Syne, Jingle Bells, God Rest Ye) and raga phrases (Yaman, Bhupali). Any figure shown is the analyzer's reading of a synthesized rendering, and the page must say so.
+- Raga recognition, measured on 2026-12-23 on Saraga 1.5 Hindustani (first ten minutes of each concert, audio in, nothing else given). The figures may be quoted with these conditions:
+  - **The top match is right for 47 of 64 concerts (73%)** and the raga is in the top three for 53 (83%). These are the concerts whose raga is one of the app's 41; they cover 30 of them.
+  - How the app hears a concert was tuned on every other album. On the 37 concerts from albums not used for that, it is 29 (78%), against 16 (43%) before the tuning. Over all 64 it was 27 (42%) before.
+  - Sa is found in 80 of 103 concerts (78%), judged by the dataset's own tonic, which looks wrong for a few recordings.
+  - Given the dataset's pitch tracks and tonic for the same ten minutes, so without the app's own listening, the same engine names 53 of 64 (83%). Matching note sets, the method it replaced, names 34 (53%).
+  - When the card says "clear" or "likely" and the raga is one the app knows, it was right 18 times of 19. For 39 concerts in ragas the app does not know, it still said so 6 times, each time naming another raga (for example Paraj as Puriya Dhanashree). The rest were marked "nearest match, not certain".
+  - Misses: Malkauns as Bhimpalasi, Bhimpalasi as Kafi (twice), Dhani as Pilu and as Bhairavi, Abhogi as Kafi, Bageshree as Jhinjhoti, Bhairav as Bihag, Bhairavi as Kirwani, Bihag as Rageshri, Bilaskhani Todi as Bhairavi, Des as Kedar, Hamir as Bhairavi, Miyan ki Todi as Shree, Miyan Malhar as Jog, Multani as Lalit, Yaman as Darbari Kanada.
+- The Indian-or-Western guess, measured on 2026-12-24 on the same 103 concerts and on 92 Western songs from the Free Music Archive (`scripts/ragas/western.json`; one song per artist, picked by rule across rock, pop, electronic, hip-hop, folk, classical, jazz, country, soul, blues, old recordings and Celtic, choral, ambient and drone music). The figures may be quoted with these conditions:
+  - **On the half it was not adjusted on, it is right for 48 of 49 concerts (98%) and 41 of 46 songs (89%).** Over everything it is 97 of 103 concerts and 84 of 92 songs. The guess it replaced was right for 0 and 43 on the same half.
+  - That half was scored once before the last change (35 concerts and 45 songs); the change itself was chosen on the other half only.
+  - All the Indian recordings are Hindustani concerts from one collection. Carnatic music, film songs, bhajans and other music from outside the West have not been tried. A Western tune over a long pedal note can pass for Indian.
+  - The listener can correct the guess in either direction.
+- The two synthesised raga recordings are named correctly and kept apart from the ragas that share their notes. The percentages beside raga names are the engine's belief, not an accuracy, and no accuracy may be claimed from them.
+- Raga details are compiled from references and not yet checked by a musician (`src/theory/ragas/SOURCES.md`). The app says so on the card.
 - No users, testimonials, press or benchmarks yet; none may be invented.
 - Fonts: Geist, Geist Mono and Space Grotesk are self-hosted (all SIL OFL, licences in public/fonts).
 

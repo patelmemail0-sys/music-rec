@@ -19,7 +19,8 @@ Everything runs in the browser. Nothing is uploaded anywhere.
 - **Key** (Krumhansl–Kessler profile correlation) with confidence and clickable alternatives; the chosen key sets the tonic for every relative notation.
 - **Tempo and tuning**: BPM from a spectral-flux onset envelope; tuning offset from A440 estimated from spectral peaks and used to correct all pitch bins.
 - **Original scale, named in every tradition**: a quarter-tone (24-bin) chroma histogram is fitted against 123 scales — Western modes and pentatonics, the 10 Hindustani thaats plus common ragas, and all 72 Carnatic melakartas (generated) plus janya ragas.
-- **Musical-framework guess**: a heuristic that uses drone, pitch glides and harmonic rhythm to say whether the audio behaves like Western or Indian classical music.
+- **Raga, with the reasons**: 41 Hindustani ragas described by their phrases, resting notes, ascent and descent, so ragas with identical notes (Bhupali and Deshkar, Marwa and Puriya) can be told apart. The card shows which phrases were heard and when, which notes the melody rested on, the raga it is easily confused with and how to hear the difference, and its time and mood.
+- **Musical-framework guess**: says whether the audio behaves like Indian classical music (one melody over a steady drone) or Western music (a tune among chords, bass and other parts). One button corrects it.
 - **Key & best-fitting harmonics**: the overtone series of the tonic measured against the averaged spectrum (which partials the recording actually emphasises, and how far natural harmonics 7, 11, 13 sit from piano keys), the strongest spectral peaks, and the share of time spent on tonic / dominant / subdominant functions.
 - **Notation** for the melody (predominant pitch, usually the lead vocal), the bass line, or chords only; 4/4 grid with 16th-note quantization, paginated.
 - **Chord timeline** with roman numerals, synced to playback; click to seek.
@@ -86,6 +87,7 @@ All DSP lives in `src/audio/` and runs in a Web Worker (`src/workers/analysis.wo
 6. **Bass** — YIN (FFT-accelerated) on a low-passed copy of the signal.
 7. **Tempo** — autocorrelation of the detrended onset envelope with a log-normal tempo prior; the beat phase is the grid that captures the most onset energy.
 8. **Scale fit** (`src/theory/scaleFit.ts`) — every scale × tonic is scored by in-scale minus out-of-scale chroma energy, with a tonic/fifth bonus and a penalty for scale degrees that never sound. The top matches per tradition are shown; the tonic is fixed to the detected (or chosen) key so all systems agree on Sa.
+9. **Raga fit** (`src/theory/ragaFit.ts`) — whatever keeps sounding at one pitch while the voice is elsewhere is taken out as the drone (`src/audio/drone.ts`), the melody left over is split into held notes and slides (`src/audio/swara.ts`), then every raga in `src/theory/ragas/` is scored on six clues: note balance, note-to-note movement, signature phrases, resting notes, register, and steps that break its ascent or descent. Sa is where the melody, the drone and the key finder best agree. A match is called clear only when the raga's own turns of phrase were heard; straight runs along its scale do not count, since any music in those notes has them. Time of day is shown, never scored.
 
 The notation layer (`src/notation/quantize.ts`) snaps note events to a 16th-note grid, fills rests, splits notes across bar lines with ties, and feeds either VexFlow (staff) or a Bhatkhande-style text grid.
 
@@ -95,15 +97,33 @@ The notation layer (`src/notation/quantize.ts`) snaps note events to a 16th-note
 - Transcription is **approximate**: expect wrong octaves on fast passages, missed grace notes, and the occasional neighbouring-semitone glitch on heavy vibrato or slides. Use it as a starting point.
 - The meter is assumed to be 4/4 and the tempo constant.
 - The "musical framework" is a heuristic, not a classifier trained on data.
+- Raga recognition names the right raga for **47 of 64 concert recordings (73%)** in ragas it knows; `PRODUCT.md` has the conditions and the misses. It knows 41 ragas and shows the nearest one for anything else, sometimes confidently. The Indian-or-Western guess was right for 48 of 49 concerts and 41 of 46 Western songs it was not adjusted on; press "This is a raga performance" when it is wrong. The raga details are compiled from references and not yet checked by a musician; see `src/theory/ragas/SOURCES.md`.
 - Song search uses the public iTunes Search API (no key). Preview audio must be downloadable cross-origin; if a preview cannot be fetched for analysis, upload the file instead. The dev server proxies `/api/itunes` to avoid CORS; the production build falls back to direct fetch and JSONP.
 - Pitch-shifting the original recording uses the browser's playback rate, so the tempo changes with the pitch. The synth playback of the transcription is pitch-accurate.
+
+## Measuring and training raga recognition
+
+The test set is [Saraga 1.5 Hindustani](https://doi.org/10.5281/zenodo.4301737) (Music Technology Group, UPF; CC BY-NC-SA 4.0, non-commercial). It stays in `data/saraga/`, outside git.
+
+```bash
+node scripts/ragas/fetch-saraga.mjs --audio 12   # pitch tracks and 12 recordings, at the pace Zenodo asks for
+node scripts/ragas/fetch-western.mjs              # 92 Western songs, about 610 MB, for the Indian-or-Western guess
+bun scripts/ragas/evaluate-audio.ts path/to/saraga1.5_hindustani  # the whole app, from audio; needs ffmpeg and the unpacked dataset
+bun scripts/ragas/evaluate.ts                    # the engine alone, from the dataset's pitch tracks, and what gets confused
+bun scripts/ragas/train.ts                       # writes src/theory/ragas/learned.json
+```
+
+If Zenodo refuses the fetcher, download `saraga1.5_hindustani.zip` (4.1 GB) in a browser and add `--zip path/to/file.zip`, or `--dir path/to/folder` if your browser unpacked it. `bun run test` includes an accuracy check whenever the data is there.
+
+The app runs on the written records alone. A trained `learned.json` would be picked up automatically, but on albums it had not seen it named 72% of concerts against 83% for the records, so none is included. It would also carry the dataset's non-commercial terms.
 
 ## Project layout
 
 ```
 src/
   audio/      decoding, FFT, filters, pitch (YIN), melody salience, chroma, tempo, harmonics, pipeline
-  theory/     pitch math, scale library (all traditions), notation systems, key, chords, scale fitting, transposition
+  theory/     pitch math, scale library (all traditions), notation systems, key, chords, scale fitting, raga recognition, transposition
+    ragas/    the raga records, their schema and sources
   notation/   quantization to measures
   components/ React UI (input, waveform, overview cards, scale matches, harmonics, staff/text notation, chord timeline, transpose)
   hooks/      audio player, analysis worker bridge

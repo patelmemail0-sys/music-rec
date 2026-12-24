@@ -23,6 +23,8 @@ export interface AnalysisResult {
   melody: NoteEvent[];
   bass: NoteEvent[];
   melodyCurve: PitchCurve;
+  /** The lead voice with any drone taken out first: what the raga is read from. */
+  leadCurve: PitchCurve;
   tempo: TempoResult;
   spectrum: AvgSpectrum;
   spectralPeaks: SpectralPeak[];

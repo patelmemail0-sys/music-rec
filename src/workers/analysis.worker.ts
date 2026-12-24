@@ -17,6 +17,8 @@ self.onmessage = (e: MessageEvent<WorkerRequest>) => {
       result.chromagram.data.buffer,
       result.melodyCurve.times.buffer,
       result.melodyCurve.midi.buffer,
+      result.leadCurve.times.buffer,
+      result.leadCurve.midi.buffer,
       result.spectrum.avgLog.buffer,
       result.waveform.buffer,
     ]);

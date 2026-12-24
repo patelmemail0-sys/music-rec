@@ -50,6 +50,62 @@
 **Priority:** P3
 **Depends on:** None
 
+## Raga recognition
+
+### Try the Indian-or-Western guess on more kinds of music
+
+**What:** Carnatic concerts, film songs, bhajans, qawwali, and home recordings of one singer, through `scripts/ragas/evaluate-audio.ts`.
+
+**Why:** The guess was only tried on Hindustani concerts and Western songs. It looks for one melody over a drone, so a film song with chords counts as Western, and nobody has checked what listeners expect there.
+
+**Context:** `src/audio/features.ts` has the rule and `src/audio/drone.ts` the measurements behind it. Misses are mostly concerts with a loud tabla or harmonium and a faint tanpura.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** Recordings of those kinds
+
+### Show the drone-free melody in the notation of a concert
+
+**What:** Use `leadCurve` for the notes and the pitch line when the recording is a raga performance.
+
+**Why:** The raga card reads a melody without the tanpura, while the Notation tab still writes the older one, which holds drone notes through the singer's breaths.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+### Add the ragas that get confident wrong names
+
+**What:** Records for Paraj, Sohani, Poorva (Purvi), Gauri, Bahar and Sawani.
+
+**Why:** Of 39 concerts in ragas the app does not know, these six were named confidently as another raga (Puriya Dhanashree, Puriya, Lalit, Jog, Bilaskhani Todi).
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** None
+
+### Train on more recordings per raga
+
+**What:** Collect three or more recordings of each raga, from different artists, and try `scripts/ragas/train.ts` again.
+
+**Why:** Training on Saraga made recognition worse, so no trained file is included. On 2026-12-23, on albums it had not seen, the trained model named 72% of 64 concerts correctly and the written records alone 83%. No blend strength or weight setting tried did clearly better than the records. Saraga has a single recording for 9 of the 30 ragas it shares with the app, too few to learn from.
+
+**Context:** `scripts/ragas/evaluate.ts` prints both numbers side by side. The CompMusic Hindustani raga dataset (300 recordings, 30 ragas, on request from Universitat Pompeu Fabra) is the likely source. A model trained on Saraga would be non-commercial (CC BY-NC-SA 4.0).
+
+**Effort:** M
+**Priority:** P3
+**Depends on:** The data
+
+### Have a musician check the raga records
+
+**What:** A Hindustani musician reads `src/theory/ragas/*.ts`, starting with `pakad`, `nyas` and `feeling`.
+
+**Why:** The records were drafted by an AI model and checked against web references. Mood and feeling were not checked against anything.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** A willing musician
+
 ## Workspace UI
 
 ### Show the "audio shifted" state on narrow screens

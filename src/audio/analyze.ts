@@ -4,12 +4,12 @@ import { biquad, rms, dbfs, waveformPeaks } from './filters';
 import { PeakCollector, pickPeaks, estimateTuning, buildChroma, smoothChromagram } from './chroma';
 import { trackPitch } from './pitch';
 import { extractMelody } from './melody';
-import { segmentNotes, glideIndex } from './notes';
+import { findDrone, removeDrone, textureOf } from './drone';
+import { segmentNotes } from './notes';
 import { estimateTempo } from './tempo';
 import { topSpectralPeaks } from './harmonics';
 import { estimateKeys } from '../theory/key';
 import { matchChord, NO_CHORD_ROOT, type ChordSegment } from '../theory/chords';
-import { mod } from '../theory/pitch';
 import type { AnalysisResult } from './types';
 
 export interface AnalyzeOptions {
@@ -74,7 +74,6 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
   const a4Hz = 440 * Math.pow(2, tuningOffsetCents / 1200);
   const chroma = buildChroma(peakStore, frames, tuningOffsetCents);
   const keys = estimateKeys(chroma.chroma12);
-  const tonicPc = keys[0].tonicPc;
 
   // ---------------------------------------------------------------- Chords
   report(0.48, 'Detecting chords');
@@ -82,7 +81,6 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
   const smooth = smoothChromagram(chroma.chromagram, frames, Math.round(fps * 0.4) | 1);
   const chords: ChordSegment[] = [];
   const frameChroma = new Float32Array(12);
-  let simSum = 0, simCount = 0;
   const minSegFrames = Math.round(fps * 0.3);
   let cur: ChordSegment | null = null;
   let curScores: number[] = [];
@@ -99,7 +97,6 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
     for (let k = 0; k < 12; k++) total += frameChroma[k];
     const t = (f * HOP + FRAME / 2) / sampleRate;
     const { chord, score } = total < 1e-6 ? { chord: { rootPc: NO_CHORD_ROOT, quality: 'maj' as const }, score: 0 } : matchChord(frameChroma);
-    if (chord.rootPc !== NO_CHORD_ROOT) { simSum += score; simCount++; }
     if (!cur || cur.rootPc !== chord.rootPc || cur.quality !== chord.quality) {
       closeSeg(t);
       cur = { rootPc: chord.rootPc, quality: chord.quality, start: t, end: t, confidence: 0 };
@@ -116,7 +113,6 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
     if (prev && prev.rootPc === seg.rootPc && prev.quality === seg.quality) { prev.end = seg.end; prev.confidence = (prev.confidence + seg.confidence) / 2; continue; }
     merged.push({ ...seg });
   }
-  const triadicity = simCount ? simSum / simCount : 0;
   const chordChanges = merged.filter((c) => c.rootPc !== NO_CHORD_ROOT).length;
   const chordChangeRate = duration > 0 ? (chordChanges / duration) * 60 : 0;
 
@@ -125,6 +121,16 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
   const melodyTrack = extractMelody(peakStore, frames, { hop: HOP, frameSize: FRAME, sampleRate, tuningSemis: tuningOffsetCents / 100 });
   const melody = segmentNotes(melodyTrack, { minDuration: 0.08 });
   if (melody.length && melody[0].start < 0.1) melody[0].start = 0; // window edge effect at t = 0
+
+  // Raga is judged on phrases and on where they end, so it gets its own reading: no drone, and a singer's range.
+  report(0.72, 'Separating the voice from the drone');
+  const tuningSemis = tuningOffsetCents / 100;
+  const tune = melodyTrack.midi.map((v) => v + tuningSemis);
+  const lead = extractMelody(removeDrone(peakStore, frames, findDrone(peakStore, frames, tune)), frames, {
+    hop: HOP, frameSize: FRAME, sampleRate, tuningSemis, minMidi: 45, voiceCentre: 60, voiceSpread: 10, voicingRatio: 0.3,
+  });
+  const voice = lead.midi.map((v, i) => (Number.isNaN(v) ? tune[i] : v + tuningSemis));
+  const texture = textureOf(peakStore, frames, tune, voice, tuningSemis, fps);
 
   // ---------------------------------------------------------------- Bass
   report(0.82, 'Tracking bass line');
@@ -137,13 +143,6 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
   shiftTimes(bassTrack.times, -0.06);
   const bass = segmentNotes(bassTrack, { minDuration: 0.12, medianWidth: 5 });
   if (bass.length && bass[0].start < 0.12) bass[0].start = 0;
-  let bassVoiced = 0, bassTonic = 0;
-  for (let i = 0; i < bassTrack.midi.length; i++) {
-    const v = bassTrack.midi[i];
-    if (Number.isNaN(v)) continue;
-    bassVoiced++;
-    if (mod(Math.round(v), 12) === tonicPc) bassTonic++;
-  }
 
   // ---------------------------------------------------------------- Tempo, spectrum, features
   report(0.94, 'Estimating tempo');
@@ -155,9 +154,6 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
   if (tempo.beats.length && tempo.beats[0] - tempo.beatPeriod >= 0) tempo.beats.unshift(tempo.beats[0] - tempo.beatPeriod);
   const spectrum = { binHz, avgLog };
   const spectralPeaks = topSpectralPeaks(spectrum, 14, 40, 4200, keys[0].preferFlats);
-
-  let voiced = 0;
-  for (let i = 0; i < melodyTrack.midi.length; i++) if (!Number.isNaN(melodyTrack.midi[i])) voiced++;
 
   const result: AnalysisResult = {
     duration,
@@ -172,16 +168,11 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
     melody,
     bass,
     melodyCurve: { times: melodyTrack.times, midi: melodyTrack.midi },
+    leadCurve: { times: lead.times, midi: lead.midi },
     tempo,
     spectrum,
     spectralPeaks,
-    features: {
-      glideIndex: glideIndex(melodyTrack),
-      chordChangeRate,
-      triadicity,
-      droneIndex: bassVoiced ? bassTonic / bassVoiced : 0,
-      voicedFraction: melodyTrack.midi.length ? voiced / melodyTrack.midi.length : 0,
-    },
+    features: { ...texture, chordChangeRate },
     waveform: waveformPeaks(samples, 1200),
     rmsDb,
   };

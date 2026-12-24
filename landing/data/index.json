@@ -10,7 +10,7 @@
   "h": "Bilawal thaat",
   "c": "Dheerasankarabharanam (Mela 29)",
   "chords": 24,
-  "drone": 0.51
+  "drone": 0.18
  },
  {
   "slug": "canon-in-d",
@@ -23,7 +23,7 @@
   "h": "Bilawal thaat",
   "c": "Dheerasankarabharanam (Mela 29)",
   "chords": 23,
-  "drone": 0.25
+  "drone": 0
  },
  {
   "slug": "greensleeves",
@@ -36,7 +36,7 @@
   "h": "Kafi thaat",
   "c": "Varunapriya (Mela 24)",
   "chords": 16,
-  "drone": 0.57
+  "drone": 0
  },
  {
   "slug": "god-rest-ye",
@@ -49,7 +49,7 @@
   "h": "Asavari thaat",
   "c": "Natabhairavi (Mela 20)",
   "chords": 43,
-  "drone": 0.37
+  "drone": 0
  },
  {
   "slug": "auld-lang-syne",
@@ -62,7 +62,7 @@
   "h": "Bilawal thaat",
   "c": "Dheerasankarabharanam (Mela 29)",
   "chords": 17,
-  "drone": 0.55
+  "drone": 0.04
  },
  {
   "slug": "jingle-bells",
@@ -75,7 +75,7 @@
   "h": "Bilawal thaat",
   "c": "Dheerasankarabharanam (Mela 29)",
   "chords": 6,
-  "drone": 0.65
+  "drone": 0.19
  },
  {
   "slug": "bhupali",
@@ -88,7 +88,7 @@
   "h": "Bhupali (raga)",
   "c": "Mohanam (janya)",
   "chords": 20,
-  "drone": 0.92
+  "drone": 0.52
  },
  {
   "slug": "yaman",
@@ -101,6 +101,6 @@
   "h": "Kalyan thaat (Yaman)",
   "c": "Mechakalyani (Mela 65)",
   "chords": 23,
-  "drone": 0.6
+  "drone": 0.5
  }
 ]

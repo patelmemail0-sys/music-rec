@@ -91,11 +91,6 @@ export function bestPerTradition(matches: ScaleMatch[], n = 3): Record<Tradition
   return res;
 }
 
-/** Coverage of the best-scoring five-note scale in `matches` (score order), 0 when none is listed. */
-export function pentatonicCoverage(matches: ScaleMatch[]): number {
-  return matches.find((m) => m.scale.degrees.length === 5)?.coverage ?? 0;
-}
-
 /** Scales (any tradition) with exactly the same pitch set and tonic as `m`. */
 export function equivalentsOf(m: ScaleMatch, matches: ScaleMatch[]): ScaleMatch[] {
   const key = pitchSetKey(m.scale.degrees);

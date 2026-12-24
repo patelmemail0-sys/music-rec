@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { analyze } from '../../src/audio/analyze';
 import { ANALYSIS_RATE } from '../../src/audio/decode';
 import { biquad } from '../../src/audio/filters';
-import { fitScales, bestPerTradition, scalePitchClasses, pentatonicCoverage } from '../../src/theory/scaleFit';
+import { fitScales, bestPerTradition, scalePitchClasses } from '../../src/theory/scaleFit';
 import { melakarta, melakartaForSemitones, TRADITION_LABEL, type Tradition } from '../../src/theory/scales';
 import { labelNote, labelPitchClass, NOTATION_SYSTEMS, type NotationContext, type NotationSystem } from '../../src/theory/notation';
 import { chordName, romanNumeral, chordFunction, NO_CHORD_ROOT } from '../../src/theory/chords';
@@ -83,9 +83,7 @@ for (const t of index) {
     return { system, tonicPc: k.tonicPc, tonicMidiRef: tonicMidiRef + semis, preferFlats: keyPrefersFlats(k.tonicPc, key.mode), melakarta: mela };
   };
   const systems = NOTATION_SYSTEMS.map((s) => s.id);
-  const pent = pentatonicCoverage(matches);
-  const pentWestern = per.western[0]?.scale.degrees.length === 5 ? 1 : 0;
-  const scores = traditionScores(res.features, Math.max(0, pent - 0.15) * (0.6 + 0.4 * pentWestern));
+  const scores = traditionScores(res.features);
   const f0 = tonicFundamental(res.spectrum, key.tonicPc, res.spectralPeaks);
   const partials = harmonicSeries(res.spectrum, f0, 16, key.mode);
   const measures = trimEmptyMeasures(buildMeasures(res.melody, res.chords, res.tempo, res.duration));
@@ -123,7 +121,7 @@ for (const t of index) {
     waveform: Array.from(res.waveform).filter((_, i) => i % 5 === 0).map(r3),
   };
   writeFileSync(join(OUT, `${t.slug}.json`), JSON.stringify(out));
-  summary.push({ slug: t.slug, title: t.title, key: key.name, conf: r2(key.confidence), bpm: out.tempo.bpm, best: best?.scale.name, cov: best ? r2(best.coverage) : null, h: per.hindustani[0]?.scale.name, c: per.carnatic[0]?.scale.name, chords: out.chords.length, drone: r2(res.features.droneIndex) });
+  summary.push({ slug: t.slug, title: t.title, key: key.name, conf: r2(key.confidence), bpm: out.tempo.bpm, best: best?.scale.name, cov: best ? r2(best.coverage) : null, h: per.hindustani[0]?.scale.name, c: per.carnatic[0]?.scale.name, chords: out.chords.length, drone: r2(res.features.drone) });
   console.log(JSON.stringify(summary[summary.length - 1]));
 }
 writeFileSync(join(OUT, 'index.json'), JSON.stringify(summary, null, 1));
