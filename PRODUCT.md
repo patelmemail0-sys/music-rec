@@ -35,7 +35,7 @@ The pitches never change between systems; only the vocabulary and the frame of r
 
 ## Capabilities and Constraints
 
-Confirmed functionality: key (Krumhansl–Kessler) with confidence and alternatives; tempo and tuning; chord timeline with roman numerals; melody and bass transcription on a 4/4, 16th-note grid; 123 scales across Western, Hindustani and Carnatic (all 72 melakartas); a heuristic "musical framework" score; harmonic series against the measured spectrum; VexFlow staff and letter-grid views; a −12…+12 transposition with keyboard, circle of fifths, voice ranges and a built-in synth for playback.
+Confirmed functionality: key (Krumhansl–Kessler) with confidence and alternatives; tempo and tuning; chord timeline with roman numerals; melody and bass transcription on a 4/4, 16th-note grid; 123 scales across Western, Hindustani and Carnatic (all 72 melakartas); a heuristic "musical framework" score; Hindustani raga recognition over 41 ragas with its evidence (phrases heard and when, resting notes, direction), look-alikes and how to hear the difference, time and mood; harmonic series against the measured spectrum; VexFlow staff and letter-grid views; a −12…+12 transposition with keyboard, circle of fifths, voice ranges and a built-in synth for playback.
 
 Constraints: transcription of a full mix is approximate; voices and instruments are not separated; no accounts, no server, no uploads. Terminology: Sa and Do are the same tonic; komal/tivra and swarasthanas follow the standard conventions in the README.
 
@@ -53,6 +53,8 @@ Name: Music Rec. Look (chosen 2026-12-22): obsidian glass, a single dark theme, 
 ## Evidence on Hand
 
 - `landing/data/*.json`: Music Rec's own readings of synthesized renderings of public-domain tunes (Ode to Joy, Greensleeves, Canon in D, Auld Lang Syne, Jingle Bells, God Rest Ye) and raga phrases (Yaman, Bhupali). Any figure shown is the analyzer's reading of a synthesized rendering, and the page must say so.
+- Raga recognition: **accuracy on concert recordings is not measured yet**, because the test set (Saraga Hindustani) could not be downloaded. The evaluation is ready to run (`scripts/ragas/evaluate.ts`, held out by album). What is known: the two synthesised raga recordings are named correctly and kept apart from the ragas that share their notes (Bhupali 85%, Deshkar 11%; Yaman above 99%, Shuddha Kalyan below 1%). Those percentages are the engine's belief, not an accuracy, and no accuracy may be claimed from them.
+- Raga details are compiled from references and not yet checked by a musician (`src/theory/ragas/SOURCES.md`). The app says so on the card.
 - No users, testimonials, press or benchmarks yet; none may be invented.
 - Fonts: Geist, Geist Mono and Space Grotesk are self-hosted (all SIL OFL, licences in public/fonts).
 

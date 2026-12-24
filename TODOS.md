@@ -50,6 +50,30 @@
 **Priority:** P3
 **Depends on:** None
 
+## Raga recognition
+
+### Measure accuracy on Saraga and train on it
+
+**What:** Get the Saraga data, run `scripts/ragas/evaluate.ts`, put the accuracy and the confusion pairs in `PRODUCT.md`, then run `scripts/ragas/train.ts` and commit `src/theory/ragas/learned.json`.
+
+**Why:** Nobody knows yet how often the top raga is right on a real concert. The engine, the training and the album-held-out evaluation are written and have run on made-up data only.
+
+**Context:** On 2026-12-23 Zenodo restricted this network after too many quick requests. A person can lift that by opening <https://zenodo.org/records/4301737> in a browser, or can download the zip there and pass it with `--zip`. The dataset is non-commercial (CC BY-NC-SA 4.0), and so is a model trained on it. Check the 12 audio recordings end to end as well, including whether Sa is found.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** The download
+
+### Have a musician check the raga records
+
+**What:** A Hindustani musician reads `src/theory/ragas/*.ts`, starting with `pakad`, `nyas` and `feeling`.
+
+**Why:** The records were drafted by an AI model and checked against web references. Mood and feeling were not checked against anything.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** A willing musician
+
 ## Workspace UI
 
 ### Show the "audio shifted" state on narrow screens

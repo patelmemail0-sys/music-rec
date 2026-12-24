@@ -1,0 +1,75 @@
+# Where the raga records come from
+
+Read this before relying on a record.
+
+**How they were made.** The records were drafted by an AI model (Claude) from general knowledge of the tradition, then every raga was checked on 2026-12-23 against at least one of the pages listed below. The checkers read most pages through a tool that returns a summary, so facts were compared, not exact wording. All descriptions are written for this app; none is copied.
+
+**What the check covered.** Thaat, notes used and left out, dominant notes, resting notes, look-alikes and song titles. Phrases were judged against each raga's published movement; not every phrase was found word for word. Mood (`rasa`), the `feeling` text and most ornament notes were **not** checked against a source.
+
+**What has not happened.** No musician has reviewed them. The app says so on the raga card. If you are the one to do it, start with `pakad`, `nyas` and `feeling`.
+
+Where the pages disagree, the record follows the better-supported reading and lists the other under `disputed`.
+
+## Standard works
+
+These are the works the tradition is usually referred to. They were **not consulted directly** for these records, and are listed as the place to settle a dispute:
+
+- V. N. Bhatkhande, *Kramik Pustak Malika* (the thaat system used here is his)
+- N. A. Jairazbhoy, *The Rāgs of North Indian Music*
+- W. Kaufmann, *The Ragas of North India*
+- J. Bor (ed.), *The Raga Guide*
+- ITC Sangeet Research Academy: its current site has no usable raga details, so it is not a source here
+
+## Pages read, by raga
+
+Short names: **T** = tanarang.com, **P** = parrikar.org (Rajan Parrikar's archive), **RJ** = ragajunglism.org, **SG** = swarganga.org, **D** = darbar.org, **W** = en.wikipedia.org.
+
+| Raga | Pages |
+|---|---|
+| Yaman | T/wordpress/raag-yaman, P/hindustani/kalyan, W/Yaman_(raga) |
+| Shuddha Kalyan | T/wordpress/raag-shuddha-kalyan-2, D/raga/shuddh-kalyaan, SG/raags/95, RJ/ragas/shuddha-kalyan |
+| Bhupali | T/wordpress/raag-bhoopali, P/hindustani/bhoopali, RJ/ragas/bhupali |
+| Kedar | T/wordpress/raag-kedar, P/hindustani/kedar, D/raga/kedar |
+| Hamir | T/wordpress/raag-hameer, P/hindustani/hameer, W/Hameer |
+| Deshkar | T/wordpress/raag-deshkar, P/hindustani/bhoopali, RJ/ragas/deshkar |
+| Bihag | T/wordpress/raag-bihag, P/hindustani/bihag |
+| Durga | T/wordpress/raag-durga, SG/raags/65, D/raga/durga |
+| Hansadhwani | T/wordpress/raag-hansdhwani, RJ/ragas/hansadhwani, W/Hansadhvani |
+| Khamaj | T/wordpress/raag-khamaj, P/hindustani/khamaj |
+| Des | T/wordpress/raag-des, P/hindustani/des, RJ/ragas/desh, shankarmahadevanacademy.com/raga/desh |
+| Tilak Kamod | T/wordpress/raag-tilak-kamod, D/raga/tilak-khamod |
+| Jhinjhoti | T/wordpress/raag-jhinjhoti, P/hindustani/khamaj, W/Jhinjhoti, oceanofragas.com (Raga of the Month, Nov 2011) |
+| Rageshri | T/wordpress/raag-rageshree, RJ/ragas/rageshri, W/Rageshree |
+| Jog | T/wordpress/raag-jog, SG/raags/83, P/hindustani/jog, D/raga/jog, RJ/ragas/jog |
+| Kafi | T/raag-kafi, SG/raags/86, P/hindustani/kafi, RJ/ragas/kafi, raag-hindustani.com/Kafi, chandrakantha.com (rag-kafi), indianclassicalmusic.com/kafi |
+| Bageshree | T/raag-bageshree, RJ/ragas/bageshri |
+| Bhimpalasi | T/?p=756, SG/raags/36, RJ/ragas/bhimpalasi |
+| Dhani | T/raag-dhani, SG/raags/63, RJ/ragas/dhani, W/Dhani_(raga) |
+| Abhogi | T/raag-abhogi-kanada, SG/raags/1, RJ/ragas/abhogi, W/Abhogi |
+| Patdeep | T/raag-patdeep, SG/raags/151, RJ/ragas/patdeep, sarod.com.au (patdeep-an-afternoon-poem) |
+| Pilu | T/raag-pilu, SG/raags/153, RJ/ragas/pilu, P/hindustani/kafi |
+| Miyan Malhar | T/raag-malhar-raag-miya-malhar, SG/raags/134, P/hindustani/malhar, RJ/ragas/miyan-ki-malhar, shankarmahadevanacademy.com/raga/miyan-ki-malhar |
+| Jaunpuri | T/raag-jaunpuri, SG/raags/81, P/hindustani/asavari, RJ/ragas/jaunpuri |
+| Darbari Kanada | T/raag-darbari-kanada, SG/raags/100, P/hindustani/kanada, RJ/ragas/darbari |
+| Bhairavi | T/raag-bhairavi, RJ/ragas/bhairavi, W/Sindhu_Bhairavi_(raga) |
+| Malkauns | T/raag-malkauns, P/hindustani/malkauns, raag-hindustani.com/Malkauns |
+| Bilaskhani Todi | T/raag-bilaskhani-todi, P/hindustani/todi |
+| Bhairav | T/raag-bhairav, P/hindustani/bhairav, raag-hindustani.com/Bhairav |
+| Ahir Bhairav | SG/raags/24, W/Ahir_Bhairav |
+| Bairagi | T/raag-bairagi, P/hindustani/bhairav, RJ/ragas/bairagi |
+| Marwa | T/raag-marwa, P/hindustani/marwa, W/Marva_(raga) |
+| Puriya | T/raag-puriya, P/hindustani/marwa, W/Puriya |
+| Puriya Dhanashree | W/Puriya_Dhanashree, RJ/ragas/puriya-dhanashree, meetkalakar.com (puriyadhanashree) |
+| Shree | T/raag-shree, P/hindustani/shree |
+| Lalit | T/raag-lalit, P/hindustani/lalit, RJ/ragas/lalit |
+| Miyan ki Todi | T/raag-todi, P/hindustani/todi, RJ/ragas/todi |
+| Multani | T/raag-multani, SG/raags/145 |
+| Madhuvanti | T/raag-madhuvanti, P/?p=651, RJ (Madhuvanti) |
+| Kirwani | T/raag-keervani, W/Kirwani, RJ/ragas/kirwani |
+| Charukeshi | T/raag-charukeshi, RJ/ragas/charukeshi |
+
+Song titles were also checked on SG (bandish pages), baithak.org, raag-hindustani.com, khaasbaat.com, braina.me and an Amir Khan fan site. Three ragas list no song because none could be confirmed: Shuddha Kalyan, Deshkar and Dhani. The weakest entries are "Mubarak baadiyan" (Darbari Kanada), "Albela sajan aayo re" (Ahir Bhairav), "Kahe maan karo" (Madhuvanti) and "Tore bina mohe chain nahin" (Kirwani).
+
+## Recordings
+
+Training and measurement use **Saraga 1.5, Hindustani** (Music Technology Group, Universitat Pompeu Fabra, <https://doi.org/10.5281/zenodo.4301737>), licensed CC BY-NC-SA 4.0: attribution, non-commercial use only, share alike. No recording or pitch track is stored in this repository. A `learned.json` made from it would carry the same non-commercial terms.
