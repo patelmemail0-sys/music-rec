@@ -75,11 +75,11 @@ Nothing: it is all code and data in a pull request, and no dataset file is publi
 - **Premise 1 was wrong for real concerts.** The melody the app extracted followed the tanpura through every breath: it had a pitch in 94% of the frames where nobody sang. From audio, 27 of 64 concerts were named correctly, against 53 from the dataset's pitch tracks. `src/audio/drone.ts` now takes out whatever keeps sounding at one pitch while the voice is on another note, and the raga is read from what is left (`leadCurve`). The ordinary melody is unchanged. The first version took out anything that sounded half the time, which deleted the long Sa of someone singing without a tanpura; the review caught it.
 - **Premise 2 held.** Sa now comes from the melody, the drone and the key finder together, whichever tradition the recording was guessed to be. Result: 47 of 64.
 - **Training did not help.** On held-out albums the trained model named 72% and the records alone 83%. No other blend strength or weight setting was clearly better than the records. No `learned.json` is included; the code stays for when there is more data.
-- **The Western-or-Indian guess fails on concerts**, 102 of 103 times. It was not retuned, because the only Western recordings at hand are clean synthesised ones. The listener can correct it instead.
+- **The Western-or-Indian guess had to be rebuilt (2026-12-24).** It called 102 of 103 concerts Western. Against 92 real Western songs, glides, chord clarity and a droning bass each told the two apart no better than a coin toss, and a melody over a tanpura read as constant chord changes. What does tell them apart is texture: how much of the sound is neither the melody nor a steady drone. The guess now looks at that in the barest two minutes, because a concert opens with voice and drone alone. A tune by itself needs a drone or raga phrases to count as Indian, and plain three-note chords count as Western. On the half not used for adjusting: 48 of 49 concerts and 41 of 46 songs.
 
 ### What's still uncertain
 
-- How often a real Western recording is guessed to be Indian, or gets a confident raga name.
+- How the guess does on Carnatic music, film songs and other music that is neither a Hindustani concert nor Western.
 - Whether the records are right in detail: no musician has checked them.
 
 ## Review record

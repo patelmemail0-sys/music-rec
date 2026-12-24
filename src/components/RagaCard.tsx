@@ -92,7 +92,7 @@ export function RagaCard({ fit, model, trained, indian, toldSo, onAsRaga, prefer
       </div>
       {!indian && (
         <div className="notice raga-ask">
-          <span>{toldSo ? 'You said this is not a raga performance, so the raga is only the nearest match.' : 'This sounds like Western music to the app, so the raga is only the nearest match. The app often says that about real concerts too.'}</span>
+          <span>{toldSo ? 'You said this is not a raga performance, so the raga is only the nearest match.' : 'This sounds like Western music to the app, so the raga is only the nearest match. The app can be wrong about that.'}</span>
           <button className="btn sm" onClick={onAsRaga}>This is a raga performance</button>
         </div>
       )}

@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { analyze } from '../../src/audio/analyze';
 import { findDrone, removeDrone } from '../../src/audio/drone';
+import { traditionScores } from '../../src/audio/features';
 import { PeakCollector } from '../../src/audio/chroma';
 import { readRaga } from '../../src/theory/readRaga';
 import { RECORD_MODEL } from '../../src/theory/ragaFit';
-import { concat, midiHz, tone } from '../synth-signals';
+import { concat, midiHz, mix, tone } from '../synth-signals';
 
 const SR = 22050;
 
@@ -63,6 +64,33 @@ describe('a voice with no drone', () => {
       expect(readRaga(r, RECORD_MODEL).summary.seconds).toBeGreaterThan(15);
     });
   }
+});
+
+describe('the tradition guess', () => {
+  const tune = [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62, 62];
+  const melody = () => concat(...tune.map((m) => tone(midiHz(m), 0.6, SR, 0.3)));
+  const guess = (x: Float32Array) => { const f = analyze(x, SR).features, s = traditionScores(f); return { ...f, indian: s.indian > s.western }; };
+
+  it('takes a tune over a drone for Indian music', () => {
+    const g = guess(overDrone(tune, 0.6, 0));
+    expect(g.drone).toBeGreaterThan(0.1);
+    expect(g.indian).toBe(true);
+  });
+  it('takes the same tune over changing chords for Western music', () => {
+    const chord = (notes: number[]) => mix(...notes.map((m) => tone(midiHz(m), 2.4, SR, 0.12)));
+    const g = guess(mix(melody(), concat(chord([48, 52, 55]), chord([43, 47, 50]), chord([45, 48, 52]), chord([43, 47, 50]))));
+    expect(g.accompaniment).toBeGreaterThan(0.2);
+    expect(g.indian).toBe(false);
+  });
+  it('does not take the hum of a room for a drone', () => {
+    const hum = tone(120, tune.length * 0.6, SR, 0.02, [1]);
+    expect(guess(mix(melody(), hum)).indian).toBe(false);
+  });
+  it('does not take the tune by itself for Indian music', () => {
+    const g = guess(melody());
+    expect(g.accompaniment).toBeLessThan(0.15);
+    expect(g.indian).toBe(false);
+  });
 });
 
 describe('readRaga', () => {

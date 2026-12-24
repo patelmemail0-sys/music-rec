@@ -17,7 +17,7 @@ import { useAnalysis } from './hooks/useAnalysis';
 import { useAudioPlayer } from './hooks/useAudioPlayer';
 import type { KeyEstimate, Mode } from './theory/key';
 import type { NotationContext, NotationSystem } from './theory/notation';
-import { fitScales, bestPerTradition, scalePitchClasses, type ScaleMatch, pentatonicCoverage } from './theory/scaleFit';
+import { fitScales, bestPerTradition, scalePitchClasses, type ScaleMatch } from './theory/scaleFit';
 import { melakarta, melakartaForSemitones } from './theory/scales';
 import { phraseEvidence } from './theory/ragaFit';
 import { readRaga } from './theory/readRaga';
@@ -108,12 +108,7 @@ export default function App() {
   // Raga music often avoids or weakens its own tonic, which misleads a key finder, so the drone and the melody count too.
   const autoRagaFit = useMemo(() => (result ? readRaga(result, RAGA_MODEL) : null), [result]);
 
-  const scores = useMemo(() => {
-    if (!result) return null;
-    const pent = pentatonicCoverage(matches);
-    const pentWestern = perTradition.western[0]?.scale.degrees.length === 5 ? 1 : 0;
-    return traditionScores(result.features, Math.max(0, pent - 0.15) * (0.6 + 0.4 * pentWestern), autoRagaFit ? phraseEvidence(autoRagaFit, RAGA_MODEL) : 0);
-  }, [result, matches, perTradition, autoRagaFit]);
+  const scores = useMemo(() => (result && autoRagaFit ? traditionScores(result.features, phraseEvidence(autoRagaFit, RAGA_MODEL)) : null), [result, autoRagaFit]);
 
   const indian = asRaga ?? (scores !== null && scores.indian > scores.western);
   const saPc = keyOverride?.tonicPc;

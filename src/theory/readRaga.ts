@@ -6,7 +6,7 @@ export type Heard = Pick<AnalysisResult, 'leadCurve' | 'chromagram' | 'keys'>;
 
 /**
  * Without `saPc`, Sa is where the melody, the drone and the key finder best agree. Whether the recording was judged Western
- * or Indian plays no part: on concerts that guess is nearly always wrong.
+ * or Indian plays no part, so a wrong guess does not spoil the raga.
  */
 export function readRaga(r: Heard, model: RagaModel, saPc?: number): RagaFit {
   if (saPc !== undefined) return fitRagas(r.leadCurve, { saPc, model });

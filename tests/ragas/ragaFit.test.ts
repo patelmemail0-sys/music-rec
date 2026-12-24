@@ -108,9 +108,9 @@ describe('knowing when not to claim a raga', () => {
     expect(confidenceOf({ ...top, share: 0.2 })).toBe('tentative');
   });
   it('lets raga phrases, and nothing less, tip the tradition guess', () => {
-    const features = { glideIndex: 0.02, chordChangeRate: 68, triadicity: 0.8, droneIndex: 0.6 } as Parameters<typeof traditionScores>[0];
+    const features = { accompaniment: 0.1, drone: 0, triads: 0.5, chordChangeRate: 60 }; // one voice, nothing else
     const fit = fitRagas(sing(performance(raga('yaman'))), { saPc: 0 });
-    const before = traditionScores(features, 0), after = traditionScores(features, 0, phraseEvidence(fit, RECORD_MODEL));
+    const before = traditionScores(features), after = traditionScores(features, phraseEvidence(fit, RECORD_MODEL));
     expect(before.western).toBeGreaterThan(before.indian);
     expect(after.indian).toBeGreaterThan(after.western);
     expect(after.indian + after.western).toBeCloseTo(1);

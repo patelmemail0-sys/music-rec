@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { analyze } from '../../src/audio/analyze';
 import { biquad } from '../../src/audio/filters';
 import type { AnalysisResult } from '../../src/audio/types';
-import { confidenceOf, type RagaFit } from '../../src/theory/ragaFit';
+import { traditionScores } from '../../src/audio/features';
+import { confidenceOf, phraseEvidence, type RagaFit } from '../../src/theory/ragaFit';
 import { readRaga } from '../../src/theory/readRaga';
 import { RAGA_MODEL } from '../../src/theory/ragas/model';
 
@@ -22,11 +23,12 @@ function load(name: string): Float32Array {
   return Float32Array.from({ length: n >> 1 }, (_, i) => x[i * 2]);
 }
 
+const WESTERN = ['ode-to-joy', 'canon-in-d', 'greensleeves', 'god-rest-ye', 'auld-lang-syne', 'jingle-bells'], ALL = ['bhupali', 'yaman', ...WESTERN];
 const results: Record<string, { result: AnalysisResult; fit: RagaFit }> = {};
 beforeAll(() => {
   // The recordings are synthesised and kept out of git.
-  if (!['bhupali', 'yaman', 'canon-in-d'].every((n) => existsSync(path(n)))) execFileSync('node', ['scripts/landing/gen-tracks.mjs'], { cwd: root });
-  for (const name of ['bhupali', 'yaman', 'canon-in-d']) {
+  if (!ALL.every((n) => existsSync(path(n)))) execFileSync('node', ['scripts/landing/gen-tracks.mjs'], { cwd: root });
+  for (const name of ALL) {
     const result = analyze(load(name), 22050);
     results[name] = { result, fit: readRaga(result, RAGA_MODEL) };
   }
@@ -35,6 +37,12 @@ beforeAll(() => {
 const share = (name: string, id: string) => results[name].fit.matches.find((m) => m.raga.id === id)!.share;
 
 describe('landing recordings', () => {
+  it('are each taken for the tradition they come from', () => {
+    for (const name of ALL) {
+      const s = traditionScores(results[name].result.features, phraseEvidence(results[name].fit, RAGA_MODEL));
+      expect(s.indian > s.western, `${name}: ${Math.round(100 * s.indian)}% Indian`).toBe(!WESTERN.includes(name));
+    }
+  });
   it('Bhupali beats Deshkar, which has the same five notes', () => {
     expect(results.bhupali.fit.matches[0].raga.id).toBe('bhupali');
     expect(share('bhupali', 'bhupali')).toBeGreaterThan(3 * share('bhupali', 'deshkar'));

@@ -52,17 +52,17 @@
 
 ## Raga recognition
 
-### Recognise concerts as Indian music
+### Try the Indian-or-Western guess on more kinds of music
 
-**What:** Fix the Indian-or-Western guess in `src/audio/features.ts`, and check it on real recordings of both kinds.
+**What:** Carnatic concerts, film songs, bhajans, qawwali, and home recordings of one singer, through `scripts/ragas/evaluate-audio.ts`.
 
-**Why:** It called 1 of 103 Saraga concerts Indian, so the raga card starts at the bottom of the Scales tab and is missing from Overview until the listener presses "This is a raga performance". It also calls the synthesised Jingle Bells Indian, because its bass stays on the tonic.
+**Why:** The guess was only tried on Hindustani concerts and Western songs. It looks for one melody over a drone, so a film song with chords counts as Western, and nobody has checked what listeners expect there.
 
-**Context:** The guess relies on a droning bass on the key's tonic and on glides, and concerts show little of either (median 19% and 12%). Chord clarity and glide separate the concerts from the synthesised landing tunes, but those are not real songs, so a threshold set on them could mislabel real Western music. It needs a few dozen real Western recordings, vocal pop included. `scripts/ragas/evaluate-audio.ts` already stores the features of every concert in `data/saraga/heard/`.
+**Context:** `src/audio/features.ts` has the rule and `src/audio/drone.ts` the measurements behind it. Misses are mostly concerts with a loud tabla or harmonium and a faint tanpura.
 
 **Effort:** M
-**Priority:** P1
-**Depends on:** Western test recordings
+**Priority:** P2
+**Depends on:** Recordings of those kinds
 
 ### Show the drone-free melody in the notation of a concert
 
@@ -72,7 +72,7 @@
 
 **Effort:** S
 **Priority:** P2
-**Depends on:** Recognise concerts as Indian music
+**Depends on:** None
 
 ### Add the ragas that get confident wrong names
 

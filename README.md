@@ -20,7 +20,7 @@ Everything runs in the browser. Nothing is uploaded anywhere.
 - **Tempo and tuning**: BPM from a spectral-flux onset envelope; tuning offset from A440 estimated from spectral peaks and used to correct all pitch bins.
 - **Original scale, named in every tradition**: a quarter-tone (24-bin) chroma histogram is fitted against 123 scales — Western modes and pentatonics, the 10 Hindustani thaats plus common ragas, and all 72 Carnatic melakartas (generated) plus janya ragas.
 - **Raga, with the reasons**: 41 Hindustani ragas described by their phrases, resting notes, ascent and descent, so ragas with identical notes (Bhupali and Deshkar, Marwa and Puriya) can be told apart. The card shows which phrases were heard and when, which notes the melody rested on, the raga it is easily confused with and how to hear the difference, and its time and mood.
-- **Musical-framework guess**: a heuristic that uses drone, pitch glides, harmonic rhythm and raga phrases to say whether the audio behaves like Western or Indian classical music.
+- **Musical-framework guess**: says whether the audio behaves like Indian classical music (one melody over a steady drone) or Western music (a tune among chords, bass and other parts). One button corrects it.
 - **Key & best-fitting harmonics**: the overtone series of the tonic measured against the averaged spectrum (which partials the recording actually emphasises, and how far natural harmonics 7, 11, 13 sit from piano keys), the strongest spectral peaks, and the share of time spent on tonic / dominant / subdominant functions.
 - **Notation** for the melody (predominant pitch, usually the lead vocal), the bass line, or chords only; 4/4 grid with 16th-note quantization, paginated.
 - **Chord timeline** with roman numerals, synced to playback; click to seek.
@@ -97,7 +97,7 @@ The notation layer (`src/notation/quantize.ts`) snaps note events to a 16th-note
 - Transcription is **approximate**: expect wrong octaves on fast passages, missed grace notes, and the occasional neighbouring-semitone glitch on heavy vibrato or slides. Use it as a starting point.
 - The meter is assumed to be 4/4 and the tempo constant.
 - The "musical framework" is a heuristic, not a classifier trained on data.
-- Raga recognition names the right raga for **47 of 64 concert recordings (73%)** in ragas it knows; `PRODUCT.md` has the conditions and the misses. It knows 41 ragas and shows the nearest one for anything else, sometimes confidently. Real concerts are nearly always guessed to be Western music, so press "This is a raga performance" to correct that. The raga details are compiled from references and not yet checked by a musician; see `src/theory/ragas/SOURCES.md`.
+- Raga recognition names the right raga for **47 of 64 concert recordings (73%)** in ragas it knows; `PRODUCT.md` has the conditions and the misses. It knows 41 ragas and shows the nearest one for anything else, sometimes confidently. The Indian-or-Western guess was right for 48 of 49 concerts and 41 of 46 Western songs it was not adjusted on; press "This is a raga performance" when it is wrong. The raga details are compiled from references and not yet checked by a musician; see `src/theory/ragas/SOURCES.md`.
 - Song search uses the public iTunes Search API (no key). Preview audio must be downloadable cross-origin; if a preview cannot be fetched for analysis, upload the file instead. The dev server proxies `/api/itunes` to avoid CORS; the production build falls back to direct fetch and JSONP.
 - Pitch-shifting the original recording uses the browser's playback rate, so the tempo changes with the pitch. The synth playback of the transcription is pitch-accurate.
 
@@ -107,6 +107,7 @@ The test set is [Saraga 1.5 Hindustani](https://doi.org/10.5281/zenodo.4301737) 
 
 ```bash
 node scripts/ragas/fetch-saraga.mjs --audio 12   # pitch tracks and 12 recordings, at the pace Zenodo asks for
+node scripts/ragas/fetch-western.mjs              # 92 Western songs, about 610 MB, for the Indian-or-Western guess
 bun scripts/ragas/evaluate-audio.ts path/to/saraga1.5_hindustani  # the whole app, from audio; needs ffmpeg and the unpacked dataset
 bun scripts/ragas/evaluate.ts                    # the engine alone, from the dataset's pitch tracks, and what gets confused
 bun scripts/ragas/train.ts                       # writes src/theory/ragas/learned.json

@@ -102,16 +102,3 @@ export function noteHistogram(notes: NoteEvent[]): number[] {
   for (const n of notes) h[((n.midi % 12) + 12) % 12] += n.end - n.start;
   return h;
 }
-
-/** Fraction of voiced frames sitting between semitones — a proxy for glides/ornaments. */
-export function glideIndex(track: PitchTrack): number {
-  let voiced = 0, between = 0;
-  for (let i = 0; i < track.midi.length; i++) {
-    const v = track.midi[i];
-    if (Number.isNaN(v)) continue;
-    voiced++;
-    const frac = Math.abs(v - Math.round(v));
-    if (frac > 0.3) between++;
-  }
-  return voiced ? between / voiced : 0;
-}
