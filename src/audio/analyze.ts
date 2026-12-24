@@ -4,7 +4,7 @@ import { biquad, rms, dbfs, waveformPeaks } from './filters';
 import { PeakCollector, pickPeaks, estimateTuning, buildChroma, smoothChromagram } from './chroma';
 import { trackPitch } from './pitch';
 import { extractMelody } from './melody';
-import { findDrone, removeDrone, textureOf } from './drone';
+import { findDrone, removeDrone, tanpuraSa, textureOf } from './drone';
 import { segmentNotes } from './notes';
 import { estimateTempo } from './tempo';
 import { topSpectralPeaks } from './harmonics';
@@ -126,7 +126,8 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
   report(0.72, 'Separating the voice from the drone');
   const tuningSemis = tuningOffsetCents / 100;
   const tune = melodyTrack.midi.map((v) => v + tuningSemis);
-  const lead = extractMelody(removeDrone(peakStore, frames, findDrone(peakStore, frames, tune)), frames, {
+  const held = findDrone(peakStore, frames, tune);
+  const lead = extractMelody(removeDrone(peakStore, frames, held), frames, {
     hop: HOP, frameSize: FRAME, sampleRate, tuningSemis, minMidi: 45, voiceCentre: 60, voiceSpread: 10, voicingRatio: 0.3,
   });
   const voice = lead.midi.map((v, i) => (Number.isNaN(v) ? tune[i] : v + tuningSemis));
@@ -169,6 +170,7 @@ export function analyze(samples: Float32Array, sampleRate: number, opts: Analyze
     bass,
     melodyCurve: { times: melodyTrack.times, midi: melodyTrack.midi },
     leadCurve: { times: lead.times, midi: lead.midi },
+    tanpura: tanpuraSa(held, tuningSemis),
     tempo,
     spectrum,
     spectralPeaks,

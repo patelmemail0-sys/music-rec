@@ -2,10 +2,11 @@
 // see whether the app can tell the two apart. evaluate.ts starts instead from the
 // dataset's own pitch tracks and tonics, so the gap to its "10 minutes" row is what the app loses by listening for itself.
 //   node scripts/ragas/fetch-western.mjs
-//   bun scripts/ragas/evaluate-audio.ts path/to/saraga1.5_hindustani
+//   bun scripts/ragas/evaluate-audio.ts path/to/saraga1.5_hindustani [seconds]
+// With `seconds`, only that much from the middle of each recording: 90 is what the song search has to go on.
 // Needs ffmpeg and the unpacked dataset. The first run takes a few minutes; what was heard is kept in data/saraga/heard/
-// and data/western/heard/, so a change to the raga engine is scored again in seconds. After a change in src/audio/
-// everything is heard again.
+// and data/western/heard/ (heard-90/ for excerpts), so a change to the raga engine is scored again in seconds. After a change in src/audio/
+// (other than features.ts) everything is heard again.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -20,44 +21,42 @@ import type { KeyEstimate } from '../../src/theory/key';
 import { DATA, labelOf, loadManifest, usedForTuning } from './saraga';
 
 const RATE = 22050;
+const [folder, seconds, part] = process.argv.slice(2), excerpt = Number(seconds ?? 0);
 /** The app analyses the first ten minutes (decodeToMono). */
-const SECONDS = 600;
+const SECONDS = excerpt || 600, HEARD = excerpt ? `heard-${excerpt}` : 'heard';
 const WORKERS = 5;
 const WESTERN = join(DATA, '..', 'western');
 // The same choice src/theory/ragas/model.ts makes: the written records, plus learned.json when there is one.
 const LEARNED = join(import.meta.dirname, '..', '..', 'src', 'theory', 'ragas', 'learned.json');
 const MODEL = modelFrom(existsSync(LEARNED) ? JSON.parse(readFileSync(LEARNED, 'utf8')) : null);
 
-// Marks what was heard with the code that heard it.
-const AUDIO = join(import.meta.dirname, '..', '..', 'src', 'audio'), CODE = createHash('sha1').update(readdirSync(AUDIO).sort().map((f) => readFileSync(join(AUDIO, f), 'utf8')).join()).digest('hex').slice(0, 12);
+// Marks what was heard with the code that heard it. The rule in features.ts judges what was heard and does not change it.
+const AUDIO = join(import.meta.dirname, '..', '..', 'src', 'audio'), CODE = createHash('sha1').update(readdirSync(AUDIO).filter((f) => f !== 'features.ts').sort().map((f) => readFileSync(join(AUDIO, f), 'utf8')).join()).digest('hex').slice(0, 12);
 
-interface Heard { code: string; hop: number; midi: number[]; chroma: number[]; keys: KeyEstimate[]; features: TraditionFeatures; tuning: number }
+interface Heard { code: string; hop: number; midi: number[]; tanpura: number[]; keys: KeyEstimate[]; features: TraditionFeatures; tuning: number }
 interface Recording { file: string; heard: string }
 interface Song { id: number; group: string; artist: string; title: string }
 
-const [folder, part] = process.argv.slice(2);
 if (!folder || !existsSync(folder)) throw new Error('Give the unpacked saraga1.5_hindustani folder.');
 const tracks = loadManifest().filter((t) => labelOf(t));
-const songs = (JSON.parse(readFileSync(join(import.meta.dirname, 'western.json'), 'utf8')) as Song[]).map((s, i) => ({ ...s, tuned: i % 2 === 0, file: join(WESTERN, `${s.id}.mp3`), heard: join(WESTERN, 'heard', `${s.id}.json`) }));
+const songs = (JSON.parse(readFileSync(join(import.meta.dirname, 'western.json'), 'utf8')) as Song[]).map((s, i) => ({ ...s, tuned: i % 2 === 0, file: join(WESTERN, `${s.id}.mp3`), heard: join(WESTERN, HEARD, `${s.id}.json`) }));
 const concerts = tracks.map((t) => {
   const base = join(dirname(resolve(folder)), t.stem), file = [`${base}.mp3.mp3`, `${base}.mp3`].find((f) => existsSync(f));
   if (!file) throw new Error(`no audio for ${t.stem}`);
-  return { t, file, heard: join(DATA, 'heard', `${t.slug}.json`) };
+  return { t, file, heard: join(DATA, HEARD, `${t.slug}.json`) };
 });
 // Half the songs are not a fair sample, so it is all of them or none.
 const withSongs = songs.every((s) => existsSync(s.file));
 const all: Recording[] = [...concerts, ...(withSongs ? songs : [])];
 
 function listen({ file, heard: path }: Recording): void {
-  const { stdout: b, status, stderr } = spawnSync('ffmpeg', ['-v', 'error', '-t', String(SECONDS), '-i', file, '-ac', '1', '-ar', String(RATE), '-f', 'f32le', '-'], { maxBuffer: 2 ** 30 });
+  const length = excerpt && Number(spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).stdout), from = excerpt && Math.max(0, (length - excerpt) / 2);
+  const { stdout: b, status, stderr } = spawnSync('ffmpeg', ['-v', 'error', '-ss', String(from), '-t', String(SECONDS), '-i', file, '-ac', '1', '-ar', String(RATE), '-f', 'f32le', '-'], { maxBuffer: 2 ** 30 });
   if (status !== 0) throw new Error(`ffmpeg failed on ${file}: ${stderr}`);
   const r = analyze(new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), RATE);
-  // The drone is judged on about 4000 frames, so only those are kept.
-  const { frames, data } = r.chromagram, every = Math.max(1, Math.floor(frames / 4000));
   const heard: Heard = {
-    code: CODE,    hop: r.leadCurve.times[1] - r.leadCurve.times[0], midi: Array.from(r.leadCurve.midi, (v) => (Number.isNaN(v) ? -1 : Math.round(v * 1000) / 1000)),
-    chroma: Array.from(data).filter((_, i) => Math.floor(i / 12) % every === 0).map((v) => Math.round(v * 1e4) / 1e4),
-    keys: r.keys, features: r.features, tuning: r.tuningOffsetCents,
+    code: CODE, hop: r.leadCurve.times[1] - r.leadCurve.times[0], midi: Array.from(r.leadCurve.midi, (v) => (Number.isNaN(v) ? -1 : Math.round(v * 1000) / 1000)),
+    tanpura: r.tanpura, keys: r.keys, features: r.features, tuning: r.tuningOffsetCents,
   };
   writeFileSync(`${path}.part`, JSON.stringify(heard)); renameSync(`${path}.part`, path);
 }
@@ -71,14 +70,14 @@ if (part !== undefined) { all.filter((r, i) => i % WORKERS === Number(part) && !
 if (todo.length) {
   console.log(`listening to ${todo.length} recordings`);
   await Promise.all(Array.from({ length: WORKERS }, (_, i) => new Promise<void>((done, fail) => {
-    spawn(process.execPath, [import.meta.filename, folder, String(i)], { stdio: 'inherit' }).on('exit', (code) => (code === 0 ? done() : fail(new Error(`worker ${i} failed`))));
+    spawn(process.execPath, [import.meta.filename, folder, String(excerpt), String(i)], { stdio: 'inherit' }).on('exit', (code) => (code === 0 ? done() : fail(new Error(`worker ${i} failed`))));
   })));
 }
 
 // ------------------------------------------------------------------ what the app would show, decided as App.tsx does
 function show(r: Recording) {
   const h: Heard = JSON.parse(readFileSync(r.heard, 'utf8')), midi = Float32Array.from(h.midi, (v) => (v < 0 ? NaN : v));
-  const fit = readRaga({ leadCurve: { midi, times: midi.map((_, i) => i * h.hop) }, chromagram: { frames: h.chroma.length / 12, hop: 0, sampleRate: RATE, data: Float32Array.from(h.chroma) }, keys: h.keys }, MODEL), s = traditionScores(h.features, phraseEvidence(fit, MODEL));
+  const fit = readRaga({ leadCurve: { midi, times: midi.map((_, i) => i * h.hop) }, tanpura: h.tanpura, keys: h.keys }, MODEL), s = traditionScores(h.features, midi.length * h.hop, phraseEvidence(fit, MODEL));
   return { h, fit, indian: s.indian > s.western };
 }
 const rows = concerts.map((c) => {
@@ -89,7 +88,7 @@ const rows = concerts.map((c) => {
 });
 const of = (n: number, all: number) => `${n} of ${all} (${Math.round((100 * n) / all)}%)`;
 const count = <T,>(xs: T[], f: (x: T) => boolean) => xs.filter(f).length;
-console.log(`The first ${SECONDS / 60} minutes of ${rows.length} concerts, against ${RAGAS.length} ragas, ${existsSync(LEARNED) ? 'with learned.json' : 'written records only'}`);
+console.log(`${excerpt ? `${SECONDS} seconds from the middle` : `The first ${SECONDS / 60} minutes`} of ${rows.length} concerts, against ${RAGAS.length} ragas, ${existsSync(LEARNED) ? 'with learned.json' : 'written records only'}`);
 const guessed = withSongs ? songs.map((x) => ({ ...x, indian: show(x).indian })) : [];
 if (!withSongs) console.log('Without the Western songs: fetch-western.mjs gets them.');
 for (const [name, set] of [['albums never used for tuning', rows.filter((r) => !r.tuned)], ['albums used for tuning', rows.filter((r) => r.tuned)], ['all', rows]] as const) {

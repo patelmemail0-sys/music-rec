@@ -1,6 +1,6 @@
 /**
- * Song search via the iTunes Search API (no key needed). Returns 30-second previews that
- * can be fetched and analyzed in the browser.
+ * Song search via the iTunes Search API (no key needed). Its previews are 30 seconds long and can be fetched and analyzed
+ * in the browser. The desktop app can get a longer one, see electron/long-preview.cjs.
  */
 export interface SongResult {
   id: number;
@@ -71,9 +71,14 @@ export async function searchSongs(query: string, limit = 12): Promise<SongResult
   throw new Error(`Song search failed${lastErr instanceof Error ? `: ${lastErr.message}` : ''}`);
 }
 
-/** Download a preview clip for analysis. Throws a readable error on CORS failure. */
-export async function fetchPreview(url: string): Promise<Blob> {
+/** Downloads the longest preview there is for analysis. Throws a readable error on CORS failure. */
+export async function fetchPreview({ id, previewUrl: url }: SongResult): Promise<Blob> {
   try {
+    // A static host answers with a 404 or with its own page, and some songs have no longer preview.
+    try {
+      const long = await fetchWithTimeout(`/api/long-preview?id=${id}`, 25000);
+      if (long.ok && (long.headers.get('content-type') ?? '').startsWith('audio')) return await long.blob();
+    } catch { /* fall through to the short preview */ }
     // The desktop app and the dev server forward previews through /api/preview (no CORS);
     // a static host answers 404 there, so the direct download is the fallback.
     try {

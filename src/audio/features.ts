@@ -12,15 +12,18 @@ export interface TraditionScores {
   indian: number;
 }
 
-/** Below this share of accompaniment, recordings are more often concerts than songs. */
-const FEW_PARTS = 0.5;
+/**
+ * Below this share of accompaniment, recordings are more often concerts than songs. In a short stretch less of a tanpura is
+ * recognised as a drone, so a 90-second preview gets more leeway than a whole piece. Between the two it is interpolated.
+ */
+const fewParts = (seconds: number) => 0.55 - 0.05 * clamp((seconds - 90) / 90, 0, 1);
 
 /**
- * The numbers come from half of the recordings in scripts/ragas/evaluate-audio.ts, which measures the guess on the rest.
- * `ragaPhrases` (0 to 1) is how strongly the melody speaks in the phrases of a known raga.
+ * The numbers come from half of the recordings in scripts/ragas/evaluate-audio.ts, whole and in excerpts; it measures the guess on the rest.
+ * `seconds` is the length of the recording, `ragaPhrases` (0 to 1) is how strongly the melody speaks in the phrases of a known raga.
  */
-export function traditionScores(f: TraditionFeatures, ragaPhrases = 0): TraditionScores {
-  const oneLine = clamp(20 * (FEW_PARTS - f.accompaniment), -4, 4);
+export function traditionScores(f: TraditionFeatures, seconds: number, ragaPhrases = 0): TraditionScores {
+  const oneLine = clamp(20 * (fewParts(seconds) - f.accompaniment), -4, 4);
   // Someone humming any tune alone is one line too, so without a drone it takes raga phrases to call it Indian. Where there
   // is nothing but the tune, a faint steady tone may be the hum of the room, so the drone has to be louder.
   const bare = clamp((0.2 - f.accompaniment) / 0.1, 0, 1);

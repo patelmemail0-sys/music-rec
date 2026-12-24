@@ -56,6 +56,29 @@ export function findDrone(peaks: PeakStore, frames: number, voice: ArrayLike<num
   return level;
 }
 
+/** Overtones compared: a tanpura's flat bridge keeps them ringing far up, so they fade slowly from one to the next. */
+const RINGING = Array.from({ length: 16 }, (_, h) => 12 * Math.log2(h + 1)), FADE = 0.9;
+/** Where the middle Sa strings may be tuned, from a low male voice to a high female one or a bamboo flute. */
+const LOWEST_SA = 45, HIGHEST_SA = 62;
+
+/**
+ * How well a tanpura tuned to each pitch class explains what never stops sounding, 0 to 1 with the best at 1. Two of its
+ * four strings are middle Sa and one is the Sa below, each with a long row of overtones. The overtones are what tell Sa from
+ * Pa: Pa may sound as loud, since it is also the third partial of Sa, but its own partials are not all there. All 1 when
+ * nothing is held.
+ */
+export function tanpuraSa(level: Float32Array, tuningSemis: number): number[] {
+  const at = (midi: number) => { const b = bin(midi); return Math.max(level[b - 1] ?? 0, level[b] ?? 0, level[b + 1] ?? 0); };
+  const string = (midi: number) => RINGING.reduce((sum, o, h) => sum + at(midi + o) * FADE ** h, 0);
+  const fit = new Array<number>(12).fill(0);
+  for (let k = 0; k < (HIGHEST_SA - LOWEST_SA) * PER_SEMITONE; k++) {
+    const sa = LOWEST_SA + k / PER_SEMITONE, pc = mod(Math.round(sa - tuningSemis), 12);
+    fit[pc] = Math.max(fit[pc], string(sa) + 0.5 * string(sa - 12));
+  }
+  const best = Math.max(...fit);
+  return best > 0 ? fit.map((v) => v / best) : fit.fill(1);
+}
+
 /** Seconds of music judged at a time, and the share of them a pitch must sound to be called a drone. */
 const SECTION = 120, STEADY = 0.7;
 

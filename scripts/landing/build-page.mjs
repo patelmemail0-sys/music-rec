@@ -751,7 +751,7 @@ const privacy = `<!doctype html>
       <div class="span-5"><div class="section-head"><h1 id="privacy-h">Privacy</h1><p class="muted">What happens to a recording you analyse.</p></div></div>
       <div class="span-6 start-7 faq">
         <div class="faq__item"><h3>Your audio stays on your device</h3><p>Files you drop in and phrases you record are decoded and analysed in your browser. Nothing is uploaded and nothing is stored once you close the page.</p></div>
-        <div class="faq__item"><h3>One request leaves the page</h3><p>Searching a song by name sends your search words to Apple's iTunes Search API and plays back its 30-second preview. No search, no request.</p></div>
+        <div class="faq__item"><h3>Only a song search goes online</h3><p>Searching a song by name sends your search words to Apple's iTunes Search API and plays back a preview from Apple. For a longer preview, the Mac app also opens the song's public Apple Music page. No search, no request.</p></div>
         <div class="faq__item"><h3>No accounts, cookies or analytics</h3><p>Music Rec sets no cookies, keeps no account and runs no analytics or advertising code.</p></div>
         <div class="faq__item"><h3>The figures on the home page</h3><p>Every key, chord, scale and harmonic shown there is Music Rec's own reading of a rendering of a public-domain tune or a raga phrase.</p></div>
         <div class="faq__item"><h3>The Mac app</h3><p>The desktop app serves the same page from your own computer and asks macOS for the microphone only when you record.</p></div>

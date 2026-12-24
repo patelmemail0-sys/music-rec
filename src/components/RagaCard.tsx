@@ -19,7 +19,7 @@ function Sources({ raga, trained }: { raga: Raga; trained: boolean }) {
           <ul>{raga.disputed.map((d) => <li key={d}>{d}</li>)}</ul>
         </details>
       )}
-      <p>Percentages compare the {RAGAS.length} ragas in this app with each other, so a raga outside that list appears as its nearest neighbour.{!trained && ' In a test on 64 concerts in these ragas, the top match was right for 47. The settings had been adjusted on 27 of them.'}</p>
+      <p>Percentages compare the {RAGAS.length} ragas in this app with each other, so a raga outside that list appears as its nearest neighbour.{!trained && ' In a test on 64 concerts in these ragas, the top match was right for 52 after ten minutes and for 45 from 90 seconds. The settings had been adjusted on 27 of them.'}</p>
       <p>Raga details are compiled from references and not yet checked by a musician.</p>
     </div>
   );
@@ -27,6 +27,8 @@ function Sources({ raga, trained }: { raga: Raga; trained: boolean }) {
 
 interface Props {
   fit: RagaFit;
+  /** Whether the recording is too short to name a raga from. */
+  short: boolean;
   model: RagaModel;
   /** Whether learned.json is in use; the measured accuracy is for the written records without it. */
   trained: boolean;
@@ -47,7 +49,7 @@ interface Props {
   recordedNow: boolean;
 }
 
-export function RagaCard({ fit, model, trained, indian, toldSo, onAsRaga, preferFlats, notationSa, saChosen, onUseSa, onSeek, recordedNow }: Props) {
+export function RagaCard({ fit, short, model, trained, indian, toldSo, onAsRaga, preferFlats, notationSa, saChosen, onUseSa, onSeek, recordedNow }: Props) {
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [phrase, setPhrase] = useState<string | null>(null);
   // Some buttons disappear when pressed; focus then moves to the heading above what changed, not to the page.
@@ -56,11 +58,12 @@ export function RagaCard({ fit, model, trained, indian, toldSo, onAsRaga, prefer
   const wasIndian = useRef(indian);
   useEffect(() => { if (indian && !wasIndian.current) nameRef.current?.focus(); wasIndian.current = indian; }, [indian]);
   const top = fit.matches[0];
-  if (!top) {
+  if (short || !top) {
     return (
       <section className="panel">
         <div className="panel-head"><h2>Raga</h2></div>
-        <div className="notice">There is too little melody here to name a raga. Try a longer passage, ideally a minute or more of one voice or instrument.</div>
+        <div className="notice">{short ? 'This recording is too short to name a raga. That takes at least a minute, and longer is better: a raga shows in how the melody moves and where it rests.'
+          : 'There is too little melody here to name a raga. Try a longer passage of one voice or instrument.'}</div>
       </section>
     );
   }

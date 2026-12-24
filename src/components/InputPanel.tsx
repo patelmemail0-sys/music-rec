@@ -104,7 +104,7 @@ function RecordTab({ onSource, busy }: { onSource: (s: AudioSource) => void; bus
 
   return (
     <div className="record">
-      <div className="hint">Sing, hum, or play an instrument. The tuner shows the note it hears; stop to analyze the whole take.</div>
+      <div className="hint">Sing, hum, or play an instrument. The tuner shows the note it hears; stop to analyze the whole take. A key or a raga takes at least a minute.</div>
       <div className="tuner">
         <div className="tuner-note" aria-live="polite" aria-atomic="true">
           {noteText}{voiced && <small>{formatCents(cents)}</small>}
@@ -146,8 +146,8 @@ function SearchTab({ onSource, busy }: { onSource: (s: AudioSource) => void; bus
   const pick = async (r: SongResult) => {
     setFetching(r.id); setError(null);
     try {
-      const blob = await fetchPreview(r.previewUrl);
-      onSource({ kind: 'search', name: r.title, subtitle: `${r.artist} · 30 s preview`, blob, url: URL.createObjectURL(blob), artworkUrl: r.artworkUrl });
+      const blob = await fetchPreview(r);
+      onSource({ kind: 'search', name: r.title, subtitle: r.artist, blob, url: URL.createObjectURL(blob), artworkUrl: r.artworkUrl });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not fetch preview');
     } finally { setFetching(null); }
@@ -160,7 +160,7 @@ function SearchTab({ onSource, busy }: { onSource: (s: AudioSource) => void; bus
         <input id="song-search" type="search" placeholder="Song title, artist… “Tum Hi Ho”, “Blinding Lights”, “Fairuz”" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
         <button className="btn primary" type="submit" disabled={loading || busy}><Icon name="search" size={15} />{loading ? 'Searching…' : 'Search'}</button>
       </form>
-      <div className="hint" style={{ marginTop: 10 }}>Searches the public iTunes catalog and analyzes the official 30-second preview. For a full track, upload the file instead.</div>
+      <div className="hint" style={{ marginTop: 10 }}>Searches the public iTunes catalog and analyzes the official preview: usually 90 seconds in the desktop app, 30 seconds in a browser. For a full track, upload the file instead.</div>
       {error && <div className="notice error" role="alert" style={{ marginTop: 10 }}>{error}</div>}
       {results && results.length === 0 && <div className="notice" role="status" style={{ marginTop: 10 }}>Nothing found for “{q.trim()}”. Try the artist’s name or a shorter title.</div>}
       {results && results.length > 0 && (

@@ -1,12 +1,13 @@
 /**
  * Local HTTP server for the desktop app: serves the built web app from dist/ on 127.0.0.1
- * and forwards /api/itunes/* and /api/preview to Apple so song search and previews work
+ * and forwards /api/itunes/*, /api/preview and /api/long-preview to Apple so song search and previews work
  * without CORS trouble. Plain Node, no dependencies; reads from inside app.asar when packaged.
  */
 const http = require('node:http');
 const https = require('node:https');
 const fs = require('node:fs');
 const path = require('node:path');
+const { longPreviewUrl } = require('./long-preview.cjs');
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -60,6 +61,10 @@ function startServer(root, host = '127.0.0.1') {
         try { u = new URL(target); } catch { return send(res, 400, 'Bad preview URL'); }
         if (u.protocol !== 'https:' || !PREVIEW_HOSTS.test(u.hostname)) return send(res, 403, 'Preview host not allowed');
         return forward(res, u.toString());
+      }
+      if (url.pathname === '/api/long-preview') {
+        const target = await longPreviewUrl(url.searchParams.get('id') || '');
+        return target ? forward(res, target) : send(res, 404, 'No longer preview');
       }
 
       // Static files, with the SPA's index.html for anything that is not a file.
