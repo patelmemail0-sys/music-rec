@@ -14,3 +14,7 @@ landing/tracks
 data/saraga
 # Western songs the Indian-or-Western guess is measured against: fetched by scripts/ragas/fetch-western.mjs
 data/western
+# Pitch tracks the app learns ragas from (Indian Art Music Raga Recognition Dataset): read in by scripts/ragas/compmusic.ts
+data/compmusic
+# Melody lines of iTunes previews for measuring what a search gets (scripts/ragas/evaluate-previews.ts); no audio
+data/previews

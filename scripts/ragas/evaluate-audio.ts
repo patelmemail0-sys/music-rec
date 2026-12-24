@@ -15,9 +15,10 @@ import { analyze } from '../../src/audio/analyze';
 import { traditionScores, type TraditionFeatures } from '../../src/audio/features';
 import { RAGAS, ragaByName } from '../../src/theory/ragas';
 import { confidenceOf, phraseEvidence } from '../../src/theory/ragaFit';
-import { modelFrom } from '../../src/theory/ragaLearn';
+import { RAGA_MODEL } from '../../src/theory/ragas/model';
 import { readRaga } from '../../src/theory/readRaga';
 import type { KeyEstimate } from '../../src/theory/key';
+import { modelsByPerformer } from './performers';
 import { DATA, labelOf, loadManifest, usedForTuning } from './saraga';
 
 const RATE = 22050;
@@ -26,9 +27,8 @@ const [folder, seconds, part] = process.argv.slice(2), excerpt = Number(seconds 
 const SECONDS = excerpt || 600, HEARD = excerpt ? `heard-${excerpt}` : 'heard';
 const WORKERS = 5;
 const WESTERN = join(DATA, '..', 'western');
-// The same choice src/theory/ragas/model.ts makes: the written records, plus learned.json when there is one.
-const LEARNED = join(import.meta.dirname, '..', '..', 'src', 'theory', 'ragas', 'learned.json');
-const MODEL = modelFrom(existsSync(LEARNED) ? JSON.parse(readFileSync(LEARNED, 'utf8')) : null);
+/** Each concert is judged by a model that never heard its performer. */
+const { modelFor } = modelsByPerformer();
 
 // Marks what was heard with the code that heard it. The rule in features.ts judges what was heard and does not change it.
 const AUDIO = join(import.meta.dirname, '..', '..', 'src', 'audio'), CODE = createHash('sha1').update(readdirSync(AUDIO).filter((f) => f !== 'features.ts').sort().map((f) => readFileSync(join(AUDIO, f), 'utf8')).join()).digest('hex').slice(0, 12);
@@ -75,20 +75,20 @@ if (todo.length) {
 }
 
 // ------------------------------------------------------------------ what the app would show, decided as App.tsx does
-function show(r: Recording) {
+function show(r: Recording, model = RAGA_MODEL) {
   const h: Heard = JSON.parse(readFileSync(r.heard, 'utf8')), midi = Float32Array.from(h.midi, (v) => (v < 0 ? NaN : v));
-  const fit = readRaga({ leadCurve: { midi, times: midi.map((_, i) => i * h.hop) }, tanpura: h.tanpura, keys: h.keys }, MODEL), s = traditionScores(h.features, midi.length * h.hop, phraseEvidence(fit, MODEL));
+  const fit = readRaga({ leadCurve: { midi, times: midi.map((_, i) => i * h.hop) }, tanpura: h.tanpura, keys: h.keys }, model), s = traditionScores(h.features, midi.length * h.hop, phraseEvidence(fit, model));
   return { h, fit, indian: s.indian > s.western };
 }
 const rows = concerts.map((c) => {
-  const { t } = c, { h, fit, indian } = show(c), top = fit.matches[0], truth = ragaByName(labelOf(t)!), keyPc = h.keys[0].tonicPc;
+  const { t } = c, { h, fit, indian } = show(c, modelFor(t.artists.join(', '))), top = fit.matches[0], truth = ragaByName(labelOf(t)!), keyPc = h.keys[0].tonicPc;
   const sa = 69 + 12 * Math.log2(t.tonicHz / 440) - h.tuning / 100, near = (pc: number) => { const d = (((pc - sa) % 12) + 12) % 12; return Math.min(d, 12 - d) < 0.6; };
   const rank = truth ? fit.matches.findIndex((m) => m.raga === truth) : -1;
   return { t, truth, top, rank, indian, saRight: near(fit.saPc), keyRight: near(keyPc), confidence: top ? confidenceOf(top) : 'none', tuned: usedForTuning(t) };
 });
 const of = (n: number, all: number) => `${n} of ${all} (${Math.round((100 * n) / all)}%)`;
 const count = <T,>(xs: T[], f: (x: T) => boolean) => xs.filter(f).length;
-console.log(`${excerpt ? `${SECONDS} seconds from the middle` : `The first ${SECONDS / 60} minutes`} of ${rows.length} concerts, against ${RAGAS.length} ragas, ${existsSync(LEARNED) ? 'with learned.json' : 'written records only'}`);
+console.log(`${excerpt ? `${SECONDS} seconds from the middle` : `The first ${SECONDS / 60} minutes`} of ${rows.length} concerts, against ${RAGAS.length} ragas`);
 const guessed = withSongs ? songs.map((x) => ({ ...x, indian: show(x).indian })) : [];
 if (!withSongs) console.log('Without the Western songs: fetch-western.mjs gets them.');
 for (const [name, set] of [['albums never used for tuning', rows.filter((r) => !r.tuned)], ['albums used for tuning', rows.filter((r) => r.tuned)], ['all', rows]] as const) {
@@ -102,7 +102,7 @@ for (const [name, set] of [['albums never used for tuning', rows.filter((r) => !
 }
 const known = rows.filter((r) => r.truth), unknown = rows.filter((r) => !r.truth);
 console.log('\nlabel on the card: right, wrong, and shown for a raga the app does not know');
-for (const c of ['clear', 'likely', 'tentative', 'none']) { const k = known.filter((r) => r.confidence === c); console.log(`  ${c.padEnd(10)} ${count(k, (r) => r.rank === 0)}, ${count(k, (r) => r.rank !== 0)}, ${count(unknown, (r) => r.confidence === c)}`); }
+for (const c of ['clear', 'likely', 'tentative', 'unclear', 'none']) { const k = known.filter((r) => r.confidence === c); console.log(`  ${c.padEnd(10)} ${count(k, (r) => r.rank === 0)}, ${count(k, (r) => r.rank !== 0)}, ${count(unknown, (r) => r.confidence === c)}`); }
 console.log('\nmisses');
 for (const r of known.filter((x) => x.rank !== 0)) console.log(`  ${r.truth!.name} heard as ${r.top?.raga.name ?? 'nothing'}${r.top ? ` ${Math.round(100 * r.top.share)}% ${r.confidence}` : ''}${r.saRight ? '' : ', Sa differs from the dataset'}  [${r.t.title}]`);
 if (withSongs) {

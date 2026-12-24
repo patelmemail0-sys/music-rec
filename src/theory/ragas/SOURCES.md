@@ -48,6 +48,7 @@ Short names: **T** = tanarang.com, **P** = parrikar.org (Rajan Parrikar's archiv
 | Abhogi | T/raag-abhogi-kanada, SG/raags/1, RJ/ragas/abhogi, W/Abhogi |
 | Patdeep | T/raag-patdeep, SG/raags/151, RJ/ragas/patdeep, sarod.com.au (patdeep-an-afternoon-poem) |
 | Pilu | T/raag-pilu, SG/raags/153, RJ/ragas/pilu, P/hindustani/kafi |
+| Bahar (added and checked 2026-12-24) | T/wordpress/raag-bahar, RJ/ragas/bahar, W/Bahar_(raga) |
 | Miyan Malhar | T/raag-malhar-raag-miya-malhar, SG/raags/134, P/hindustani/malhar, RJ/ragas/miyan-ki-malhar, shankarmahadevanacademy.com/raga/miyan-ki-malhar |
 | Jaunpuri | T/raag-jaunpuri, SG/raags/81, P/hindustani/asavari, RJ/ragas/jaunpuri |
 | Darbari Kanada | T/raag-darbari-kanada, SG/raags/100, P/hindustani/kanada, RJ/ragas/darbari |
@@ -67,9 +68,25 @@ Short names: **T** = tanarang.com, **P** = parrikar.org (Rajan Parrikar's archiv
 | Madhuvanti | T/raag-madhuvanti, P/?p=651, RJ (Madhuvanti) |
 | Kirwani | T/raag-keervani, W/Kirwani, RJ/ragas/kirwani |
 | Charukeshi | T/raag-charukeshi, RJ/ragas/charukeshi |
+| Alhaiya Bilawal (added and checked 2026-12-24) | T/raag-alhaiya-bilawal, P/hindustani/bilawal, RJ/ragas/alhaiya-bilawal, D/raga/alhaiya-bilawal, SG/raaga_details.php?raagid=44, W/Alhaiya_Bilaval, indianclassicalmusic.com/alhaiya-bilawal |
+| Basant (added and checked 2026-12-24) | T/raag-basant, P/hindustani/poorvi, RJ/ragas/basant, RJ/ragas/paraj, D/raga/basant, W/Basant_(raga) |
+| Gaud Malhar (added and checked 2026-12-24) | T/?p=834, P/hindustani/malhars, RJ/ragas/gaud-malhar, SG/raaga_details.php?raagid=130, W/Gaud_Malhar, indianclassicalmusic.com/gaud-malhar, meetkalakar.com/Artipedia/Gaud-Malhar |
+| Madhukauns (added and checked 2026-12-24) | T/raag-madhukauns, RJ/ragas/madhukauns, RJ/ragas/kaunsis, SG/raaga_details.php?raagid=124 |
+| Maru Bihag (added and checked 2026-12-24) | T/raag-maru-bihag, P/hindustani/marubihag, RJ/ragas/maru-bihag |
+| Shuddha Sarang (added and checked 2026-12-24) | T/raag-shuddha-sarang, P/hindustani/sarang, P/?p=824 (Shyam Kalyan), RJ/ragas/shuddha-sarang, RJ/ragas/shyam-kalyan, D/raga/shuddh-saarang, SG/raaga_details.php?raagid=165 |
 
 Song titles were also checked on SG (bandish pages), baithak.org, raag-hindustani.com, khaasbaat.com, braina.me and an Amir Khan fan site. Three ragas list no song because none could be confirmed: Shuddha Kalyan, Deshkar and Dhani. The weakest entries are "Mubarak baadiyan" (Darbari Kanada), "Albela sajan aayo re" (Ahir Bhairav), "Kahe maan karo" (Madhuvanti) and "Tore bina mohe chain nahin" (Kirwani).
 
+In the six records added on 2026-12-24, RJ's movement lines for Alhaiya Bilawal, Basant and Maru Bihag come from *The Raga Guide*, and its Shuddha Sarang from P, so those are not separate votes. Madhukauns rests mostly on T. The moods of Maru Bihag and all six `feeling` texts have no source.
+
 ## Recordings
 
-Measurement uses **Saraga 1.5, Hindustani** (Music Technology Group, Universitat Pompeu Fabra, <https://doi.org/10.5281/zenodo.4301737>), licensed CC BY-NC-SA 4.0: attribution, non-commercial use only, share alike. No recording or pitch track is stored in this repository. No trained file is included; a `learned.json` made from Saraga would carry the same non-commercial terms. Half of its albums were used to choose the settings of the listening step (how the drone is removed, the voice range, when a frame counts as silent, and the weight of the key finder); no raga record was changed because of it.
+**Learned from, concerts:** the Indian Art Music Raga Recognition Dataset (features), Hindustani part: pitch tracks and tonics of 300 concerts, 30 ragas, 55 performers. Music Technology Group, Universitat Pompeu Fabra, <https://zenodo.org/records/7278506>; S. Gulati, J. Serrà, K. K. Ganguli, S. Şentürk and X. Serra, "Time-delayed melody surfaces for rāga recognition", ISMIR 2016. The mirdata library lists it as CC BY 4.0, which asks for credit; that has not been checked with the publisher.
+
+**Learned from, previews:** the melody lines of 1,867 iTunes song previews whose title names their raga, up to 40 per raga, found with Apple's public search. The audio is heard in memory and never saved. The owner of the app decided on 2026-12-24 to use them; Apple's terms for this have not been checked. A title is the only proof of the raga, so a few are probably wrong.
+
+`melodies.json` holds one map of weights per raga learned from both. No recording or melody line is stored in this repository.
+
+**Tested on:** Saraga 1.5, Hindustani (Music Technology Group, Universitat Pompeu Fabra, <https://doi.org/10.5281/zenodo.4301737>), licensed CC BY-NC-SA 4.0: attribution, non-commercial use only, share alike. Nothing in the app is learned from it. Half of its albums were used to choose settings (how the drone is removed, the voice range, when a frame counts as silent, the weight of the key finder, and how much the learned melodies count); no raga record was changed because of it.
+
+**Also tested on:** up to eight of those previews per raga, 384 in all, each judged by a model that never heard its performers. Half of their performers were used to choose how much the learned melodies count and when the card may say "clear" or "likely".

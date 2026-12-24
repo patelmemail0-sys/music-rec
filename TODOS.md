@@ -76,25 +76,33 @@
 
 ### Add the ragas that get confident wrong names
 
-**What:** Records for Paraj, Sohani, Poorva (Purvi), Gauri, Bahar and Sawani.
+**What:** Records for Paraj, Sohani, Poorva (Purvi), Gauri and Sawani.
 
-**Why:** Of 39 concerts in ragas the app does not know, these six were named confidently as another raga (Puriya Dhanashree, Puriya, Lalit, Jog, Bilaskhani Todi).
+**Why:** Of 39 concerts in ragas the app does not know, these five, and Bahar before it was added on 2026-12-24, were named confidently as another raga (Puriya Dhanashree, Puriya, Lalit, Jog, Bilaskhani Todi).
 
 **Effort:** M
 **Priority:** P2
 **Depends on:** None
 
-### Train on more recordings per raga
+### Check Apple's terms before publishing the app
 
-**What:** Collect three or more recordings of each raga, from different artists, and try `scripts/ragas/train.ts` again.
+**What:** Read what Apple allows with iTunes previews, and if learning from them is not allowed, train without them (`learn()` in `scripts/ragas/train.ts` takes an empty list) or find other recordings.
 
-**Why:** Training on Saraga made recognition worse, so no trained file is included. On 2026-12-23, on albums it had not seen, the trained model named 72% of 64 concerts correctly and the written records alone 83%. No blend strength or weight setting tried did clearly better than the records. Saraga has a single recording for 9 of the 30 ragas it shares with the app, too few to learn from.
+**Why:** `melodies.json` is learned partly from the melody lines of 1,867 previews. No audio is stored or shipped, but nobody has checked whether the terms allow it. Without them previews go from 310 to 262 right of 384.
 
-**Context:** `scripts/ragas/evaluate.ts` prints both numbers side by side. The CompMusic Hindustani raga dataset (300 recordings, 30 ragas, on request from Universitat Pompeu Fabra) is the likely source. A model trained on Saraga would be non-commercial (CC BY-NC-SA 4.0).
+**Effort:** S
+**Priority:** P1 before the app is given to anyone else
+**Depends on:** None
+
+### Tell the closest pairs apart
+
+**What:** More concerts, with known Sa, of Deshkar, Dhani, Puriya, Marwa, Shuddha Kalyan and Tilak Kamod.
+
+**Why:** What is left of the mistakes is mostly between close relatives: Marwa and Puriya, Deshkar and Bhupali or Shuddha Kalyan, Dhani and Pilu, Khamaj and Alhaiya Bilawal. Learning all ragas against each other at once, and listening for movement over a whole second, were both tried on 2026-12-24 and did not help.
 
 **Effort:** M
-**Priority:** P3
-**Depends on:** The data
+**Priority:** P2
+**Depends on:** The recordings
 
 ### Have a musician check the raga records
 

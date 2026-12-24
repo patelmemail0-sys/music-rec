@@ -46,6 +46,7 @@ export const TODI: Raga[] = [
     confusables: [
       { id: 'multani', name: 'Multani', tell: 'Same path up. Coming down, natural Dha and Re mean Madhuvanti. Komal ones mean Multani.' },
       { id: 'patdeep', name: 'Patdeep', tell: 'Patdeep has natural Ma. Madhuvanti has tivra Ma.' },
+      { id: 'madhukauns', name: 'Madhukauns', tell: 'Same way up as far as Pa. Madhukauns has komal Ni and leaves out Re and Dha. Madhuvanti has natural Ni and comes down through both.' },
     ],
     bandish: [{ title: 'Kahe maan karo sakhi ri ab', form: 'khayal' }],
     disputed: ['Ma is named as the dominant note in some older performances.', 'A modern raga. The Todi label is a convention, since the scale fits none of the ten thaats.'],
