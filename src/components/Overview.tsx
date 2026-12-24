@@ -48,7 +48,7 @@ export function TempoCard({ tempo, tuningOffsetCents, a4Hz, duration, rmsDb }: {
 export function FrameworkCard({ scores, features }: { scores: TraditionScores; features: TraditionFeatures }) {
   const rows: Array<[string, number, string]> = [
     ['Western / harmonic', scores.western, 'chord changes, triadic harmony'],
-    ['Indian classical', scores.indian, 'drone, glides (meend / gamaka), static harmony'],
+    ['Indian classical', scores.indian, 'drone, glides (meend / gamaka), raga phrases, static harmony'],
   ];
   const top = rows.reduce((a, b) => (b[1] > a[1] ? b : a));
   return (

@@ -9,3 +9,6 @@ coverage
 release
 .taste-skill
 landing/tracks
+
+# Saraga evaluation data (CC BY-NC-SA 4.0): fetched by scripts/ragas/fetch-saraga.mjs, never committed
+data/saraga

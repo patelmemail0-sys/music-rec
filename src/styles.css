@@ -281,6 +281,51 @@ canvas.timeline { display: block; width: 100%; height: 92px; }
 .match .degrees { font-family: var(--mono); color: var(--accent-text); font-size: 0.86rem; letter-spacing: 0.02em; }
 .match .cov { color: var(--muted); font-size: 0.8rem; }
 
+/* ------------------------------------------------------------------ raga */
+.raga { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.raga .panel-head { margin-bottom: 0; }
+.raga .card { min-width: 0; }
+.raga-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 24px; align-items: start; }
+.raga-feeling { margin-top: 14px; color: var(--text-2); max-width: 60ch; text-wrap: pretty; }
+.raga-alts .match { padding: 9px 12px; margin-bottom: 6px; gap: 7px; }
+.raga-alts .match .name { justify-content: space-between; }
+.raga-alts .conf-bar { display: block; }
+.ladder { overflow-x: auto; margin: 6px 0 10px; }
+.ladder svg { display: block; width: 100%; height: auto; }
+.ladder .rung text { font: 500 14px var(--mono); fill: var(--muted); }
+.ladder .rung circle { fill: var(--muted); }
+.ladder .rung line { stroke: var(--line); stroke-width: 1; }
+.ladder .rung.vadi text { fill: var(--accent-text); } .ladder .rung.vadi line { stroke: var(--accent-ring); }
+.ladder .rung.samvadi text { fill: var(--text); } .ladder .rung.samvadi line { stroke: var(--line-2); }
+.ladder .contour line { stroke-width: 2; stroke-linecap: round; }
+.ladder .up line { stroke: var(--text-2); } .ladder .up circle { fill: var(--text-2); }
+.ladder .down line { stroke: var(--dim); } .ladder .down circle { fill: var(--dim); }
+.ladder .picked line { stroke: var(--accent); } .ladder .picked circle { fill: var(--accent); }
+.raga-line { font-family: var(--mono); font-size: 0.9rem; line-height: 1.9; color: var(--accent-text); }
+.why { display: grid; gap: 10px; margin-top: 12px; }
+.why h4 { margin: 6px 0 0; font-size: 0.92rem; font-weight: 500; }
+.why p { color: var(--text-2); font-size: 0.92rem; text-wrap: pretty; }
+.phrases { display: grid; gap: 6px; }
+.phrase { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; width: 100%; padding: 8px 12px; text-align: left; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-size: 0.86rem; transition: background var(--d) var(--ease-out), border-color var(--d) var(--ease-out); }
+.phrase .mono { color: var(--accent-text); font-size: 0.92rem; }
+.phrase.selected { background: var(--accent-tint); border-color: var(--accent-ring); }
+@media (hover: hover) and (pointer: fine) { .phrase:hover { background: var(--panel-3); } .phrase.selected:hover { background: var(--accent-tint); } }
+.raga-facts { margin: 12px 0 0; display: grid; gap: 12px; font-size: 0.92rem; }
+.raga-facts dt { font-weight: 500; }
+.raga-facts dd { margin: 2px 0 0; color: var(--text-2); text-wrap: pretty; }
+.raga-facts.compact { gap: 8px; }
+.raga-facts.compact > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
+.raga-facts.compact dt { font-weight: 400; color: var(--muted); }
+.raga-facts.compact dd { margin: 0; }
+.raga-facts + .hint { margin-top: 12px; }
+.linklike { padding: 0; border: 0; background: none; font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.raga-sources { display: grid; gap: 6px; }
+.raga-sources summary { cursor: pointer; }
+.raga-sources ul { margin: 8px 0; padding-left: 18px; display: grid; gap: 4px; }
+.raga-summary { display: grid; grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.4fr); gap: 24px; align-items: start; }
+.raga-summary .raga-feeling { margin-top: 0; }
+.raga-summary .hint { margin: 10px 0 14px; }
+
 /* ------------------------------------------------------------------ harmonics */
 .partials { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; align-items: end; height: 180px; }
 .partial { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; font-size: 0.72rem; color: var(--muted); }
@@ -375,6 +420,7 @@ footer.foot p { max-width: 78ch; text-wrap: pretty; }
   .grid.cols-3, .grid.cols-2, .grid.overview, .chord-compare { grid-template-columns: 1fr; }
   .grid.overview > :last-child { grid-column: auto; }
   .hero { padding: 24px 0 4px; }
+  .raga-top, .raga-summary { grid-template-columns: 1fr; gap: 16px; }
   .transpose-head { grid-template-columns: 1fr; gap: 6px; }
   .transpose-head .arrow { transform: rotate(90deg); }
   .tuner { grid-template-columns: 1fr; }
