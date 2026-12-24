@@ -220,7 +220,7 @@ export default function App() {
                         <span className="sub">Key, tempo, tuning and the musical framework the recording behaves like.</span>
                       </div>
                       <div className="grid overview">
-                        <KeyCard keys={result.keys} tonicPc={keyEst.tonicPc} mode={keyEst.mode} onPick={(k) => { setKeyOverride({ tonicPc: k.tonicPc, mode: k.mode }); setSelectedScale(null); }} />
+                        <KeyCard keys={result.keys} tonicPc={keyEst.tonicPc} mode={keyEst.mode} onPick={(k) => { setKeyOverride(k === result.keys[0] ? null : { tonicPc: k.tonicPc, mode: k.mode }); setSelectedScale(null); }} />
                         <TempoCard tempo={result.tempo} tuningOffsetCents={result.tuningOffsetCents} a4Hz={result.a4Hz} duration={result.duration} rmsDb={result.rmsDb} />
                         <FrameworkCard scores={scores} features={result.features} />
                       </div>
@@ -239,7 +239,8 @@ export default function App() {
                 const raga = (
                   <RagaCard
                     fit={ragaFit} model={RAGA_MODEL} trained={LEARNED !== null} indian={indian} preferFlats={keyEst.preferFlats} notationSa={keyEst.tonicPc}
-                    onUseSa={(pc) => { setKeyOverride({ tonicPc: pc, mode: keyEst.mode }); setSelectedScale(null); }}
+                    autoSa={keyOverride ? (indian ? freeRagaFit?.saPc ?? ragaFit.saPc : result.keys[0].tonicPc) : ragaFit.saPc}
+                    onUseSa={(pc) => { setKeyOverride(pc === null ? null : { tonicPc: pc, mode: result.keys.find((k) => k.tonicPc === pc)?.mode ?? keyEst.mode }); setSelectedScale(null); }}
                     onSeek={player.seek} recordedNow={source?.kind === 'recording'}
                   />
                 );

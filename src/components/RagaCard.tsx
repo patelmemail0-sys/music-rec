@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { confidenceOf, evidenceFor, type RagaFit, type RagaMatch, type RagaModel } from '../theory/ragaFit';
 import { JATI_LABEL, PRAHAR_LABEL, absentDegrees, arohaSwaras, avarohaSwaras, jatiOf, praharOfHour, varjit, type Raga, type Swara } from '../theory/ragas/schema';
 import { RAGAS, ragaById } from '../theory/ragas';
@@ -35,15 +35,20 @@ interface Props {
   preferFlats: boolean;
   /** Tonic the rest of the app is using. */
   notationSa: number;
-  onUseSa: (pc: number) => void;
+  /** The Sa the app finds by itself. Differs from the fit's when the user chose another. */
+  autoSa: number;
+  /** Sets Sa for the whole app; null goes back to the automatic one. */
+  onUseSa: (pc: number | null) => void;
   onSeek: (seconds: number) => void;
   /** Set when the take was recorded just now, so the hour is known. */
   recordedNow: boolean;
 }
 
-export function RagaCard({ fit, model, trained, indian, preferFlats, notationSa, onUseSa, onSeek, recordedNow }: Props) {
+export function RagaCard({ fit, model, trained, indian, preferFlats, notationSa, autoSa, onUseSa, onSeek, recordedNow }: Props) {
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [phrase, setPhrase] = useState<string | null>(null);
+  // Some buttons disappear when pressed; focus then moves to the heading above what changed, not to the page.
+  const nameRef = useRef<HTMLDivElement>(null), ladderRef = useRef<HTMLHeadingElement>(null);
   const top = fit.matches[0];
   if (!top) {
     return (
@@ -58,7 +63,8 @@ export function RagaCard({ fit, model, trained, indian, preferFlats, notationSa,
   const ev = evidenceFor(fit.summary, raga, model);
   const omitted = varjit(raga);
   const pick = (m: RagaMatch) => { setPickedId(m.raga.id); setPhrase(null); };
-  const sa = pcName(fit.saPc, preferFlats);
+  const chooseSa = (pc: number | null) => { onUseSa(pc); setPickedId(null); setPhrase(null); nameRef.current?.focus(); };
+  const sa = pcName(fit.saPc, preferFlats), keySa = pcName(notationSa, preferFlats);
   const heard = new Set(ev.phrases.map((p) => p.text));
   const unheard = raga.pakad.filter((p) => !heard.has(p));
   const rows: Array<[string, string]> = [
@@ -82,11 +88,17 @@ export function RagaCard({ fit, model, trained, indian, preferFlats, notationSa,
 
       <div className="raga-top">
         <div>
-          <div className="key-display"><span className="swap" key={raga.id}>{raga.name}</span></div>
+          <div className="key-display" aria-live="polite" ref={nameRef} tabIndex={-1}><span className="swap" key={raga.id}>{raga.name}</span></div>
           <div className="row">
             <span className={`chip ${indian && match === top && confidenceOf(top) !== 'tentative' ? 'accent' : ''}`}>{match !== top ? 'alternative' : indian ? confidenceWord(top) : 'nearest raga'}</span>
             <span className="chip">Sa = {sa}</span>
-            {fit.saPc !== notationSa && <button className="btn sm" onClick={() => onUseSa(fit.saPc)}>Use {sa} as Sa everywhere</button>}
+            {fit.saPc !== notationSa && (
+              <>
+                <button className="btn sm" onClick={() => chooseSa(fit.saPc)}>Use {sa} as Sa everywhere</button>
+                <button className="btn ghost sm" onClick={() => chooseSa(notationSa)}>Try {keySa} as Sa</button>
+              </>
+            )}
+            {fit.saPc !== autoSa && <button className="btn ghost sm" onClick={() => chooseSa(null)}>Back to automatic Sa</button>}
           </div>
           <p className="raga-feeling">{raga.feeling}</p>
         </div>
@@ -103,8 +115,8 @@ export function RagaCard({ fit, model, trained, indian, preferFlats, notationSa,
       <div className="grid cols-2">
         <div className="card">
           <div className="card-head">
-            <h3>{phrase ? 'Phrase on the ladder' : 'Going up, then coming down'}</h3>
-            {phrase && <button className="btn ghost sm" onClick={() => setPhrase(null)}>Show the scale</button>}
+            <h3 ref={ladderRef} tabIndex={-1}>{phrase ? 'Phrase on the ladder' : 'Going up, then coming down'}</h3>
+            {phrase && <button className="btn ghost sm" onClick={() => { setPhrase(null); ladderRef.current?.focus(); }}>Show the scale</button>}
           </div>
           <SargamLadder raga={raga} phrase={phrase} />
           <div className="raga-line">{sargam(phrase ?? raga.aroha)}{!phrase && <><br />{sargam(raga.avaroha)}</>}</div>
@@ -128,6 +140,7 @@ export function RagaCard({ fit, model, trained, indian, preferFlats, notationSa,
           <div className="why">
             <h4>Phrases heard</h4>
             {ev.phrases.length === 0 && <p className="hint">None of its known phrases were heard, so this rests on the notes and their direction.</p>}
+            {ev.phrases.length > 0 && ev.phrases.every((p) => p.run) && <p className="hint">Only straight runs along its scale were heard. Other music in the same notes has those too, so they prove little.</p>}
             <div className="phrases">
               {ev.phrases.slice(0, 5).map((p) => (
                 <button key={p.text} className={`phrase ${phrase === p.text ? 'selected' : ''}`} aria-pressed={phrase === p.text} onClick={() => { setPhrase(p.text); onSeek(p.at[0][0]); }}>
@@ -148,6 +161,7 @@ export function RagaCard({ fit, model, trained, indian, preferFlats, notationSa,
             </div>
             <h4>Direction</h4>
             <p>{Math.round(ev.ruleFit * 100)}% of {ev.steps} steps follow its ascent and descent.
+              {ev.passingShare >= 0.005 && ` Another ${Math.round(ev.passingShare * 100)}% touch notes it allows only in passing.`}
               {ev.breaks[0] && ` The commonest exception is ${long(ev.breaks[0].swara)}${ev.breaks[0].when === 'foreign' ? ', which it does not use' : ` ${ev.breaks[0].when === 'rising' ? 'going up' : 'coming down'}`}.`}
             </p>
           </div>
@@ -162,7 +176,7 @@ export function RagaCard({ fit, model, trained, indian, preferFlats, notationSa,
               const other = c.id && ragaById(c.id), rival = other && fit.matches.find((m) => m.raga.id === c.id);
               return (
                 <div key={c.name}>
-                  <dt>{rival ? <button className="linklike" onClick={() => pick(rival)}>{c.name}</button> : c.name}</dt>
+                  <dt>{rival ? <button className="linklike" onClick={() => { pick(rival); nameRef.current?.focus(); }}>{c.name}</button> : c.name}</dt>
                   <dd>{c.tell}</dd>
                 </div>
               );

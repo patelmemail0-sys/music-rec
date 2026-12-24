@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { PitchCurve } from '../../src/audio/types';
 import { segmentSwaras } from '../../src/audio/swara';
 import { RAGAS, ragaByName } from '../../src/theory/ragas';
-import { CLUES, DEFAULT_WEIGHTS, RECORD_GRAMMARS, clueValues, summarizeMelody, type Grammar, type MelodySummary, type Weights } from '../../src/theory/ragaFit';
+import { CLUES, DEFAULT_WEIGHTS, RECORD_GRAMMARS, balanceClues, clueValues, summarizeMelody, type Clue, type Grammar, type MelodySummary, type Weights } from '../../src/theory/ragaFit';
 import { addObserved, adjust, emptyObserved, fitWeights, observe, type Example, type Observed } from '../../src/theory/ragaLearn';
 
 export const DATA = join(import.meta.dirname, '..', '..', 'data', 'saraga');
@@ -63,31 +63,38 @@ export function pool(items: Array<{ answer: number; seen: Observed }>): Map<numb
   return out;
 }
 
-export interface Item { track: Labelled; seen: Observed; base: number[][]; test: MelodySummary; full: MelodySummary }
+export interface Item { track: Labelled; seen: Observed; /** Clue rows under the written records, for the tested part and for the whole recording. */ base: number[][]; fullBase: number[][]; test: MelodySummary; full: MelodySummary }
 export function prepare(tracks: Labelled[], testSeconds?: number): Item[] {
   return tracks.map((track) => {
     const full = summarize(track), test = testSeconds ? summarize(track, testSeconds) : full;
-    return { track, full, test, seen: observe(full), base: RECORD_GRAMMARS.map((g) => clueRow(test, g)) };
+    const base = RECORD_GRAMMARS.map((g) => clueRow(test, g));
+    return { track, full, test, seen: observe(full), base, fullBase: test === full ? base : RECORD_GRAMMARS.map((g) => clueRow(full, g)) };
   });
 }
 
-/** Clue rows for a recording under grammars adjusted by `learned`; the clues that never change are reused. */
+/** Clue rows for a recording under grammars adjusted by `learned`; the clues training never changes are reused. */
 const adjustedRows = (m: MelodySummary, learned: Map<number, Observed>, prior: number, base: number[][]): number[][] =>
-  RECORD_GRAMMARS.map((g, i) => (learned.has(i) ? clueRow(m, adjust(g, learned.get(i), prior)) : base[i]));
+  RECORD_GRAMMARS.map((g, i) => {
+    if (!learned.has(i)) return base[i];
+    const moved: Partial<Record<Clue, number>> = balanceClues(m, adjust(g, learned.get(i), prior));
+    return CLUES.map((c, k) => moved[c] ?? base[i][k]);
+  });
 
 /** Trains on `train` with each recording's own album removed from what its raga learned, as it will be when it is new. */
 export function trainOn(train: Item[], prior: number): { learned: Map<number, Observed>; weights: Weights } {
   const examples: Example[] = train.map((x) => {
     const learned = pool(train.filter((y) => y.track.group !== x.track.group).map((y) => ({ answer: y.track.answer, seen: y.seen })));
-    return { clues: adjustedRows(x.full, learned, prior, RECORD_GRAMMARS.map((g) => clueRow(x.full, g))), answer: x.track.answer };
+    return { clues: adjustedRows(x.full, learned, prior, x.fullBase), answer: x.track.answer };
   });
   return { learned: pool(train.map((x) => ({ answer: x.track.answer, seen: x.seen }))), weights: fitWeights(examples, DEFAULT_WEIGHTS) };
 }
 
 /** Every recording scored by a model that never saw its album. */
-export function heldOut(items: Item[], prior: number): Scored[] {
+export async function heldOut(items: Item[], prior: number): Promise<Scored[]> {
   const groups = [...new Set(items.map((x) => x.track.group))], out: Scored[] = [];
   for (const g of groups) {
+    // Lets a test runner breathe: it gives up on a worker that is silent for a minute.
+    await new Promise((r) => setTimeout(r, 0));
     const { learned, weights } = trainOn(items.filter((x) => x.track.group !== g), prior);
     for (const x of items.filter((y) => y.track.group === g)) out.push({ track: x.track, ...rank(adjustedRows(x.test, learned, prior, x.base), weights) });
   }

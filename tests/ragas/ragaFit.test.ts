@@ -65,6 +65,13 @@ describe('evidence', () => {
     expect(evidenceFor(summary(['S R G M P']), raga('bhupali')).breaks).toContainEqual({ swara: 'M', when: 'foreign', count: 1 });
     expect(evidenceFor(summary(['S R G P D P G R S']), raga('bhupali'))).toMatchObject({ breaks: [], ruleFit: 1 });
   });
+  it('does not count notes allowed only in passing as following the ascent and descent', () => {
+    // Bhairavi admits all twelve notes, so a major scale breaks no rule. It still is not Bhairavi's scale.
+    const ev = evidenceFor(summary(["S R G m P D N S' N D P m G R S"]), raga('bhairavi'));
+    expect(ev.breaks).toEqual([]);
+    expect(ev.passingShare).toBeGreaterThan(0.4);
+    expect(ev.ruleFit + ev.passingShare).toBeCloseTo(1);
+  });
   it('ranks the note held longest as the main resting note', () => {
     expect(evidenceFor(summary(['S R G---', 'P G---', 'R S-']), raga('bhupali')).resting[0]).toMatchObject({ swara: 'G', role: 'vadi' });
   });
@@ -82,10 +89,21 @@ describe('knowing when not to claim a raga', () => {
     expect(confidenceOf(fit.matches[0])).not.toBe('clear');
     expect(phraseEvidence(fit, RECORD_MODEL)).toBe(0);
   });
+  // A harmonic minor tune has Kirwani's notes, and so contains every straight run along them. That is not Kirwani.
+  it('does not take runs along a scale for the phrases of a raga', () => {
+    const fit = fitRagas(sing(["S R g m P", "P d N S'", "S' N d P", 'P m g R S', 'S R g m P', 'N. S R g', 'g m P d', 'N d P m', 'g R S']), { saPc: 0 });
+    expect(fit.matches[0].raga.id).toBe('kirwani');
+    expect(evidenceFor(fit.summary, raga('kirwani')).phrases.every((p) => p.run)).toBe(true);
+    expect(confidenceOf(fit.matches[0])).toBe('tentative');
+    expect(phraseEvidence(fit, RECORD_MODEL)).toBe(0);
+  });
+  it('still calls every raga clear from its own phrases', () => {
+    for (const r of RAGAS) expect(confidenceOf(rankRagas(summary(performance(r)), RECORD_MODEL)[0]), r.name).toBe('clear');
+  });
   it('needs heard phrases, however far ahead the top raga is', () => {
     const [top] = rankRagas(summary(performance(raga('yaman'))), RECORD_MODEL);
     expect(confidenceOf(top)).toBe('clear');
-    expect(confidenceOf({ ...top, share: 0.99, clues: { ...top.clues, phrases: 0 } })).toBe('tentative');
+    expect(confidenceOf({ ...top, share: 0.99, telling: 0 })).toBe('tentative');
     expect(confidenceOf({ ...top, share: 0.5 })).toBe('likely');
     expect(confidenceOf({ ...top, share: 0.2 })).toBe('tentative');
   });

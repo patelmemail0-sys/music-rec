@@ -6,7 +6,6 @@ import { ragaSwaras, swaraPc } from '../../src/theory/ragas/schema';
 import { PRIOR } from './prior';
 import { accuracy, heldOut, loadLabelled, prepare, rank, type Item, type Scored } from './saraga';
 
-
 const { tracks, skipped } = loadLabelled();
 const pct = (v: number) => `${(100 * v).toFixed(0)}%`;
 const ragas = new Set(tracks.map((t) => t.answer)), albums = new Set(tracks.map((t) => t.group));
@@ -27,7 +26,7 @@ let full: Scored[] = [];
 for (const [name, seconds] of [['whole recording', undefined], ['3 minutes', 180], ['1 minute', 60]] as const) {
   const items = prepare(tracks, seconds);
   const byRecords = items.map((x) => ({ track: x.track, ...rank(x.base, DEFAULT_WEIGHTS) }));
-  const trained = heldOut(items, PRIOR);
+  const trained = await heldOut(items, PRIOR);
   if (!seconds) full = trained;
   for (const [method, s] of [['note sets (before)', noteSets(items)], ['records only', byRecords], ['records + training, held-out albums', trained]] as const)
     rows.push(`${name.padEnd(16)} ${method.padEnd(36)} top-1 ${pct(accuracy(s)).padStart(4)}   top-3 ${pct(accuracy(s, 3)).padStart(4)}   top-5 ${pct(accuracy(s, 5)).padStart(4)}`);

@@ -87,7 +87,7 @@ All DSP lives in `src/audio/` and runs in a Web Worker (`src/workers/analysis.wo
 6. **Bass** — YIN (FFT-accelerated) on a low-passed copy of the signal.
 7. **Tempo** — autocorrelation of the detrended onset envelope with a log-normal tempo prior; the beat phase is the grid that captures the most onset energy.
 8. **Scale fit** (`src/theory/scaleFit.ts`) — every scale × tonic is scored by in-scale minus out-of-scale chroma energy, with a tonic/fifth bonus and a penalty for scale degrees that never sound. The top matches per tradition are shown; the tonic is fixed to the detected (or chosen) key so all systems agree on Sa.
-9. **Raga fit** (`src/theory/ragaFit.ts`) — the melody curve is split into held notes and slides (`src/audio/swara.ts`), then every raga in `src/theory/ragas/` is scored on six clues: note balance, note-to-note movement, signature phrases, resting notes, register, and steps that break its ascent or descent. Sa is found from the drone and the melody together. A match is called clear only when the raga's own phrases were heard. Time of day is shown, never scored.
+9. **Raga fit** (`src/theory/ragaFit.ts`) — the melody curve is split into held notes and slides (`src/audio/swara.ts`), then every raga in `src/theory/ragas/` is scored on six clues: note balance, note-to-note movement, signature phrases, resting notes, register, and steps that break its ascent or descent. Sa is found from the drone and the melody together. A match is called clear only when the raga's own turns of phrase were heard; straight runs along its scale do not count, since any music in those notes has them. Time of day is shown, never scored.
 
 The notation layer (`src/notation/quantize.ts`) snaps note events to a 16th-note grid, fills rests, splits notes across bar lines with ties, and feeds either VexFlow (staff) or a Bhatkhande-style text grid.
 
@@ -109,6 +109,7 @@ The test set is [Saraga 1.5 Hindustani](https://doi.org/10.5281/zenodo.4301737) 
 node scripts/ragas/fetch-saraga.mjs --audio 12   # pitch tracks and 12 recordings, at the pace Zenodo asks for
 bun scripts/ragas/evaluate.ts                    # accuracy on albums the model never saw, and what gets confused
 bun scripts/ragas/train.ts                       # writes src/theory/ragas/learned.json
+SARAGA=1 bunx vitest run tests/ragas/saraga.test.ts  # fails if it does no better than matching note sets
 ```
 
 If Zenodo refuses the fetcher, download `saraga1.5_hindustani.zip` (4.1 GB) in a browser and add `--zip path/to/file.zip`. The app runs on the written records until `learned.json` exists. That file carries the dataset's non-commercial terms.

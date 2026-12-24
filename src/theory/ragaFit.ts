@@ -69,7 +69,7 @@ export interface Grammar {
   down: ReadonlySet<number>;
   known: ReadonlySet<number>;
 }
-interface Phrase { text: string; signature: boolean; semis: number[]; /** Higher when fewer ragas could sing it. */ rarity: number }
+interface Phrase { text: string; signature: boolean; semis: number[]; /** Higher when fewer ragas could sing it. */ rarity: number; /** See isRun(). */ run: boolean }
 
 const FLOOR = 0.004;
 
@@ -124,22 +124,35 @@ function permits(up: ReadonlySet<number>, down: ReadonlySet<number>, semis: numb
   });
 }
 
+/**
+ * A straight run up or down the raga's own notes. Any tune in those notes contains some, whatever its style, so a run
+ * helps to choose between ragas but proves nothing on its own. A turn or a skipped note does.
+ */
+function isRun(semis: number[], notes: ReadonlySet<number>): boolean {
+  const dir = Math.sign(semis[1] - semis[0]);
+  for (let i = 1; i < semis.length; i++) {
+    if (Math.sign(semis[i] - semis[i - 1]) !== dir) return false;
+    for (let s = semis[i - 1] + dir; s !== semis[i]; s += dir) if (notes.has(mod(s, 12))) return false;
+  }
+  return true;
+}
+
 const collapse = (semis: number[]) => semis.filter((v, i) => i === 0 || v !== semis[i - 1]);
 
 function buildGrammars(ragas: readonly Raga[]): Grammar[] {
   const sets = ragas.map((r) => ({ up: new Set(arohaSwaras(r).map(swaraPc)), down: new Set(avarohaSwaras(r).map(swaraPc)) }));
   return ragas.map((raga, i) => {
     const hist = noteBalance(raga);
-    const seen = new Set<string>();
+    const seen = new Set<string>(), own = new Set(ragaSwaras(raga).map(swaraPc));
     const phrases: Phrase[] = [];
     for (const [text, signature] of [...raga.pakad.map((p) => [p, true] as const), ...raga.chalan.map((p) => [p, false] as const)]) {
       const semis = collapse(parsePhrase(text).map((n) => n.semi));
       if (semis.length < 3 || seen.has(semis.join())) continue;
       seen.add(semis.join());
       const singers = sets.filter((s, j) => j === i || permits(s.up, s.down, semis)).length;
-      phrases.push({ text, signature, semis, rarity: Math.log(ragas.length / singers) / Math.log(ragas.length) });
+      phrases.push({ text, signature, semis, rarity: Math.log(ragas.length / singers) / Math.log(ragas.length), run: isRun(semis, own) });
     }
-    const known = new Set([...ragaSwaras(raga), ...(raga.passing ?? [])].map(swaraPc));
+    const known = new Set([...own, ...(raga.passing ?? []).map(swaraPc)]);
     return { raga, hist, rests: restBalance(raga), steps: stepBalance(raga, hist), phrases, up: sets[i].up, down: sets[i].down, known };
   });
 }
@@ -152,7 +165,7 @@ export const CLUES = ['notes', 'movement', 'phrases', 'rests', 'register', 'rule
 export type Clue = (typeof CLUES)[number];
 export type ClueValues = Record<Clue, number>;
 
-export interface PhraseHit { text: string; signature: boolean; count: number; /** Start and end of the first few hearings. */ at: Array<[number, number]>; rarity: number }
+export interface PhraseHit { text: string; signature: boolean; count: number; /** Start and end of the first few hearings. */ at: Array<[number, number]>; rarity: number; /** Only a straight run along the scale. */ run: boolean }
 export interface RuleBreak { swara: Swara; when: 'rising' | 'falling' | 'foreign'; count: number }
 
 /** Finds a phrase in any octave. One quick extra note between two phrase notes is an ornament, not a mismatch. */
@@ -178,7 +191,7 @@ export function phraseHits(m: MelodySummary, g: Grammar): PhraseHit[] {
   const hits: PhraseHit[] = [];
   for (const p of g.phrases) {
     const at = findPhrase(m.notes, p.semis);
-    if (at.length) hits.push({ text: p.text, signature: p.signature, count: at.length, at: at.slice(0, 4), rarity: p.rarity });
+    if (at.length) hits.push({ text: p.text, signature: p.signature, count: at.length, at: at.slice(0, 4), rarity: p.rarity, run: p.run });
   }
   return hits.sort((a, b) => (b.rarity + (b.signature ? 0.3 : 0)) * Math.log1p(b.count) - (a.rarity + (a.signature ? 0.3 : 0)) * Math.log1p(a.count));
 }
@@ -200,18 +213,28 @@ export function ruleBreaks(m: MelodySummary, g: Grammar): RuleBreak[] {
 
 const crossEntropy = (p: number[], q: number[]) => p.reduce((a, v, i) => a + v * Math.log(q[i]), 0);
 
-export function clueValues(m: MelodySummary, g: Grammar): ClueValues {
+/** The clues that training changes: they compare the melody with a grammar's own distributions. */
+export function balanceClues(m: MelodySummary, g: Grammar): Pick<ClueValues, 'notes' | 'movement' | 'rests'> {
   let movement = 0;
   for (let k = 0; k < STEPS; k++) if (m.steps[k]) movement += m.steps[k] * Math.log(g.steps[k]);
-  const per = Math.max(1, m.stepCount) / 60;
-  const phrases = phraseHits(m, g).reduce((a, h) => a + h.rarity * (h.signature ? 1.5 : 1) * (1 - Math.exp(-h.count / per)), 0);
-  const broken = ruleBreaks(m, g).reduce((a, b) => a + b.count * (b.when === 'foreign' ? 1 : 0.6), 0);
-  const lean = g.raga.emphasis === 'both' ? 0 : g.raga.emphasis === 'uttarang' ? 1 : -1;
   return {
     notes: crossEntropy(m.hist, g.hist),
     movement: movement / Math.max(1, m.stepCount),
-    phrases,
     rests: m.rests.some((v) => v > 0) ? crossEntropy(m.rests, g.rests) : crossEntropy(m.hist, g.rests),
+  };
+}
+
+const phraseScore = (hits: PhraseHit[], m: MelodySummary) => {
+  const per = Math.max(1, m.stepCount) / 60;
+  return hits.reduce((a, h) => a + h.rarity * (h.signature ? 1.5 : 1) * (1 - Math.exp(-h.count / per)), 0);
+};
+
+export function clueValues(m: MelodySummary, g: Grammar, hits = phraseHits(m, g)): ClueValues {
+  const broken = ruleBreaks(m, g).reduce((a, b) => a + b.count * (b.when === 'foreign' ? 1 : 0.6), 0);
+  const lean = g.raga.emphasis === 'both' ? 0 : g.raga.emphasis === 'uttarang' ? 1 : -1;
+  return {
+    ...balanceClues(m, g),
+    phrases: phraseScore(hits, m),
     register: lean * (m.register.upper - m.register.lower - 0.5 * m.register.low),
     rules: -broken / Math.max(1, m.stepCount),
   };
@@ -231,12 +254,14 @@ export interface RagaMatch {
   /** Share of belief among all ragas in the corpus, 0 to 1. */
   share: number;
   clues: ClueValues;
+  /** The phrases clue without straight scale runs: what was heard that only a raga explains. */
+  telling: number;
 }
 
 export function rankRagas(m: MelodySummary, model: RagaModel): RagaMatch[] {
   const out = model.grammars.map((g) => {
-    const clues = clueValues(m, g);
-    return { raga: g.raga, clues, score: CLUES.reduce((a, c) => a + model.weights[c] * clues[c], 0), share: 0 };
+    const hits = phraseHits(m, g), clues = clueValues(m, g, hits);
+    return { raga: g.raga, clues, telling: phraseScore(hits.filter((h) => !h.run), m), score: CLUES.reduce((a, c) => a + model.weights[c] * clues[c], 0), share: 0 };
   });
   out.sort((a, b) => b.score - a.score);
   const top = out[0].score, total = out.reduce((a, r) => a + Math.exp(r.score - top), 0);
@@ -247,11 +272,11 @@ export function rankRagas(m: MelodySummary, model: RagaModel): RagaMatch[] {
 export type Confidence = 'clear' | 'likely' | 'tentative';
 /**
  * A big share only says the other ragas fit worse, which is also true of a tune that is in no raga at all. Hearing the
- * raga's own phrases is what separates the two, so without them the answer stays tentative.
+ * raga's own phrases, beyond runs along its scale, is what separates the two, so without them the answer stays tentative.
  */
 export function confidenceOf(m: RagaMatch): Confidence {
-  if (m.share >= 0.7 && m.clues.phrases >= 1) return 'clear';
-  return m.share >= 0.4 && m.clues.phrases >= 0.3 ? 'likely' : 'tentative';
+  if (m.share >= 0.7 && m.telling >= 1) return 'clear';
+  return m.share >= 0.4 && m.telling >= 0.3 ? 'likely' : 'tentative';
 }
 
 // ------------------------------------------------------------------ the whole answer for one recording
@@ -267,6 +292,8 @@ export interface RagaEvidence {
   breaks: RuleBreak[];
   /** Share of note-to-note steps that follow the raga's ascent and descent. */
   ruleFit: number;
+  /** Share of steps onto notes outside both that the raga still allows in passing. */
+  passingShare: number;
   steps: number;
 }
 
@@ -281,7 +308,9 @@ export interface RagaFit {
 export function evidenceFor(m: MelodySummary, raga: Raga, model: RagaModel = RECORD_MODEL): RagaEvidence {
   const g = model.grammars.find((x) => x.raga.id === raga.id);
   if (!g) throw new Error(`no grammar for ${raga.id}`);
-  const breaks = ruleBreaks(m, g);
+  const breaks = ruleBreaks(m, g), brief = new Set((raga.passing ?? []).map(swaraPc));
+  let passing = 0;
+  for (let k = 0; k < STEPS; k++) if (m.steps[k] && brief.has(Math.floor(k / 2) % 12)) passing += m.steps[k];
   const resting = m.rests
     .map((share, pc): RestingNote => {
       const swara = SWARAS[pc];
@@ -291,7 +320,8 @@ export function evidenceFor(m: MelodySummary, raga: Raga, model: RagaModel = REC
     .sort((a, b) => b.share - a.share);
   return {
     phrases: phraseHits(m, g), resting, breaks, steps: m.stepCount,
-    ruleFit: m.stepCount ? 1 - breaks.reduce((a, b) => a + b.count, 0) / m.stepCount : 0,
+    ruleFit: m.stepCount ? 1 - (passing + breaks.reduce((a, b) => a + b.count, 0)) / m.stepCount : 0,
+    passingShare: m.stepCount ? passing / m.stepCount : 0,
   };
 }
 
@@ -315,8 +345,8 @@ export function dronePresence(chromagram: { frames: number; data: Float32Array }
 export function phraseEvidence(fit: RagaFit, model: RagaModel): number {
   const top = fit.matches[0];
   if (!top || top.share < 0.7) return 0;
-  const signatures = evidenceFor(fit.summary, top.raga, model).phrases.filter((p) => p.signature).length;
-  return signatures >= 2 ? Math.max(0, Math.min(1, (top.clues.phrases - 1) / 2)) : 0;
+  const signatures = evidenceFor(fit.summary, top.raga, model).phrases.filter((p) => p.signature && !p.run).length;
+  return signatures >= 2 ? Math.max(0, Math.min(1, (top.telling - 1) / 2)) : 0;
 }
 
 /** The Sa octave that holds the most melody. */

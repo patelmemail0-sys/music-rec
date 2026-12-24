@@ -52,9 +52,9 @@ The problem is that recognition sees notes but not melody. The one idea is to de
 4. **Training**, `scripts/ragas/`: `fetch-saraga.mjs`, `train.ts`, `evaluate.ts`. Whole albums are held out, so two tracks from one concert never sit on both sides.
 5. **Card**: full in the Scales tab, short in Overview. If the recording behaves like Western music, the card says so instead of naming a raga confidently.
 
-**What can fail, and what happens:** a wrong Sa (the card names its Sa and the user can change it); a raga outside the list (reported as tentative, with the runner-up); too little melody (the card says it needs a longer phrase); a noisy transcription (scores fall together, so confidence falls).
+**What can fail, and what happens:** a wrong Sa (the card names its Sa and the user can change it); a raga outside the list (its nearest neighbour is shown, tentative unless the melody also turns the way that neighbour does, so a confident wrong name is still possible); too little melody (the card says it needs a longer phrase); a noisy transcription (scores fall together, so confidence falls).
 
-**Tests:** every record against the schema and its thaat; parser and segmenter units; Bhupali over Deshkar and Yaman over Shuddha Kalyan on the landing recordings; the reverse direction on synthesized Deshkar and Shuddha Kalyan phrases, so the engine cannot pass by always answering Bhupali; Saraga accuracy with a floor when the data is present.
+**Tests:** every record against the schema and its thaat; parser and segmenter units; Bhupali over Deshkar and Yaman over Shuddha Kalyan on the landing recordings; the reverse direction on synthesized Deshkar and Shuddha Kalyan phrases, so the engine cannot pass by always answering Bhupali; Saraga accuracy against plain note-set matching, run on request because it is slow.
 
 ### Alternatives
 

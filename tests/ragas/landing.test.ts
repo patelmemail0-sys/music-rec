@@ -45,6 +45,17 @@ describe('landing recordings', () => {
   it('finds the same Sa as the key finder on both', () => {
     for (const n of ['bhupali', 'yaman']) expect(results[n].fit.saPc, n).toBe(results[n].result.keys[0].tonicPc);
   });
+  // Singers choose any pitch for Sa, often between two piano keys.
+  it('names the raga when Sa falls between two keys', () => {
+    for (const cents of [-45, 45]) {
+      const x = load('yaman'), rate = 2 ** (cents / 1200);
+      const detuned = Float32Array.from({ length: Math.floor((x.length - 1) / rate) }, (_, i) => { const p = i * rate, k = Math.floor(p); return x[k] + (p - k) * (x[k + 1] - x[k]); });
+      const r = analyze(detuned, 22050);
+      expect(r.tuningOffsetCents).toBeCloseTo(cents, -1);
+      const [top] = fitRagas(r.melodyCurve, { drone: dronePresence(r.chromagram), model: RAGA_MODEL }).matches;
+      expect([top.raga.id, confidenceOf(top)]).toEqual(['yaman', 'clear']);
+    }
+  }, 60_000);
   it("does not call Pachelbel's Canon a clear match for any raga", () => {
     const [top] = results['canon-in-d'].fit.matches;
     if (top) expect(confidenceOf(top)).not.toBe('clear');
