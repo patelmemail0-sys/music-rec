@@ -102,7 +102,7 @@ for (const [name, set] of [['albums never used for tuning', rows.filter((r) => !
 }
 const known = rows.filter((r) => r.truth), unknown = rows.filter((r) => !r.truth);
 console.log('\nlabel on the card: right, wrong, and shown for a raga the app does not know');
-for (const c of ['clear', 'likely', 'tentative', 'none']) { const k = known.filter((r) => r.confidence === c); console.log(`  ${c.padEnd(10)} ${count(k, (r) => r.rank === 0)}, ${count(k, (r) => r.rank !== 0)}, ${count(unknown, (r) => r.confidence === c)}`); }
+for (const c of ['clear', 'likely', 'tentative', 'unclear', 'none']) { const k = known.filter((r) => r.confidence === c); console.log(`  ${c.padEnd(10)} ${count(k, (r) => r.rank === 0)}, ${count(k, (r) => r.rank !== 0)}, ${count(unknown, (r) => r.confidence === c)}`); }
 console.log('\nmisses');
 for (const r of known.filter((x) => x.rank !== 0)) console.log(`  ${r.truth!.name} heard as ${r.top?.raga.name ?? 'nothing'}${r.top ? ` ${Math.round(100 * r.top.share)}% ${r.confidence}` : ''}${r.saRight ? '' : ', Sa differs from the dataset'}  [${r.t.title}]`);
 if (withSongs) {

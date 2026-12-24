@@ -19,6 +19,10 @@ describe('telling apart ragas that share every note', () => {
   it('Deshkar: high, home on Dha, Re only in passing', () => {
     expect(names(["P D- , P D-", "G P D- , S' D-", "D S' D- P", 'G P D P , G P D-', "P D S' R' S' D-", 'D P , G P G R S'])[0]).toBe('deshkar');
   });
+  it('Bahar leaps to Ma and stays light, Miyan Malhar turns on Re and Pa down low', () => {
+    expect(names(["S m- , P m g m-", "g m n D N S' , R' N S'-", "S' n P m- , P g m-", 'n P m P g m , R S', "S m- , m n D N S'-", "N S' n P , m-"])[0]).toBe('bahar');
+    expect(names(['R- , m R S , n. D. N. S-', 'm R P- , m P n D N-', "R P- , g~- m R S-", 'n. P. m. P. n. D. N. S-', 'm R P- , g~- m R S'])[0]).toBe('miyan-malhar');
+  });
   it('Marwa rests on Re and Dha, Puriya on Ga and Ni', () => {
     expect(names(['D. N. r- , D. N. r-', 'r G M D-', 'M D- , M G r-', "D N D- , M G r-", 'G r- , D. r-', 'G M G r , S'])[0]).toBe('marwa');
     expect(names(['N. r G- , r G-', 'G M G-', 'N. D. N.- , r G-', 'M D N- , M G-', 'N. r S , N. r G-', 'M G- , r S'])[0]).toBe('puriya');
@@ -115,6 +119,12 @@ describe('knowing when not to claim a raga', () => {
     expect(confidenceOf(fit.matches[0])).toBe('tentative');
     expect(phraseEvidence(fit, RECORD_MODEL)).toBe(0);
   });
+  // Counted from Pa, Bahar's two forms of Ni are the two forms of Ga in Jog, so the wrong Sa gives the wrong raga.
+  it('finds Bahar and its Sa when the tanpura sounds Pa as strongly', () => {
+    const tanpura = Array.from({ length: 12 }, (_, pc) => (pc === 9 ? 1 : pc === 2 ? 0.96 : 0.3));
+    const fit = fitRagas(sing(["S m- , P m g m-", "m n D N S'-", "S' n P m- , P g m R S", "n D N S'- , n P m-"], { sa: 62 }), { tanpura });
+    expect([fit.matches[0].raga.id, fit.saPc]).toEqual(['bahar', 2]);
+  });
   it('still calls every raga clear from its own phrases', () => {
     for (const r of RAGAS) expect(confidenceOf(rankRagas(summary(performance(r)), RECORD_MODEL)[0]), r.name).toBe('clear');
   });
@@ -123,7 +133,8 @@ describe('knowing when not to claim a raga', () => {
     expect(confidenceOf(top)).toBe('clear');
     expect(confidenceOf({ ...top, share: 0.99, telling: 0 })).toBe('tentative');
     expect(confidenceOf({ ...top, share: 0.5 })).toBe('likely');
-    expect(confidenceOf({ ...top, share: 0.2 })).toBe('tentative');
+    expect(confidenceOf({ ...top, share: 0.35 })).toBe('tentative');
+    expect(confidenceOf({ ...top, share: 0.29 })).toBe('unclear');
   });
   it('lets raga phrases, and nothing less, tip the tradition guess', () => {
     const features = { accompaniment: 0.1, drone: 0, triads: 0.5, chordChangeRate: 60 }; // one voice, nothing else

@@ -9,17 +9,19 @@ import { confidenceWord, sargam } from '../utils/ragaText';
 import { SargamLadder } from './SargamLadder';
 
 const long = (s: Swara) => HINDUSTANI_LONG[HINDUSTANI_SHORT.indexOf(s)];
+const sure = (m: RagaMatch) => ['clear', 'likely'].includes(confidenceOf(m));
+const UNKNOWN_RAGA = `The app knows ${RAGAS.length} ragas, so this may be one it does not know.`;
 
-function Sources({ raga, trained }: { raga: Raga; trained: boolean }) {
+function Sources({ raga, trained }: { raga: Raga | null; trained: boolean }) {
   return (
     <div className="hint raga-sources">
-      {raga.disputed && (
+      {raga?.disputed && (
         <details>
           <summary>Where the references disagree</summary>
           <ul>{raga.disputed.map((d) => <li key={d}>{d}</li>)}</ul>
         </details>
       )}
-      <p>Percentages compare the {RAGAS.length} ragas in this app with each other, so a raga outside that list appears as its nearest neighbour.{!trained && ' In a test on 64 concerts in these ragas, the top match was right for 52 after ten minutes and for 45 from 90 seconds. The settings had been adjusted on 27 of them.'}</p>
+      <p>Percentages compare the {RAGAS.length} ragas in this app with each other, so a raga outside that list appears as its nearest neighbour.{!trained && ' In a test on 66 concerts in these ragas, the top match was right for 54 after ten minutes and for 47 from 90 seconds. The settings had been adjusted on 29 of them.'}</p>
       <p>Raga details are compiled from references and not yet checked by a musician.</p>
     </div>
   );
@@ -68,6 +70,8 @@ export function RagaCard({ fit, short, model, trained, indian, toldSo, onAsRaga,
     );
   }
   const match = fit.matches.find((m) => m.raga.id === pickedId) ?? top;
+  // Too weak to announce: list the closest ragas and leave the choice to the listener.
+  const undecided = pickedId === null && confidenceOf(top) === 'unclear';
   const { raga } = match;
   const ev = evidenceFor(fit.summary, raga, model);
   const omitted = varjit(raga);
@@ -95,16 +99,16 @@ export function RagaCard({ fit, short, model, trained, indian, toldSo, onAsRaga,
       </div>
       {!indian && (
         <div className="notice raga-ask">
-          <span>{toldSo ? 'You said this is not a raga performance, so the raga is only the nearest match.' : 'This sounds like Western music to the app, so the raga is only the nearest match. The app can be wrong about that.'}</span>
+          <span>{toldSo ? 'You said this is not a raga performance, so any raga here is only the nearest match.' : 'This sounds like Western music to the app, so any raga here is only the nearest match. The app can be wrong about that.'}</span>
           <button className="btn sm" onClick={onAsRaga}>This is a raga performance</button>
         </div>
       )}
 
       <div className="raga-top">
         <div>
-          <div className="key-display" aria-live="polite" ref={nameRef} tabIndex={-1}><span className="swap" key={raga.id}>{raga.name}</span></div>
+          <div className="key-display" aria-live="polite" ref={nameRef} tabIndex={-1}><span className="swap" key={undecided ? 'none' : raga.id}>{undecided ? 'No clear raga' : raga.name}</span></div>
           <div className="row">
-            <span className={`chip ${indian && match === top && confidenceOf(top) !== 'tentative' ? 'accent' : ''}`}>{match !== top ? 'alternative' : indian ? confidenceWord(top) : 'nearest raga'}</span>
+            {!undecided && <span className={`chip ${indian && match === top && sure(top) ? 'accent' : ''}`}>{match !== top ? 'alternative' : indian ? confidenceWord(top) : 'nearest raga'}</span>}
             <span className="chip">Sa = {sa}</span>
             {fit.saPc !== notationSa && (
               <>
@@ -114,11 +118,11 @@ export function RagaCard({ fit, short, model, trained, indian, toldSo, onAsRaga,
             )}
             {saChosen && <button className="btn ghost sm" onClick={() => chooseSa(null)}>Back to automatic Sa</button>}
           </div>
-          <p className="raga-feeling">{raga.feeling}</p>
+          <p className="raga-feeling">{undecided ? <>No raga fits this well enough to name. The closest are listed here; choose one to see how it compares. {UNKNOWN_RAGA}</> : raga.feeling}</p>
         </div>
         <div className="raga-alts" role="group" aria-label="Closest ragas">
           {fit.matches.slice(0, 4).map((m) => (
-            <button key={m.raga.id} className={`match ${m === match ? 'selected' : ''}`} onClick={() => pick(m)} aria-pressed={m === match}>
+            <button key={m.raga.id} className={`match ${m === match && !undecided ? 'selected' : ''}`} onClick={() => pick(m)} aria-pressed={m === match && !undecided}>
               <span className="name">{m.raga.name}<span className="muted mono">{m.share < 0.01 ? '<1' : Math.round(m.share * 100)}%</span></span>
               <span className="conf-bar"><span className="conf-fill" style={{ display: 'block', transform: `scaleX(${Math.max(0.01, m.share)})` }} /></span>
             </button>
@@ -126,7 +130,7 @@ export function RagaCard({ fit, short, model, trained, indian, toldSo, onAsRaga,
         </div>
       </div>
 
-      <div className="grid cols-2">
+      {!undecided && <><div className="grid cols-2">
         <div className="card">
           <div className="card-head">
             <h3 ref={ladderRef} tabIndex={-1}>{phrase ? 'Phrase on the ladder' : 'Going up, then coming down'}</h3>
@@ -204,8 +208,8 @@ export function RagaCard({ fit, short, model, trained, indian, toldSo, onAsRaga,
           </dl>
         </div>
       </div>
-      {raga.ornaments && <p className="hint">{raga.ornaments.join(' ')}</p>}
-      <Sources raga={raga} trained={trained} />
+      {raga.ornaments && <p className="hint">{raga.ornaments.join(' ')}</p>}</>}
+      <Sources raga={undecided ? null : raga} trained={trained} />
     </section>
   );
 }
@@ -215,13 +219,32 @@ export function RagaSummary({ fit, model, preferFlats, onOpen }: { fit: RagaFit;
   const top = fit.matches[0];
   if (!top) return null;
   const ev = evidenceFor(fit.summary, top.raga, model), best = ev.phrases[0], second = fit.matches[1];
+  if (confidenceOf(top) === 'unclear') {
+    return (
+      <section className="panel raga-summary">
+        <div>
+          <h3>Raga</h3>
+          <div className="key-display">No clear raga</div>
+          <div className="row">
+            <span className="chip quiet">closest: {top.raga.name}, {second.raga.name}</span>
+            <span className="chip">Sa = {pcName(fit.saPc, preferFlats)}</span>
+          </div>
+        </div>
+        <div>
+          <p className="raga-feeling">No raga fits this well enough to name. {UNKNOWN_RAGA}</p>
+          <p className="hint">A longer recording gives a better answer.</p>
+          <button className="btn sm" onClick={onOpen}>See the closest</button>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="panel raga-summary">
       <div>
         <h3>Raga</h3>
         <div className="key-display">{top.raga.name}</div>
         <div className="row">
-          <span className={`chip ${confidenceOf(top) === 'tentative' ? '' : 'accent'}`}>{confidenceWord(top)}</span>
+          <span className={`chip ${sure(top) ? 'accent' : ''}`}>{confidenceWord(top)}</span>
           <span className="chip">Sa = {pcName(fit.saPc, preferFlats)}</span>
           {confidenceOf(top) !== 'clear' && <span className="chip quiet">or {second.raga.name}</span>}
         </div>

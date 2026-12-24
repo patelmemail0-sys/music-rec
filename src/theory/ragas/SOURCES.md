@@ -48,6 +48,7 @@ Short names: **T** = tanarang.com, **P** = parrikar.org (Rajan Parrikar's archiv
 | Abhogi | T/raag-abhogi-kanada, SG/raags/1, RJ/ragas/abhogi, W/Abhogi |
 | Patdeep | T/raag-patdeep, SG/raags/151, RJ/ragas/patdeep, sarod.com.au (patdeep-an-afternoon-poem) |
 | Pilu | T/raag-pilu, SG/raags/153, RJ/ragas/pilu, P/hindustani/kafi |
+| Bahar (added and checked 2026-12-24) | T/wordpress/raag-bahar, RJ/ragas/bahar, W/Bahar_(raga) |
 | Miyan Malhar | T/raag-malhar-raag-miya-malhar, SG/raags/134, P/hindustani/malhar, RJ/ragas/miyan-ki-malhar, shankarmahadevanacademy.com/raga/miyan-ki-malhar |
 | Jaunpuri | T/raag-jaunpuri, SG/raags/81, P/hindustani/asavari, RJ/ragas/jaunpuri |
 | Darbari Kanada | T/raag-darbari-kanada, SG/raags/100, P/hindustani/kanada, RJ/ragas/darbari |

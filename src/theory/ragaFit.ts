@@ -272,14 +272,20 @@ export function rankRagas(m: MelodySummary, model: RagaModel): RagaMatch[] {
   return out;
 }
 
-export type Confidence = 'clear' | 'likely' | 'tentative';
+export type Confidence = 'clear' | 'likely' | 'tentative' | 'unclear';
+/**
+ * Below this share the top raga is not worth announcing. On 90-second clips of concerts, among them ragas the app does
+ * not know, it was right for 10 of 83, and being well ahead of the second raga did not make it more reliable.
+ */
+export const NAMEABLE_SHARE = 0.3;
 /**
  * A big share only says the other ragas fit worse, which is also true of a tune that is in no raga at all. Hearing the
  * raga's own phrases, beyond runs along its scale, is what separates the two, so without them the answer stays tentative.
  */
 export function confidenceOf(m: RagaMatch): Confidence {
   if (m.share >= 0.7 && m.telling >= 1) return 'clear';
-  return m.share >= 0.4 && m.telling >= 0.3 ? 'likely' : 'tentative';
+  if (m.share >= 0.4 && m.telling >= 0.3) return 'likely';
+  return m.share >= NAMEABLE_SHARE ? 'tentative' : 'unclear';
 }
 
 // ------------------------------------------------------------------ the whole answer for one recording

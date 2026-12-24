@@ -7,5 +7,5 @@ export function sargam(phrase: string): string {
   return parsePhrase(phrase).map((n) => octaveMark(n.swara, Math.floor(n.semi / 12)) + ' –'.repeat(n.hold) + (n.breath ? ',' : '')).join(' ');
 }
 
-const CONFIDENCE: Record<Confidence, string> = { clear: 'clear match', likely: 'likely', tentative: 'nearest match, not certain' };
+const CONFIDENCE: Record<Confidence, string> = { clear: 'clear match', likely: 'likely', tentative: 'nearest match, not certain', unclear: 'closest, but a weak match' };
 export const confidenceWord = (m: RagaMatch) => CONFIDENCE[confidenceOf(m)];

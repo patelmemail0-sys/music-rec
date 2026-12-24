@@ -76,9 +76,9 @@
 
 ### Add the ragas that get confident wrong names
 
-**What:** Records for Paraj, Sohani, Poorva (Purvi), Gauri, Bahar and Sawani.
+**What:** Records for Paraj, Sohani, Poorva (Purvi), Gauri and Sawani.
 
-**Why:** Of 39 concerts in ragas the app does not know, these six were named confidently as another raga (Puriya Dhanashree, Puriya, Lalit, Jog, Bilaskhani Todi).
+**Why:** Of 39 concerts in ragas the app does not know, these five, and Bahar before it was added on 2026-12-24, were named confidently as another raga (Puriya Dhanashree, Puriya, Lalit, Jog, Bilaskhani Todi).
 
 **Effort:** M
 **Priority:** P2

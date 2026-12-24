@@ -36,4 +36,4 @@ for (const s of wrong) console.log(`  ${RAGAS[s.track.answer].name} heard as ${R
 // When the card says "likely", how often is it right?
 console.log('\nLabel on the card: right, wrong');
 const labels = whole.map((x) => { const top = rankRagas(x.full, RECORD_MODEL)[0]; return { label: confidenceOf(top), right: top.raga === RAGAS[x.track.answer] }; });
-for (const l of ['clear', 'likely', 'tentative']) { const b = labels.filter((x) => x.label === l); console.log(`  ${l.padEnd(10)} ${b.filter((x) => x.right).length}, ${b.filter((x) => !x.right).length}`); }
+for (const l of ['clear', 'likely', 'tentative', 'unclear']) { const b = labels.filter((x) => x.label === l); console.log(`  ${l.padEnd(10)} ${b.filter((x) => x.right).length}, ${b.filter((x) => !x.right).length}`); }
